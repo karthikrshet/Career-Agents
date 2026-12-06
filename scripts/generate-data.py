@@ -613,20 +613,7 @@ def build_merged_readme(agents, divisions_data, workflows, bundles, companies, p
 
 > 💰 **₹85 LPA Software Engineering Offer Landed:** Candidates using Career Agents' ATS Resume Studio, STAR Interview Lab, and FAANG Company Tracks successfully cracked top-tier software engineering roles — securing compensation offers up to **₹85 LPA**!
 > 
-> 🚀 **1,500+ Interview Callbacks:** Powered by multi-role ATS keyword optimization, automated STAR bullet rewrites, public GitHub portfolio health audits, and spoken voice AI interview practice across top engineering tech companies (Google, Meta, Amazon, Microsoft, Salesforce, Stripe, Uber, OpenAI).
 
----
-
-## 🚀 Career-Agents Open Source Contribution Challenge 2026
-
-> **September 25 – October 15, 2026** — *Organized by Career-Agents × CodeMyFYP*
-> 
-> **"Find a real problem. Build the fix. Test it. Submit a Pull Request. Pass review. Get merged."**
-> 
-> Career-Agents is hosting a global open-source engineering contribution challenge for developers, AI engineers, systems architects, and open-source contributors. Participants work directly on the production codebase—improving 167+ AI agents, Model Context Protocol (MCP) tooling, CLI diagnostics, RAG retrieval algorithms, ATS automation engines, resume intelligence, voice interview systems, automated test suites, performance optimization, accessibility, and technical documentation.
-> 
-> - 📝 **Registration:** [https://luma.com/3df31stw](https://luma.com/3df31stw)
-> - 📖 **Official Event Guide:** [./docs/contribution-challenge-2026.md](./docs/contribution-challenge-2026.md)
 
 ---
 
