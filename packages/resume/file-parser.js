@@ -54,9 +54,11 @@ export async function parseResumeFile(source) {
   if (/^https?:\/\//i.test(source)) {
     ({ buffer, name } = await download(new URL(source)));
   } else {
-    const file = path.resolve(source);
-    if (!fs.existsSync(file) || !fs.statSync(file).isFile()) throw new Error(`File not found: ${source}`);
-    buffer = fs.readFileSync(file);
+    try {
+      buffer = fs.readFileSync(path.resolve(source));
+    } catch (err) {
+      throw new Error(err.code === 'EACCES' ? `No permission to read ${source}` : `File not found: ${source}`);
+    }
   }
   const text = await readResumeText(buffer, name);
   if (path.extname(name).toLowerCase() === '.json') {
@@ -74,7 +76,14 @@ const savedResumePath = () => resolveDataPath('resume.json');
 /** Reads the given file, or the saved resume. Returns null when there is neither. */
 export async function loadResume(source) {
   if (source) return parseResumeFile(source);
-  return fs.existsSync(savedResumePath()) ? normalizeResume(JSON.parse(fs.readFileSync(savedResumePath(), 'utf8'))) : null;
+  let saved;
+  try {
+    saved = fs.readFileSync(savedResumePath(), 'utf8');
+  } catch (err) {
+    if (err.code === 'ENOENT') return null;
+    throw err;
+  }
+  return normalizeResume(JSON.parse(saved));
 }
 
 /** Stores a resume on this computer so other commands can use it. */

@@ -561,7 +561,7 @@ def build_readme(agents, divisions, workflows, companies, paths):
 
 **Website:** open [career-agents.vercel.app](https://career-agents.vercel.app). No account is needed. Your data stays in your browser.
 
-**Command line**, with Node.js 20 or newer:
+**Command line**, with Node.js 22 or newer:
 
 ```bash
 npx career-agents resume save resume.pdf

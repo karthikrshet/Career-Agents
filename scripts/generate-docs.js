@@ -7,7 +7,7 @@ import { TOOLS as ASSISTANTS } from '../packages/core/install.js';
 import { listAgents, listDivisions } from '../packages/core/registry.js';
 
 const GENERATED = '<!-- Written by scripts/generate-docs.js. Change that file, then run: npm run generate -->\n\n';
-const cell = (text) => String(text).replace(/\|/g, '\\|').replace(/\s+/g, ' ').trim();
+const cell = (text) => String(text).replace(/\\/g, '\\\\').replace(/\|/g, '\\|').replace(/\s+/g, ' ').trim();
 const table = (head, rows) => [`| ${head.join(' | ')} |`, `| ${head.map(() => '---').join(' | ')} |`, ...rows.map((row) => `| ${row.map(cell).join(' | ')} |`)].join('\n');
 
 export const toolList = () => TOOLS.map(({ name, title, description, annotations }) => ({ name, title, description, readOnly: annotations.readOnlyHint }));
@@ -17,7 +17,7 @@ export function mcpGuide() {
   const code = (value) => (typeof value === 'string' ? `\`\`\`bash\n${value}\n\`\`\`` : `\`\`\`json\n${JSON.stringify(value, null, 2)}\n\`\`\``);
   return `${GENERATED}# MCP server
 
-The server runs on your computer and gives your AI app ${TOOLS.length} career tools and every agent as a prompt. It needs Node.js 20 or newer.
+The server runs on your computer and gives your AI app ${TOOLS.length} career tools and every agent as a prompt. It needs Node.js 22 or newer.
 
 ## Connect your app
 
@@ -59,7 +59,7 @@ npx career-agents use rag-architect claude-code
 
 It does not replace a file that you changed, unless you add \`--force\`. \`npx career-agents search <words>\` finds agents, and [the list](./AGENTS.md) shows them all.
 
-${table(['Assistant', 'Name in the command', 'File', 'Then'], Object.entries(ASSISTANTS).map(([id, item]) => [item.label, `\`${id}\``, `\`${item.file('<agent>')}\``, item.next('<agent>').replace(/<agent>/g, '\\<agent\\>')]))}
+${table(['Assistant', 'Name in the command', 'File', 'Then'], Object.entries(ASSISTANTS).map(([id, item]) => [item.label, `\`${id}\``, `\`${item.file('<agent>')}\``, item.next('&lt;agent&gt;')]))}
 
 To use the tools as well, not only the prompts, [connect the MCP server](./MCP.md). In VS Code, [the extension](../vscode-extension/README.md) does both.
 

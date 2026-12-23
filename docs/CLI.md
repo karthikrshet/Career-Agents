@@ -1,6 +1,6 @@
 # Command line
 
-Needs Node.js 20 or newer. Run it without installing, or install it once:
+Needs Node.js 22 or newer. Run it without installing, or install it once:
 
 ```bash
 npx career-agents help

@@ -4,7 +4,7 @@ Job search, resume and interview specialists for the AI assistant you already us
 
 - **Career Agents: Add an Agent to This Project** writes the agent in the format your assistant reads: Copilot, Claude Code, Cursor, Codex, Gemini CLI, Windsurf, OpenCode, Qwen Code or Aider.
 - **Career Agents: Open an Agent** shows an agent's prompt.
-- The **MCP server** shows up in Copilot's tool list, with resume checks, live job search and an application tracker. It needs Node.js 20 or newer.
+- The **MCP server** shows up in Copilot's tool list, with resume checks, live job search and an application tracker. It needs Node.js 22 or newer.
 
 All agents are inside the extension. It sends nothing anywhere.
 

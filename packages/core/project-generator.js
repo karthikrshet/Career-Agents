@@ -400,7 +400,7 @@ export function generateProject(type, directory = exportsPath('projects', `${typ
   const project = PROJECTS[type];
   const files = {
     'package.json': packageJson(`${type}-starter`, project.description),
-    'README.md': `# ${type} starter\n\n${project.description}\n\n## Run\n\n\`\`\`bash\nnpm start\nnpm test\n\`\`\`\n\nNeeds Node.js 20 or newer. There is nothing to install.\n\n## Make it yours\n\n1. Change the idea to a problem you know.\n2. Measure one thing before and after you improve it.\n3. Write both numbers here.\n`,
+    'README.md': `# ${type} starter\n\n${project.description}\n\n## Run\n\n\`\`\`bash\nnpm start\nnpm test\n\`\`\`\n\nNeeds Node.js 22 or newer. There is nothing to install.\n\n## Make it yours\n\n1. Change the idea to a problem you know.\n2. Measure one thing before and after you improve it.\n3. Write both numbers here.\n`,
     Dockerfile: type === 'ai-engineer' ? DOCKERFILE.replace('COPY public* ./public/', 'COPY docs ./docs') : DOCKERFILE,
     '.gitignore': 'node_modules/\n.env\n',
     '.github/workflows/ci.yml': CI,

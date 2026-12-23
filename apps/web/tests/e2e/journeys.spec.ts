@@ -68,12 +68,13 @@ test("interview: answer and get feedback, without AI and with it", async ({ page
     await page.goto("/interview");
     await page.getByRole("button", { name: /start/i }).first().click();
     const answer = page.getByRole("textbox").first();
-    for (let i = 0; i < 12 && !(await page.getByText(/of 100|\/ 100/).first().isVisible()); i++) {
+    const feedback = page.getByText(ai ? "A good base." : /Checked for length/).first();
+    for (let i = 0; i < 12 && !(await feedback.isVisible()); i++) {
       if (await answer.isVisible().catch(() => false)) await answer.fill("At Example Bank our payments failed twice a week. I added retries with an idempotency key, and failures fell by 80 percent within a month.");
       await page.getByRole("button", { name: /next|finish|feedback/i }).first().click();
       await page.waitForTimeout(400);
     }
-    await expect(page.getByText(ai ? "A good base." : /Checked for length/).first()).toBeVisible();
+    await expect(feedback).toBeVisible();
     await page.screenshot({ path: `test-results/interview-${ai ? "ai" : "rules"}.png`, fullPage: true });
   }
 });

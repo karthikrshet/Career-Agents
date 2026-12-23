@@ -2,7 +2,7 @@
 
 # MCP server
 
-The server runs on your computer and gives your AI app 36 career tools and every agent as a prompt. It needs Node.js 20 or newer.
+The server runs on your computer and gives your AI app 36 career tools and every agent as a prompt. It needs Node.js 22 or newer.
 
 ## Connect your app
 

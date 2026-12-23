@@ -6,6 +6,7 @@
  * Every function takes an optional `fetchImpl` so the web app can pass its guarded fetch.
  */
 import { skillSet, detectSkills } from '../core/skills.js';
+import { decodeEntities, stripTags } from '../core/text.js';
 
 const USER_AGENT = 'Career-Agents (+https://github.com/karthikrshet/Career-Agents)';
 const MAX_BYTES = 25 * 1024 * 1024;
@@ -43,27 +44,26 @@ async function getJson(url, { fetchImpl = fetch, source, timeoutMs = 20_000 }) {
   }
 }
 
-const NAMED_ENTITIES = { amp: '&', lt: '<', gt: '>', quot: '"', apos: "'", nbsp: ' ', ndash: '–', mdash: '—', bull: '•', rsquo: '’', lsquo: '‘', rdquo: '”', ldquo: '“', hellip: '…' };
-
-export function decodeEntities(text) {
-  return String(text || '').replace(/&(#x?[0-9a-f]+|[a-z]+);/gi, (whole, code) => {
-    if (code[0] !== '#') return NAMED_ENTITIES[code.toLowerCase()] ?? whole;
-    const value = code[1].toLowerCase() === 'x' ? parseInt(code.slice(2), 16) : parseInt(code.slice(1), 10);
-    return value > 0 && value <= 0x10ffff ? String.fromCodePoint(value) : '';
-  });
-}
+const BLOCKS = new Set(['p', 'div', 'h1', 'h2', 'h3', 'h4', 'h5', 'h6', 'ul', 'ol', 'tr', 'section']);
 
 /** Plain text from posting HTML. The result is text; escape it again before putting it in a page. */
 export function htmlToText(html) {
   let source = String(html || '');
   // Greenhouse sends its HTML escaped.
   if (/&lt;\/?[a-z]/i.test(source) && !/<\/?(?:p|div|ul|li|br|h\d)\b/i.test(source)) source = decodeEntities(source);
-  const text = source
-    .replace(/<(script|style)\b[\s\S]*?<\/\1\s*>/gi, ' ')
-    .replace(/<li\b[^>]*>/gi, '\n- ')
-    .replace(/<br\s*\/?>|<\/(?:p|div|h[1-6]|ul|ol|tr|section)>/gi, '\n')
-    .replace(/<[^>]*>/g, '');
-  return decodeEntities(text).replace(/[ \t\u00a0]+/g, ' ').replace(/ *\n */g, '\n').replace(/\n-\s*\n+/g, '\n- ').replace(/\n{3,}/g, '\n\n').trim();
+  const lines = stripTags(source, (name, closing) => (name === 'li' && !closing ? '\n- ' : name === 'br' || (closing && BLOCKS.has(name)) ? '\n' : ''));
+  const clean = decodeEntities(lines).split('\n').map((line) => line.replace(/[ \t\u00a0]+/g, ' ').trim());
+  // A list item whose text sits in its own paragraph: join the two again.
+  const joined = [];
+  for (const line of clean) {
+    if (joined.at(-1) === '-') {
+      if (line) joined[joined.length - 1] = `- ${line}`;
+    } else {
+      if (line.startsWith('- ') || line === '-') while (joined.at(-1) === '' && joined.at(-2)?.startsWith('- ')) joined.pop();
+      joined.push(line);
+    }
+  }
+  return joined.join('\n').replace(/\n{3,}/g, '\n\n').trim();
 }
 
 const text = (value) => decodeEntities(typeof value === 'string' ? value : '').replace(/\s+/g, ' ').trim();

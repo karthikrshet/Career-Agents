@@ -22,7 +22,12 @@ const trackerFile = () => resolveDataPath('pipeline-tracker.md');
 function readTextArg(value) {
   if (!value) return '';
   // A pasted description can be longer than a legal path.
-  return value.length < 1024 && fs.existsSync(value) && fs.statSync(value).isFile() ? fs.readFileSync(value, 'utf8') : value;
+  if (value.length >= 1024) return value;
+  try {
+    return fs.readFileSync(value, 'utf8');
+  } catch {
+    return value;
+  }
 }
 
 /** The resume named with --resume, or the one saved with `career-agents resume save`. */

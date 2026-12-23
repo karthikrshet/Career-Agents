@@ -1,6 +1,13 @@
+import { decodeEntities, stripTags } from '../core/text.js';
+
+const BLOCKS = new Set(['p', 'h1', 'h2', 'h3', 'h4', 'h5', 'h6', 'ul', 'ol', 'tr']);
+
 /** Turns the HTML that mammoth makes from a .docx into text the resume parser understands. */
 export function docxHtmlToText(html) {
-  return String(html)
-    .replace(/<li[^>]*>/g, '\n- ').replace(/<h[1-6][^>]*>/g, '\n\n## ').replace(/<\/(p|h[1-6]|ul|ol|tr)>|<br\s*\/?>/g, '\n').replace(/<[^>]+>/g, '')
-    .replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/&nbsp;/g, ' ').replace(/&amp;/g, '&').trim();
+  return decodeEntities(stripTags(html, (name, closing) => {
+    if (closing) return BLOCKS.has(name) ? '\n' : '';
+    if (name === 'li') return '\n- ';
+    if (/^h[1-6]$/.test(name)) return '\n\n## ';
+    return name === 'br' ? '\n' : '';
+  })).trim();
 }

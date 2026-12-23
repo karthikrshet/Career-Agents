@@ -6,6 +6,8 @@
 // Later stages win when the same application was saved twice.
 const PROGRESS = ['bookmarked', 'applied', 'screening', 'interviewing', 'offer', 'withdrawn', 'rejected', 'accepted'];
 
+const LEGAL_SUFFIXES = new Set(['inc', 'llc', 'ltd', 'limited', 'corp', 'corporation', 'pvt', 'private', 'gmbh', 'plc']);
+
 export class DedupEngine {
   /**
    * Normalize company name by stripping common suffixes (Inc, LLC, Corp, Technologies, etc.).
@@ -13,8 +15,8 @@ export class DedupEngine {
   static normalizeCompany(name) {
     if (!name || typeof name !== 'string') return '';
     // Only legal suffixes: "Scale AI" and "Scale" are different companies.
-    const clean = name.toLowerCase().replace(/[,.]?\s+(inc|llc|ltd|limited|corp|corporation|pvt|private|gmbh|plc)\b\.?/g, '');
-    return clean.replace(/[^\p{L}\p{N}]/gu, '');
+    const [first, ...rest] = name.toLowerCase().split(/[\s,]+/).map((word) => word.replace(/[^\p{L}\p{N}]/gu, '')).filter(Boolean);
+    return [first, ...rest.filter((word) => !LEGAL_SUFFIXES.has(word))].join('');
   }
 
   /**

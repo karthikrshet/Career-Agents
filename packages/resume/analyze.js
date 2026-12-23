@@ -3,6 +3,7 @@
  * Scores come from counting what is in the resume. Suggestions never add facts: where a
  * number is missing they leave a [placeholder] for the candidate to fill in.
  */
+import { trimEndMatching } from '../core/text.js';
 import { canonicalSkill, countMentions, detectSkills, parseJobDescription, skillSet } from '../core/skills.js';
 import { normalizeResume, parseResumeText, resumeToText } from './parse.js';
 import { ROLE_SKILLS, roleFor } from './role-skills.js';
@@ -72,7 +73,7 @@ export function reviewBullet(bullet) {
   }
   if (!hasNumber(original)) {
     issues.push({ type: 'no_result', message: 'Has no number to show the size or result of the work.' });
-    suggestion = `${suggestion.replace(/[.;,\s]+$/, '')}, [result: how much faster, cheaper, larger or how many users]`;
+    suggestion = `${trimEndMatching(suggestion, /[.;,\s]/)}, [result: how much faster, cheaper, larger or how many users]`;
   }
   const words = original.split(/\s+/).filter(Boolean).length;
   if (words < 6) issues.push({ type: 'too_short', message: 'Too short to show what you did and why it mattered.' });

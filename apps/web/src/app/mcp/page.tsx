@@ -10,7 +10,7 @@ const code = (value: unknown) => (typeof value === "string" ? value : JSON.strin
 
 export default function McpPage() {
   return (
-    <Page title="MCP server" description="It runs on your computer and gives your AI app the career tools, live job search and every agent as a prompt. It needs Node.js 20 or newer.">
+    <Page title="MCP server" description="It runs on your computer and gives your AI app the career tools, live job search and every agent as a prompt. It needs Node.js 22 or newer.">
       <div className="space-y-4">
         <Panel title="Connect your app"><ul className="divide-y">{SETUPS.map(({ name, how, code: value }) => <li key={name} className="py-4 first:pt-0 last:pb-0"><div className="mb-2 flex items-center justify-between gap-3"><div><h3 className="font-medium">{name}</h3><p className="text-sm text-muted-foreground">{how}</p></div><CopyButton text={code(value)} /></div><pre className="overflow-x-auto rounded-lg border bg-muted p-3 text-sm"><code>{code(value)}</code></pre></li>)}</ul></Panel>
         <Panel title="Then ask"><ul className="list-disc space-y-1 pl-5 text-sm"><li>Save my resume from resume.pdf, then find remote Go jobs that fit it.</li><li>Is this posting still open? (with a Greenhouse, Lever or Ashby link)</li><li>Act as the system design coach and interview me.</li></ul></Panel>

@@ -20,7 +20,7 @@ export default function DocsPage() {
       <h2>AI provider</h2>
       <p>Scores, job search, exports and coding tests work without AI. Chat, rewrites and interview feedback need a key. Add one in <Link href="/settings">Settings</Link>. Groq and Google Gemini have free plans.</p>
       <h2>In the terminal</h2>
-      <p>Needs Node.js 20 or newer.</p>
+      <p>Needs Node.js 22 or newer.</p>
       <Code>{`npx career-agents resume save resume.pdf
 npx career-agents review resume.pdf
 npx career-agents pipeline search "backend engineer" --remote

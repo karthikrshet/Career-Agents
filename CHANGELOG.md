@@ -18,7 +18,7 @@ A rebuild of the whole project. Results now come from your input or a live sourc
 - **Browser extension:** rewritten. It reads a page only when you click the icon, and no longer asks for access to every website.
 - **VS Code extension:** works offline, for nine assistants, and adds the MCP server to Copilot.
 - **Library:** `import from 'career-agents'` has types and works offline.
-- Node.js 20 or newer is needed. The website needs 22.
+- Node.js 22 or newer is needed.
 
 ### Added
 

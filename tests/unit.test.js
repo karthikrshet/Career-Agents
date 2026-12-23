@@ -1,3 +1,4 @@
+import test from 'node:test';
 import assert from 'assert';
 import fs from 'fs';
 import os from 'os';
@@ -274,3 +275,26 @@ try {
   console.error('UNIT TEST FAILED:', e);
   process.exit(1);
 }
+
+test('text helpers are right, and fast on hostile input', async () => {
+  const { decodeEntities, stripTags, trimEndMatching } = await import('../packages/core/text.js');
+  const { htmlToText } = await import('../packages/jobs/boards.js');
+  const { DedupEngine } = await import('../packages/pipeline/dedup.js');
+  const { searchAgents } = await import('../packages/core/registry.js');
+  assert.equal(stripTags('a < b <scr<script>ipt>x</script >y<style>z</style>'), 'a < b ipt>xy');
+  assert.equal(stripTags('one<script>two'), 'one');
+  assert.equal(htmlToText('<h3>You</h3><ul><li><p>Write Go</p></li><li>Use &lt;div&gt;</li></ul><script>evil()</script>'), 'You\n\n- Write Go\n- Use <div>');
+  assert.equal(htmlToText('&lt;p&gt;Hello &amp;amp; bye&lt;/p&gt;'), 'Hello & bye');
+  assert.equal(decodeEntities('&#8364;&#x1F600;&nope;'), '\u20ac\u{1F600}&nope;');
+  assert.equal(trimEndMatching('done. ;,', /[.;,\s]/), 'done');
+  assert.equal(DedupEngine.normalizeCompany('Example Co., Inc.'), DedupEngine.normalizeCompany('example co'));
+  assert.notEqual(DedupEngine.normalizeCompany('Scale AI'), DedupEngine.normalizeCompany('Scale'));
+  const start = performance.now();
+  for (const piece of ['<', ' ', '"', '&lt;', '<li>', '\t']) {
+    const text = piece.repeat(50_000);
+    htmlToText(text);
+    DedupEngine.normalizeCompany(text);
+    searchAgents(`${text}x`);
+  }
+  assert.ok(performance.now() - start < 5000, 'took too long');
+});

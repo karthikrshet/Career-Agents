@@ -1,10 +1,11 @@
 /** Catalog search. No Node APIs, so it also runs in the web app and the extension. */
 import { skillAliases } from './skills.js';
+import { trimEndMatching } from './text.js';
 
 const key = (value) => String(value || '').toLowerCase().trim().replace(/[\s_]+/g, '-');
 
 function terms(query) {
-  return String(query || '').toLowerCase().split(/[\s,]+/).map((word) => word.replace(/^[^\p{L}\p{N}.#+]+|[^\p{L}\p{N}#+]+$/gu, '')).filter((word) => word.length > 1)
+  return String(query || '').toLowerCase().split(/[\s,]+/).map((word) => trimEndMatching(word.replace(/^[^\p{L}\p{N}.#+]+/u, ''), /[^\p{L}\p{N}#+]/u)).filter((word) => word.length > 1)
     .map((word) => [word, ...skillAliases(word)]);
 }
 
