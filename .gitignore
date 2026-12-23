@@ -8,3 +8,7 @@ generated-projects/
 .career-profile.json
 career-agents-*.tgz
 __pycache__/
+# Secrets
+.env
+.env.local
+*.pem
