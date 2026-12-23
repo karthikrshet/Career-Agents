@@ -1,149 +1,52 @@
 // packages/security/escape.ts
+// Escaping for text placed into generated documents. React escapes its own output, so
+// API responses that the UI renders must not be passed through these.
 
-/**
- * Escapes characters for safe inclusion in HTML. Prevents Reflected & Stored XSS.
- */
-export function escapeHTML(str: string): string {
-  if (typeof str !== "string") return "";
-  return str.replace(/[&<>"']/g, (m) => {
-    switch (m) {
-      case "&": return "&amp;";
-      case "<": return "&lt;";
-      case ">": return "&gt;";
-      case '"': return "&quot;";
-      case "'": return "&#x27;";
-      default: return m;
-    }
-  });
+const HTML_ENTITIES: Record<string, string> = { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" };
+
+export function escapeHTML(value: unknown): string {
+  return String(value ?? "").replace(/[&<>"']/g, (char) => HTML_ENTITIES[char]);
 }
 
-/**
- * Escapes special Markdown characters to prevent markdown formatting exploitation or script injection.
- */
-export function escapeMarkdown(str: string): string {
-  if (typeof str !== "string") return "";
-  return str.replace(/\\/g, "\\\\")
-            .replace(/`/g, "\\`")
-            .replace(/\*/g, "\\*")
-            .replace(/_/g, "\\_")
-            .replace(/\{/g, "\\{")
-            .replace(/\}/g, "\\}")
-            .replace(/\[/g, "\\[")
-            .replace(/\]/g, "\\]")
-            .replace(/\(/g, "\\(")
-            .replace(/\)/g, "\\)")
-            .replace(/#/g, "\\#")
-            .replace(/\+/g, "\\+")
-            .replace(/-/g, "\\-")
-            .replace(/\./g, "\\.")
-            .replace(/!/g, "\\!");
+/** Escapes characters that would start Markdown or raw HTML, leaving ordinary punctuation readable. */
+export function escapeMarkdown(value: unknown): string {
+  return String(value ?? "")
+    .replace(/[\\`*_[\]<>|]/g, "\\$&")
+    .replace(/^(\s*)([#+-]|\d+\.)(?=\s)/gm, "$1\\$2");
 }
 
-/**
- * Escapes special LaTeX characters to ensure correct compiling and prevent script shell executions.
- */
-export function escapeLatex(str: string): string {
-  if (typeof str !== "string") return "";
-  return str.replace(/\\/g, "\\textbackslash ")
-            .replace(/%/g, "\\%")
-            .replace(/\$/g, "\\$")
-            .replace(/&/g, "\\&")
-            .replace(/#/g, "\\#")
-            .replace(/_/g, "\\_")
-            .replace(/\{/g, "\\{")
-            .replace(/\}/g, "\\}")
-            .replace(/~/g, "\\textasciitilde ")
-            .replace(/\^/g, "\\textasciicircum ");
+const LATEX_REPLACEMENTS: Record<string, string> = {
+  "\\": "\\textbackslash{}",
+  "{": "\\{",
+  "}": "\\}",
+  $: "\\$",
+  "&": "\\&",
+  "%": "\\%",
+  "#": "\\#",
+  _: "\\_",
+  "~": "\\textasciitilde{}",
+  "^": "\\textasciicircum{}",
+};
+
+export function escapeLatex(value: unknown): string {
+  return String(value ?? "").replace(/[\\{}$&%#_~^]/g, (char) => LATEX_REPLACEMENTS[char]);
 }
 
-/**
- * Escapes filenames to protect against Path Traversal and invalid filesystem naming schemes.
- */
-export function escapeFilename(str: string): string {
-  if (typeof str !== "string") return "file";
-  // Remove path traversal directory indicators, control characters, and OS invalid chars
-  return str.replace(/\.\./g, "")
-            .replace(/[\/\\]/g, "")
-            .replace(/[<>:"/\\|?*\x00-\x1F]/g, "")
-            .trim();
+/** One CSV cell (RFC 4180). Cells a spreadsheet would run as a formula are prefixed with a quote. */
+export function escapeCSV(value: unknown): string {
+  const text = String(value ?? "");
+  const safe = /^[=+\-@\t\r]/.test(text) && !/^[+-]?\d+(\.\d+)?$/.test(text) ? `'${text}` : text;
+  return /[",\n\r]/.test(safe) ? `"${safe.replace(/"/g, '""')}"` : safe;
 }
 
-/**
- * Escapes parameters for secure RFC 4180 CSV generation (combats CSV injection/Formula injection).
- */
-export function escapeCSV(str: string): string {
-  if (typeof str !== "string") return "";
-  let clean = str;
-  // If the cell starts with a formula character (+, -, =, @, \t, \r), prepends a single quote
-  if (/^[+=@-]/g.test(clean)) {
-    clean = `'${clean}`;
-  }
-  // Double internal quotes and wrap cell in double quotes if commas/quotes/newlines are present
-  if (/[",\n\r]/.test(clean)) {
-    return `"${clean.replace(/"/g, '""')}"`;
-  }
-  return clean;
-}
-
-/**
- * Escapes characters for valid and secure XML templates.
- */
-export function escapeXML(str: string): string {
-  if (typeof str !== "string") return "";
-  return str.replace(/[<>&'"]/g, (m) => {
-    switch (m) {
-      case "<": return "&lt;";
-      case ">": return "&gt;";
-      case "&": return "&amp;";
-      case "'": return "&apos;";
-      case '"': return "&quot;";
-      default: return m;
-    }
-  });
-}
-
-/**
- * Escapes string inputs for safe inclusion in raw JSON payloads.
- */
-export function escapeJSON(str: string): string {
-  if (typeof str !== "string") return "";
-  return JSON.stringify(str).slice(1, -1);
-}
-
-/**
- * Escapes characters for safe inclusion in HTML attributes.
- */
-export function escapeAttribute(str: string): string {
-  if (typeof str !== "string") return "";
-  return str.replace(/[&<>"']/g, (m) => {
-    switch (m) {
-      case "&": return "&amp;";
-      case "<": return "&lt;";
-      case ">": return "&gt;";
-      case '"': return "&quot;";
-      case "'": return "&#x27;";
-      default: return m;
-    }
-  });
-}
-
-/**
- * Normalizes unicode, collapses spaces, removes control and null characters.
- */
-export function normalizeAndSanitize(input: string, maxLength: number = 200): string {
+/** Normalizes a short piece of user text: no control or invisible characters, no shell or path characters. */
+export function normalizeAndSanitize(input: unknown, maxLength = 200): string {
   if (typeof input !== "string") return "";
-  // 1. Normalize Unicode (NFKC)
-  let clean = input.normalize("NFKC");
-  // 2. Remove null bytes
-  clean = clean.replace(/\x00/g, "");
-  // 3. Remove control chars (\x00-\x1F and \x7F-\x9F)
-  clean = clean.replace(/[\x00-\x1F\x7F-\x9F]/g, "");
-  // 4. Strip dangerous unicode / characters
-  clean = clean.replace(/[\u200B-\u200D\uFEFF\u202A-\u202E]/g, "");
-  // 5. Strip dangerous characters for filesystem and command safety
-  clean = clean.replace(/[\$'"\\;`|*?~<>^\(\)\[\]\{\}]/g, "");
-  // 6. Trim and collapse spaces
-  clean = clean.replace(/\s+/g, " ").trim();
-  // 7. Max length
-  return clean.slice(0, maxLength);
+  return input
+    .normalize("NFKC")
+    .replace(/[\u0000-\u001F\u007F-\u009F\u200B-\u200F\u202A-\u202E\u2066-\u2069\uFEFF]/g, "")
+    .replace(/[$'"\\;`|*?~<>^()[\]{}]/g, "")
+    .replace(/\s+/g, " ")
+    .trim()
+    .slice(0, maxLength);
 }

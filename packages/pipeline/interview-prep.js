@@ -1,57 +1,27 @@
-/**
- * Career-Agents Pipeline · Interview Preparation & STAR Coach
- * Copyright (c) 2026 Karthik Rajesh Shet · MIT License
- */
+/** Career-Agents Pipeline · interview tracks and STAR prompts. */
+import { readCompany } from './company-intel.js';
 
-import fs from 'fs';
-import path from 'path';
-import { fileURLToPath } from 'url';
-
-const __filename = fileURLToPath(import.meta.url);
-const __dirname = path.dirname(__filename);
-const root = path.resolve(__dirname, '../..');
+const BEHAVIOURAL = [
+  { category: 'Conflict', question: 'Tell me about a technical disagreement with a teammate. How was it settled?', listenFor: 'What you each wanted, how you decided, and what happened after.' },
+  { category: 'Failure', question: 'Describe something you shipped that went wrong. What did you change afterwards?', listenFor: 'Your own part in it and one lasting change.' },
+  { category: 'Ownership', question: 'Tell me about a problem you fixed that was not your job.', listenFor: 'Why you noticed, what you did and who benefited.' },
+  { category: 'Ambiguity', question: 'Tell me about a project where the requirements were unclear.', listenFor: 'The questions you asked and the first thing you built.' },
+  { category: 'Impact', question: 'What is the most useful thing you built, and how do you know?', listenFor: 'A number, and how it was measured.' }
+];
 
 export class InterviewCoach {
-  /**
-   * Load company-specific interview tracks from authoritative registry.
-   */
-  static getCompanyTrack(companyId) {
-    const coFile = path.join(root, 'companies', `${companyId.toLowerCase().trim()}.json`);
-    if (fs.existsSync(coFile)) {
-      try {
-        return JSON.parse(fs.readFileSync(coFile, 'utf8'));
-      } catch {
-        return null;
-      }
-    }
-    return null;
+  static getCompanyTrack(company) {
+    return readCompany(company);
   }
 
-  /**
-   * Generate curated behavioral and technical STAR story prompts.
-   */
-  static generateSTARBank(skills = [], targetRole = 'Software Engineer') {
-    const standardSTARQuestions = [
-      {
-        category: 'Leadership & Conflict',
-        question: 'Tell me about a time you had a technical disagreement with a teammate. How did you resolve it?',
-        framework: 'Situation: Context of disagreement | Task: Architectural goal | Action: Data-driven discussion & compromise | Result: Clean deliverable on time.'
-      },
-      {
-        category: 'Complex Problem Solving',
-        question: 'Describe the most complex distributed bug or production outage you investigated and resolved.',
-        framework: 'Situation: Incident impact | Task: Root-cause triage | Action: Observability tracing & hotfix | Result: Post-mortem & preventive alerting.'
-      },
-      {
-        category: 'Scale & Optimization',
-        question: 'Give an example of a system you optimized for latency, throughput, or cost efficiency.',
-        framework: 'Situation: Baseline bottleneck | Task: Optimization target | Action: Profiling, index/cache redesign | Result: Quantifiable % speedup.'
-      }
-    ];
-
+  /** Behavioural questions, plus one per skill the job asks for. */
+  static generateSTARBank(skills = [], targetRole = '') {
     return {
       role: targetRole,
-      questions: standardSTARQuestions
+      questions: [
+        ...skills.slice(0, 5).map((skill) => ({ category: skill, question: `Walk me through a real problem you solved with ${skill}.`, listenFor: 'The constraint, the option you rejected, and the result.' })),
+        ...BEHAVIOURAL
+      ].map((item) => ({ ...item, framework: 'Situation, Task, Action, Result' }))
     };
   }
 }

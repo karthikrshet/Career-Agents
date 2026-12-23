@@ -3,17 +3,18 @@
  * Copyright (c) 2026 Karthik Rajesh Shet · MIT License
  */
 
+// Later stages win when the same application was saved twice.
+const PROGRESS = ['bookmarked', 'applied', 'screening', 'interviewing', 'offer', 'withdrawn', 'rejected', 'accepted'];
+
 export class DedupEngine {
   /**
    * Normalize company name by stripping common suffixes (Inc, LLC, Corp, Technologies, etc.).
    */
   static normalizeCompany(name) {
     if (!name || typeof name !== 'string') return '';
-    return name
-      .toLowerCase()
-      .replace(/\b(inc|llc|corp|corporation|technologies|tech|solutions|labs|io|ai)\b\.?/gi, '')
-      .replace(/[^a-z0-9]/g, '')
-      .trim();
+    // Only legal suffixes: "Scale AI" and "Scale" are different companies.
+    const clean = name.toLowerCase().replace(/[,.]?\s+(inc|llc|ltd|limited|corp|corporation|pvt|private|gmbh|plc)\b\.?/g, '');
+    return clean.replace(/[^\p{L}\p{N}]/gu, '');
   }
 
   /**
@@ -52,7 +53,7 @@ export class DedupEngine {
   }
 
   /**
-   * Deduplicate an array of application entries, merging notes and keeping the most recent status.
+   * Deduplicate an array of application entries, merging notes and keeping the furthest status.
    */
   static deduplicate(entries = []) {
     const map = new Map();
@@ -67,6 +68,8 @@ export class DedupEngine {
         if (e.notes && !(existing.notes && existing.notes.includes(e.notes))) {
           existing.notes = existing.notes ? `${existing.notes}; ${e.notes}` : e.notes;
         }
+        if (PROGRESS.indexOf(e.status) > PROGRESS.indexOf(existing.status)) existing.status = e.status;
+        if (existing.fitScore == null && e.fitScore != null) existing.fitScore = e.fitScore;
         // Update link if missing
         if (!existing.link && e.link) {
           existing.link = e.link;

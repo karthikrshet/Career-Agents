@@ -1,38 +1,30 @@
-/**
- * Career-Agents Pipeline · Weekly Digest & Assessment Report Generator
- * Copyright (c) 2026 Karthik Rajesh Shet · MIT License
- */
-
+/** Career-Agents Pipeline · weekly summary of the application tracker. */
 import { PipelineAnalytics } from './analytics.js';
 
 export class ReportGenerator {
-  /**
-   * Generate formatted Markdown weekly summary digest of application pipeline activity.
-   */
-  static generateWeeklyDigest(trackerEntries = []) {
-    const stats = PipelineAnalytics.analyzePipeline(trackerEntries);
-    const date = new Date().toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' });
-
-    let md = `# Career Pipeline Weekly Digest · ${date}\n\n`;
-    md += `## Funnel Highlights\n\n`;
-    md += `- **Total Applications Tracked**: ${stats.totalApplications}\n`;
-    md += `- **Active In-Flight Pipeline**: ${stats.activePipeline}\n`;
-    md += `- **Interview Conversion Rate**: ${stats.interviewConversionRate}%\n`;
-    if (stats.averageFitScore) {
-      md += `- **Average Candidate Fit Score**: ${stats.averageFitScore}%\n`;
-    }
-    md += `\n## Stage Breakdown\n\n`;
-    md += `| Stage | Count |\n|---|---|\n`;
-    for (const [st, cnt] of Object.entries(stats.stageBreakdown)) {
-      md += `| ${st.charAt(0).toUpperCase() + st.slice(1)} | ${cnt} |\n`;
-    }
-
-    md += `\n## Action Items for Next Week\n\n`;
-    md += `1. Follow up on applications in 'Applied' status older than 7 days.\n`;
-    md += `2. Prepare STAR question bank scenarios for upcoming technical screens.\n`;
-    md += `3. Scan ATS boards for new high-match engineering roles.\n`;
-
-    return md;
+  static generateWeeklyDigest(entries = [], { now = Date.now() } = {}) {
+    const stats = PipelineAnalytics.analyzePipeline(entries);
+    const due = PipelineAnalytics.followUpsDue(entries, { now });
+    const recent = entries.filter((entry) => now - Date.parse(entry.appliedDate) <= 7 * 86_400_000);
+    const date = new Date(now).toISOString().slice(0, 10);
+    const bookmarked = entries.filter((entry) => entry.status === 'bookmarked');
+    const upcoming = entries.filter((entry) => ['screening', 'interviewing'].includes(entry.status));
+    const actions = [
+      ...due.slice(0, 5).map((entry) => `Follow up with ${entry.company} about ${entry.role} (${entry.daysWaiting} days without an update).`),
+      ...upcoming.slice(0, 5).map((entry) => `Prepare for ${entry.company}, ${entry.role} (${entry.status}).`),
+      ...bookmarked.slice(0, 5).map((entry) => `Apply or remove: ${entry.company}, ${entry.role}.`)
+    ];
+    return [
+      `# Application digest, ${date}`, '',
+      `- Added in the last 7 days: ${recent.length}`,
+      `- Active: ${stats.activePipeline} of ${stats.totalApplications}`,
+      `- Reached an interview: ${stats.interviewConversionRate}% of ${stats.submitted} submitted`,
+      ...(stats.averageFitScore === null ? [] : [`- Average skill match: ${stats.averageFitScore}%`]), '',
+      '| Stage | Count |', '|---|---|',
+      ...Object.entries(stats.stageBreakdown).map(([stage, count]) => `| ${stage} | ${count} |`), '',
+      '## To do', '',
+      ...(actions.length ? actions.map((action, index) => `${index + 1}. ${action}`) : ['Nothing is waiting on you.']), ''
+    ].join('\n');
   }
 }
 

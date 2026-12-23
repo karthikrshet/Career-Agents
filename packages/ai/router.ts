@@ -1,32 +1,20 @@
 // packages/ai/router.ts
-import { AICompletionOptions } from "./provider";
-import { routeCompletion, RouterConfig } from "../ai-router/services/router";
-import { AIMessage, AIProviderId } from "../ai-router/types";
+import type { AICompletionOptions } from "./provider";
+import { routeCompletion, type CompletionResult } from "../ai-router/services/router";
 
-export async function generate(options: AICompletionOptions): Promise<string> {
-  const providerName = String(options.config.provider || "openai").toLowerCase().trim() as AIProviderId;
-
-  const gatewayConfig: RouterConfig = {
-    mode: "balanced",
-    providerOrder: [providerName],
-    keys: {
-      [providerName]: [options.config.apiKey || ""]
-    } as any,
-    baseUrls: {
-      [providerName]: options.config.baseUrl || ""
-    } as any,
-    modelNames: {
-      [providerName]: options.config.model
-    } as any,
-    temperature: options.config.temperature ?? 0.7,
-    maxTokens: options.config.maxTokens || 4096,
-    streaming: !!options.onChunk && options.config.streaming,
-  };
-
+/** One completion with one provider, falling back to other providers the operator configured. */
+export async function generate({ messages, config, signal, onChunk }: AICompletionOptions): Promise<CompletionResult> {
   return routeCompletion(
-    options.messages as AIMessage[],
-    gatewayConfig,
-    options.onChunk,
-    options.signal
+    messages,
+    {
+      providerOrder: [config.provider],
+      keys: config.apiKey ? { [config.provider]: [config.apiKey] } : {},
+      baseUrls: config.baseUrl ? { [config.provider]: config.baseUrl } : {},
+      modelNames: config.model ? { [config.provider]: config.model } : {},
+      temperature: config.temperature,
+      maxTokens: config.maxTokens,
+    },
+    onChunk,
+    signal
   );
 }

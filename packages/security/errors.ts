@@ -1,7 +1,7 @@
 // packages/security/errors.ts
 
 export class SecurityError extends Error {
-  constructor(message: string, public code: string) {
+  constructor(message: string, public readonly code: string) {
     super(message);
     this.name = "SecurityError";
     Object.setPrototypeOf(this, SecurityError.prototype);
@@ -17,7 +17,7 @@ export class ValidationError extends SecurityError {
 }
 
 export class NetworkError extends SecurityError {
-  constructor(message: string, public status?: number) {
+  constructor(message: string, public readonly status?: number) {
     super(message, "NETWORK_ERROR");
     this.name = "NetworkError";
     Object.setPrototypeOf(this, NetworkError.prototype);

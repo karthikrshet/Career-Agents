@@ -1,22 +1,7 @@
 // packages/ai/provider.ts
-// Standard interfaces and base class for all AI provider adapters
+import type { AIProviderId } from "../ai-router/types";
 
-export type AIProviderName =
-  | "openai"
-  | "anthropic"
-  | "claude"
-  | "gemini"
-  | "groq"
-  | "openrouter"
-  | "ollama"
-  | "azure"
-  | "together"
-  | "mistral"
-  | "cohere"
-  | "xai"
-  | "grok"
-  | "deepseek"
-  | "lmstudio";
+export type AIProviderName = AIProviderId;
 
 export interface AIMessage {
   role: "system" | "user" | "assistant";
@@ -26,11 +11,10 @@ export interface AIMessage {
 export interface AIProviderConfig {
   provider: AIProviderName;
   apiKey?: string;
-  model: string;
-  temperature: number;
-  maxTokens: number;
+  model?: string;
+  temperature?: number;
+  maxTokens?: number;
   baseUrl?: string;
-  streaming: boolean;
 }
 
 export interface AICompletionOptions {
@@ -38,9 +22,4 @@ export interface AICompletionOptions {
   config: AIProviderConfig;
   signal?: AbortSignal;
   onChunk?: (chunk: string) => void;
-}
-
-export abstract class AIProviderBase {
-  abstract name: AIProviderName;
-  abstract generate(options: AICompletionOptions): Promise<string>;
 }

@@ -1,71 +1,50 @@
-import fs from 'fs';
-import path from 'path';
-import { fileURLToPath } from 'url';
+/** `career-agents roadmap`: a 90-day plan from the company profile and, if given, your skill gaps. */
+import { CompanyIntel, listCompanies } from '../pipeline/company-intel.js';
+import { findById, listWorkflows } from './registry.js';
+import { matchResumeToJob } from '../resume/analyze.js';
+import { c, exportsPath, fail, slug, writeOutput } from './output.js';
 
-const __filename = fileURLToPath(import.meta.url);
-const __dirname = path.dirname(__filename);
-const root = path.resolve(__dirname, '../..');
-
-export function generateCompanyRoadmap(companyName) {
-  const roadmap = {
-    company: companyName.charAt(0).toUpperCase() + companyName.slice(1),
+/** @param {{ resume?: object|null, jobDescription?: string }} [options] */
+export function buildRoadmap(company, { resume = null, jobDescription = '' } = {}) {
+  const profile = CompanyIntel.getProfile(company);
+  const gaps = resume && jobDescription ? matchResumeToJob(resume, jobDescription).missing : [];
+  const focus = [...gaps, ...profile.requiredSkills].slice(0, 6);
+  const workflow = profile.workflow ? findById(listWorkflows(), profile.workflow) : null;
+  return {
+    company: profile.name,
+    basedOn: [profile.found ? 'company profile' : null, gaps.length ? 'your resume and the job description' : null].filter(Boolean),
     plan30: [
-      'Revise advanced algorithms, trees, heaps, and graph traversals.',
-      'Audit existing resume section structures against ATS indices.'
+      ...focus.slice(0, 3).map((skill) => `Study ${skill} and finish one exercise or small build for it.`),
+      'Update your resume so each bullet names an action and a result.'
     ],
     plan60: [
-      'Practice designing distributed databases, cache patterns, and API interfaces.',
-      'Deploy two complex mock applications using standard packages.'
+      ...focus.slice(3, 6).map((skill) => `Practise ${skill} twice a week.`),
+      'Finish one project that shows the skills above and publish it.',
+      ...(workflow ? [`Follow the workflow "${workflow.name}" (career-agents workflows).`] : [])
     ],
     plan90: [
-      'Run weekly interactive mock behavioral interview loop sessions.',
-      'Connect with technical team leads at target firms.'
-    ]
+      ...(profile.interviewStages.length ? profile.interviewStages.map((stage) => `Rehearse: ${stage}`) : ['Ask the recruiter for the interview stages and rehearse each one.']),
+      'Do two timed mock interviews a week.',
+      'Apply, and follow up after seven days.'
+    ],
+    agents: profile.agents
   };
+}
 
-  const outDir = path.join(root, 'exports', 'reports');
-  fs.mkdirSync(outDir, { recursive: true });
-
-  const filePath = path.join(outDir, `${companyName.toLowerCase()}-roadmap.json`);
-  fs.writeFileSync(filePath, JSON.stringify(roadmap, null, 2), 'utf8');
-
-  return { report: roadmap, filePath };
+export function generateCompanyRoadmap(company, options) {
+  const report = buildRoadmap(company, options);
+  return { report, filePath: writeOutput(exportsPath('reports', `${slug(company, 'company')}-roadmap.json`), JSON.stringify(report, null, 2)) };
 }
 
 export function runRoadmapCLI(company) {
-  const c = {
-    reset: '\x1b[0m',
-    bold: '\x1b[1m',
-    green: '\x1b[32m',
-    cyan: '\x1b[36m',
-    yellow: '\x1b[33m',
-    red: '\x1b[31m',
-    gray: '\x1b[90m'
-  };
-
-  if (!company) {
-    console.error(`${c.red}Please specify a company name (e.g. google, stripe).${c.reset}`);
-    return;
+  if (!company) return fail(`Usage: career-agents roadmap <company>\nCompanies with a profile: ${listCompanies().join(', ')}`);
+  const { report, filePath } = generateCompanyRoadmap(company);
+  console.log(`\n${c.bold}90-day plan for ${report.company}${c.reset}`);
+  if (!report.basedOn.length) console.log(`${c.yellow}There is no profile for this company, so the plan is general.${c.reset}`);
+  for (const [title, steps] of [['Days 1 to 30', report.plan30], ['Days 31 to 60', report.plan60], ['Days 61 to 90', report.plan90]]) {
+    console.log(`\n${c.bold}${title}${c.reset}`);
+    steps.forEach((step) => console.log(`  - ${step}`));
   }
-
-  try {
-    console.log(`${c.cyan}Compiling 30-60-90 Day career target checklist for ${c.bold}${company}${c.reset}...`);
-    const { report, filePath } = generateCompanyRoadmap(company);
-
-    console.log(`\n${c.bold}=== ${report.company.toUpperCase()} CAREER PREPARATION ROADMAP ===${c.reset}`);
-    console.log(`  Output Map: ${c.gray}${filePath}${c.reset}\n`);
-
-    console.log(`${c.bold}[First 30 Days] Technical Foundation:${c.reset}`);
-    report.plan30.forEach(s => console.log(`  • ${s}`));
-
-    console.log(`\n${c.bold}[Day 31-60] System Architecture:${c.reset}`);
-    report.plan60.forEach(s => console.log(`  • ${s}`));
-
-    console.log(`\n${c.bold}[Day 61-90] Interview Readiness:${c.reset}`);
-    report.plan90.forEach(s => console.log(`  • ${s}`));
-    console.log('');
-
-  } catch (err) {
-    console.error(`${c.red}Error executing roadmap: ${err.message}${c.reset}`);
-  }
+  if (report.agents.length) console.log(`\nAgents: ${report.agents.join(', ')}`);
+  console.log(`\nSaved to ${filePath}\n`);
 }

@@ -1,45 +1,35 @@
+/** `career-agents dashboard`. */
 import { loadProfile } from './profile-manager.js';
+import { ApplicationTracker } from '../pipeline/tracker.js';
+import { PipelineAnalytics } from '../pipeline/analytics.js';
+import { resolveDataPath } from '../core/data-dir.js';
+import { c, scoreColor } from '../core/output.js';
+
+const CHECKS = [
+  ['Resume', 'resume_score', 'career-agents review <resume>'],
+  ['GitHub', 'github_score', 'career-agents github <username>'],
+  ['LinkedIn', 'linkedin_score', 'career-agents linkedin <profile.txt>'],
+  ['Interview', 'interview_score', 'career-agents mock <company>']
+];
 
 export function displayDashboard() {
   const profile = loadProfile();
-  
-  const c = {
-    reset: '\x1b[0m',
-    bold: '\x1b[1m',
-    green: '\x1b[32m',
-    cyan: '\x1b[36m',
-    yellow: '\x1b[33m',
-    red: '\x1b[31m',
-    gray: '\x1b[90m'
-  };
+  const entries = ApplicationTracker.load(resolveDataPath('pipeline-tracker.md')).entries;
+  const stats = PipelineAnalytics.analyzePipeline(entries);
+  const due = PipelineAnalytics.followUpsDue(entries);
 
-  console.log(`\n${c.bold}=== CAREER-OS CONSOLE DASHBOARD ===${c.reset}`);
-  console.log(`Profile: ${c.gray}${profile.name}${c.reset}`);
-  
-  const overallColor = profile.overall_career_score >= 80 ? c.green : profile.overall_career_score >= 60 ? c.yellow : c.red;
-  console.log(`Overall Readiness Index: ${overallColor}${profile.overall_career_score}%${c.reset}\n`);
-
-  console.log(`${c.bold}System Component Audits:${c.reset}`);
-  const showScore = (name, val) => {
-    const barLen = Math.round(val / 10);
-    const progress = '█'.repeat(barLen) + '░'.repeat(10 - barLen);
-    const scoreColor = val >= 80 ? c.green : val >= 60 ? c.yellow : c.red;
-    console.log(`  • ${name.padEnd(16)}: [${scoreColor}${progress}${c.reset}] ${scoreColor}${val}%${c.reset}`);
-  };
-
-  showScore('Resume Score', profile.resume_score || 0);
-  showScore('GitHub Grade', profile.github_score || 0);
-  showScore('LinkedIn Score', profile.linkedin_score || 0);
-  showScore('Interview Ready', profile.interview_score || 0);
-
-  console.log(`\n${c.bold}Weekly Goals Checklist:${c.reset}`);
-  if (!profile.goals || profile.goals.length === 0) {
-    console.log(`  ${c.gray}No pending goals registered.${c.reset}`);
-  } else {
-    profile.goals.forEach(goal => {
-      const checkbox = goal.done ? `${c.green}[x]${c.reset}` : `[ ]`;
-      console.log(`  ${checkbox} ${goal.task}`);
-    });
+  console.log(`\n${c.bold}CAREER DASHBOARD${c.reset}\n`);
+  for (const [name, key, command] of CHECKS) {
+    const score = profile[key];
+    if (!score) {
+      console.log(`  ${name.padEnd(10)} ${c.gray}not checked yet: ${command}${c.reset}`);
+      continue;
+    }
+    const filled = Math.round(score / 10);
+    console.log(`  ${name.padEnd(10)} ${scoreColor(score)}${'█'.repeat(filled)}${'░'.repeat(10 - filled)} ${score}%${c.reset}  ${c.gray}${profile.updated?.[key]?.slice(0, 10) || ''}${c.reset}`);
   }
-  console.log('');
+  if (profile.overall_career_score) console.log(`\n  Average of finished checks: ${profile.overall_career_score}%`);
+  console.log(`\n${c.bold}Applications${c.reset}\n  ${stats.totalApplications} tracked, ${stats.activePipeline} active, ${stats.interviewConversionRate}% reached an interview`);
+  if (due.length) console.log(`  ${c.yellow}${due.length} waiting for a follow-up:${c.reset} career-agents pipeline due`);
+  console.log();
 }

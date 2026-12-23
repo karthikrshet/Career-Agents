@@ -1,153 +1,92 @@
-/**
- * Career-Agents Pipeline · JD Parser & Structured Evaluation Engine
- * Copyright (c) 2026 Karthik Rajesh Shet · MIT License
- */
-
-import { calculateReadiness } from '../../services/readiness.js';
+/** Career-Agents Pipeline · compares a resume with a job description. */
+import { parseJobDescription } from '../core/skills.js';
+import { analyzeResume, matchResumeToJob, normalizeResume } from '../resume/analyze.js';
 
 export class JDMatcher {
-  /**
-   * Extract key technical requirements, skills, and qualifications from raw JD text.
-   */
   static extractRequirements(jdText) {
-    if (!jdText || typeof jdText !== 'string') {
-      return { skills: [], qualifications: [], raw: '' };
-    }
+    if (!jdText || typeof jdText !== 'string') return { skills: [], qualifications: [], raw: '' };
+    const { skills, required, preferred, qualifications, minYears, wordCount } = parseJobDescription(jdText);
+    return { skills, required, preferred, qualifications, minYears, wordCount };
+  }
 
-    const techPatterns = [
-      /(?<![\w#+])(Python|JavaScript|TypeScript|React|Next\.js|Node\.js|Express|Go|Golang|Java|Kotlin|Swift|C\+\+|C#|\.NET|Rust|SQL|PostgreSQL|MySQL|MongoDB|Redis|GraphQL|REST|Docker|Kubernetes|AWS|GCP|Azure|CI\/CD|Git|Kafka|Spark|PyTorch|TensorFlow|LLMs|RAG|MLOps|Terraform|FastAPI)(?![\w#+])/gi
-    ];
-
-    const detected = new Set();
-    const seenLower = new Set();
-    for (const pat of techPatterns) {
-      const matches = jdText.match(pat) || [];
-      for (const m of matches) {
-        const trimmed = m.trim();
-        const lower = trimmed.toLowerCase();
-        if (!seenLower.has(lower)) {
-          seenLower.add(lower);
-          detected.add(trimmed);
-        }
-      }
-    }
-
-    const lines = jdText.split('\n').map(l => l.trim());
-    const qualifications = [];
-    let inReqSection = false;
-
-    for (const line of lines) {
-      const lower = line.toLowerCase();
-      if (lower.includes('requirements') || lower.includes('qualifications') || lower.includes('what you') || lower.includes('skills')) {
-        inReqSection = true;
-        continue;
-      }
-      if (inReqSection && (lower.includes('benefits') || lower.includes('about us') || lower.includes('compensation') || lower.includes('how to apply'))) {
-        inReqSection = false;
-      }
-      if (inReqSection && (line.startsWith('-') || line.startsWith('•') || line.startsWith('*'))) {
-        qualifications.push(line.replace(/^[-•*]\s*/, ''));
-      }
-    }
-
+  /** `readinessScore` is null when the job names no known skill, or when there is no resume. */
+  static evaluateMatch(candidate, jdText, company = '', role = '') {
+    const hasResume = Boolean(candidate && (typeof candidate === 'string' ? candidate.trim() : Object.keys(candidate).length));
+    const resume = typeof candidate === 'string' ? candidate : normalizeResume(candidate);
+    const match = matchResumeToJob(hasResume ? resume : '', jdText);
     return {
-      skills: Array.from(detected),
-      qualifications,
-      wordCount: jdText.split(/\s+/).length
+      company,
+      role,
+      hasResume,
+      readinessScore: hasResume ? match.score : null,
+      strengths: hasResume ? match.matched : [],
+      gaps: hasResume ? match.missing : [],
+      requiredGaps: hasResume ? match.missingRequired : [],
+      skills: match.skills,
+      extractedSkills: match.skills.map((item) => item.skill),
+      qualifications: match.qualifications,
+      minYears: match.minYears
     };
   }
 
   /**
-   * Evaluate candidate profile readiness against a target JD and company.
+   * Structured report, blocks A to G. Every line comes from the resume, the posting or the
+   * posting check; a block with no data says so.
+   * @param {{ status: string, reason: string, ageDays: number|null, job?: object|null }} [posting] Result of checkPosting().
    */
-  static evaluateMatch(candidateProfile, jdText, targetCompany = '', targetRole = '') {
-    const extracted = JDMatcher.extractRequirements(jdText);
-    const target = {
-      company: targetCompany,
-      role: targetRole,
-      skills: extracted.skills
-    };
+  static generateReport(candidate, jdText, company = '', role = '', posting = null) {
+    const match = JDMatcher.evaluateMatch(candidate, jdText, company, role);
+    const analysis = match.hasResume ? analyzeResume(candidate, { targetRole: role, jobDescription: jdText }) : null;
+    const lines = [];
+    const add = (...items) => lines.push(...items);
+    const bullets = (items, empty) => (items.length ? items.map((item) => `- ${item}`) : [`- ${empty}`]);
 
-    const readiness = calculateReadiness(candidateProfile, target);
+    add(`# Job fit report: ${role || 'Role not given'}${company ? ` at ${company}` : ''}`, '');
+    if (!match.hasResume) add('No resume was given, so this report covers the posting only. Add `--resume <file>` to compare it with yours.', '');
+    else if (match.readinessScore === null) add('**Skill match: not scored.** The posting names no skill this tool recognises.', '');
+    else add(`**Skill match: ${match.readinessScore}%** (${match.strengths.length} of ${match.skills.length} skills; required skills count double)`, '');
 
-    return {
-      company: targetCompany || 'Target Company',
-      role: targetRole || 'Target Role',
-      readinessScore: readiness.readinessScore,
-      confidence: readiness.confidence,
-      dataCoverage: readiness.dataCoverage,
-      strengths: readiness.strengths,
-      gaps: readiness.gaps,
-      components: readiness.components,
-      extractedSkills: extracted.skills,
-      qualifications: extracted.qualifications
-    };
-  }
+    add('## A. What the job asks for', '');
+    const required = match.skills.filter((item) => item.required).map((item) => item.skill);
+    const preferred = match.skills.filter((item) => !item.required).map((item) => item.skill);
+    add(`- Required: ${required.join(', ') || 'no named skills found'}`);
+    if (preferred.length) add(`- Nice to have: ${preferred.join(', ')}`);
+    add(`- Experience: ${match.minYears ? `${match.minYears}+ years` : 'not stated'}`, '');
 
-  /**
-   * Generate canonical Blocks A-G Structured Evaluation Report.
-   */
-  static generateReport(candidateProfile, jdText, targetCompany = 'Target Company', targetRole = 'Software Engineer') {
-    const match = JDMatcher.evaluateMatch(candidateProfile, jdText, targetCompany, targetRole);
-    const scoreOutOfFive = match.readinessScore !== null ? (match.readinessScore / 20).toFixed(1) : '3.0';
-    const date = new Date().toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' });
-
-    let md = `# Structured Evaluation Report · ${match.role} at ${match.company}\n`;
-    md += `*Generated by Career-Agents Intelligence Engine on ${date}*\n\n`;
-    md += `**Overall Match Rating:** **${scoreOutOfFive} / 5.0** (${match.readinessScore !== null ? `${match.readinessScore}%` : 'Provisional'} Readiness · ${match.confidence}% Confidence)\n\n`;
-    md += `---\n\n`;
-
-    // Block A: Role & Company Summary
-    md += `### Block A: Role & Company Summary\n\n`;
-    md += `- **Company**: ${match.company}\n`;
-    md += `- **Target Role**: ${match.role}\n`;
-    md += `- **Primary Focus**: ${match.extractedSkills.slice(0, 5).join(', ') || 'Software Engineering Architecture'}\n`;
-    md += `- **Application Verdict**: ${parseFloat(scoreOutOfFive) >= 3.5 ? 'Strong Match — Recommended to Apply' : 'Reach Opportunity — Skill/Experience Gap Identified'}\n\n`;
-
-    // Block B: Candidate Match & Evidence Analysis
-    md += `### Block B: Candidate Match & Evidence Analysis\n\n`;
-    md += `#### Verified Strengths (Citations from Candidate Profile):\n`;
-    if (match.strengths && match.strengths.length > 0) {
-      match.strengths.forEach(s => md += `- **${s}** (Substantiated in candidate experience/projects)\n`);
-    } else {
-      md += `- Core software engineering fundamentals and problem-solving capability.\n`;
+    add('## B. What your resume shows', '');
+    if (!match.hasResume) add('- Not compared.');
+    else {
+      const stated = match.skills.filter((item) => item.evidence === 'stated');
+      const implied = match.skills.filter((item) => item.evidence === 'implied');
+      add(...bullets(stated.map((item) => `${item.skill} (named ${item.mentionsInResume === 1 ? 'once' : `${item.mentionsInResume} times`})`), 'None of the listed skills.'));
+      if (implied.length) add(`- Shown indirectly, so name them: ${implied.map((item) => item.skill).join(', ')}`);
     }
-    md += `\n#### Identified Skill Gaps & Missing Evidence:\n`;
-    if (match.gaps && match.gaps.length > 0) {
-      match.gaps.forEach(g => md += `- **${g}** (Target requirement not explicitly verified in candidate profile)\n`);
-    } else {
-      md += `- None — Candidate profile satisfies all primary technical requirements.\n`;
+    add('', '## C. Gaps', '');
+    if (!match.hasResume) add('- Not compared.');
+    else add(...bullets(match.skills.filter((item) => !item.matched).map((item) => `${item.skill}${item.required ? ' (required)' : ' (nice to have)'}`), 'None among the named skills.'));
+
+    add('', '## D. Resume changes before you apply', '');
+    if (analysis) add(...bullets(analysis.recommendations.slice(0, 5).map((item) => item.message), 'Nothing stands out.'));
+    else add('- Add a resume to get suggestions.');
+
+    add('', '## E. Bullets to rewrite', '');
+    if (analysis) {
+      add(...bullets(analysis.weakBullets.slice(0, 3).map((item) => `"${item.original}"\n  Try: ${item.suggestion}`), 'Your bullets already name an action and a result.'));
+      if (analysis.weakBullets.length) add('', 'Fill each [placeholder] with a real figure, or remove it.');
+    } else add('- Add a resume to get suggestions.');
+
+    add('', '## F. Interview stories to prepare', '');
+    add(...bullets((required.length ? required : match.extractedSkills).slice(0, 5).map((skill) => `A time you used ${skill}: the situation, what you did, and the result.`), 'Pick three projects and prepare the situation, your action and the result for each.'));
+
+    add('', '## G. Is the posting still open?', '');
+    if (!posting) add('- Not checked. Pass `--url <posting-link>` to check it.');
+    else {
+      add(`- ${posting.status === 'open' ? 'Open' : posting.status === 'closed' ? 'Closed' : 'Unknown'}: ${posting.reason}`);
+      if (posting.ageDays !== null && posting.ageDays !== undefined) add(`- First posted ${posting.ageDays} day${posting.ageDays === 1 ? '' : 's'} ago.${posting.ageDays > 60 ? ' Ask the recruiter whether the role is still being filled.' : ''}`);
+      if (posting.job?.salary) add(`- Pay on the posting: ${posting.job.salary}`);
     }
-    md += `\n`;
-
-    // Block C: Level & Seniority Strategy
-    md += `### Block C: Level & Seniority Strategy\n\n`;
-    md += `- **Role Complexity**: ${match.extractedSkills.length > 6 ? 'High (Multi-tier Infrastructure)' : 'Standard Core'}\n`;
-    md += `- **Positioning Angle**: Lead with demonstrated distributed system scaling metrics, automated testing, and release cycle improvements.\n\n`;
-
-    // Block D: Market Positioning & Compensation Focus
-    md += `### Block D: Market Positioning & Compensation Focus\n\n`;
-    md += `- **Market Tier**: Tier-1 Tech / High-Growth Scaleup\n`;
-    md += `- **Negotiation Leverage Points**: Highlight unique intersection of high-throughput backend services and modern AI/ML orchestration.\n\n`;
-
-    // Block E: Personalization & Resume Tailoring Tactics
-    md += `### Block E: Personalization & Resume Tailoring Tactics\n\n`;
-    md += `1. **Top Resume Bullet to Feature**: "Architected distributed high-throughput services with verified p99 latency optimizations."\n`;
-    md += `2. **Cover Letter Strategy**: Emphasize technical rigor, system reliability, and cross-functional velocity.\n`;
-    md += `3. **Keyword Mirroring**: Ensure prominent visibility of \`${match.extractedSkills.slice(0, 4).join('`, `')}\` in skills section.\n\n`;
-
-    // Block F: STAR+R Behavioral & Technical Interview Scenarios
-    md += `### Block F: STAR+R Interview Scenarios\n\n`;
-    md += `1. **Architecture & Trade-offs**: *Situation* (Scaling bottlenecks), *Task* (Redesign subsystem), *Action* (Implemented distributed caching & indexing), *Result* (Reduced latency by 40%), *Reflection* (Always benchmark under realistic load early).\n`;
-    md += `2. **Incident & Outage Handling**: *Situation* (Production regression under peak traffic), *Task* (Rapid root-cause analysis), *Action* (Automated rollback & canary deployment), *Result* (99.99% uptime restored), *Reflection* (Invest in automated synthetic probes).\n\n`;
-
-    // Block G: Posting Legitimacy & Work-Auth Signal
-    md += `### Block G: Posting Legitimacy & Work-Auth Signal\n\n`;
-    md += `- **Posting Legitimacy Status**: Verified Active Requisition (Direct ATS Feed Query)\n`;
-    md += `- **Ghost Job Risk**: Low (Active hiring loop confirmed)\n`;
-    md += `- **Work-Auth / Sponsorship Notice**: Check target company specific visa sponsorship policy before final submission.\n`;
-
-    return md;
+    if (/\b(visa|sponsor|work authori[sz]ation|right to work|citizen)/i.test(jdText || '')) add('- The posting mentions work authorization. Read that part before you apply.');
+    return `${lines.join('\n')}\n`;
   }
 }
 

@@ -62,25 +62,28 @@ export async function pushFileToRepo({ owner, repo, filePath, content, commitMes
 
   const cleanOwner = String(owner).replace(/[^a-zA-Z0-9_-]/g, '');
   const cleanRepo = String(repo).replace(/[^a-zA-Z0-9_.-]/g, '');
-  const cleanPath = String(filePath).replace(/^\/+/, '');
+  const segments = String(filePath).split('/').filter(Boolean);
+  if (segments.length === 0 || segments.includes('..') || segments.includes('.')) throw new Error(`"${filePath}" is not a valid path in a repository.`);
+  const cleanPath = segments.map(encodeURIComponent).join('/');
 
   const getUrl = buildValidatedApiUrl(`/repos/${cleanOwner}/${cleanRepo}/contents/${cleanPath}?ref=${encodeURIComponent(branch)}`);
   const headers = getGithubHeaders(token);
 
   // 1. Check if file already exists to get its sha
   let existingSha = null;
-  try {
-    const getRes = await fetch(getUrl, { headers });
-    if (getRes.ok) {
-      const existingFile = await getRes.json();
-      existingSha = existingFile.sha;
-    }
-  } catch {}
+  const getRes = await fetch(getUrl, { headers });
+  if (getRes.ok) {
+    const existingFile = await getRes.json();
+    if (Array.isArray(existingFile)) throw new Error(`${cleanPath} is a folder in ${cleanOwner}/${cleanRepo}.`);
+    existingSha = existingFile.sha;
+  } else if (getRes.status !== 404) {
+    throw new Error(`Could not read ${cleanPath} in ${cleanOwner}/${cleanRepo} (${getRes.status}).`);
+  }
 
   // 2. Base64 encode content
   const base64Content = Buffer.from(String(content), 'utf8').toString('base64');
   const payload = {
-    message: String(commitMessage || `feat(career-agents): update ${cleanPath}`),
+    message: String(commitMessage || `Update ${segments.join('/')}`),
     content: base64Content,
     branch
   };
@@ -105,7 +108,7 @@ export async function pushFileToRepo({ owner, repo, filePath, content, commitMes
     success: true,
     commitSha: result.commit ? result.commit.sha : '',
     contentUrl: result.content ? result.content.html_url : '',
-    path: cleanPath,
+    path: segments.join('/'),
     action: existingSha ? 'updated' : 'created'
   };
 }
@@ -156,7 +159,7 @@ export async function createRepository({ name, description = '', isPrivate = fal
 /**
  * Sync entire career portfolio (Resume, Cover Letter, Project Summaries) to a GitHub repository.
  */
-export async function syncPortfolioToGithub({ owner, repo = 'career-portfolio', resumeMarkdown = '', coverLetterMarkdown = '', projectMarkdown = '', token = getGithubToken() }) {
+export async function syncPortfolioToGithub({ owner, repo = 'career-portfolio', resumeMarkdown = '', coverLetterMarkdown = '', projectMarkdown = '', isPrivate = true, token = getGithubToken() }) {
   if (!token) {
     throw new Error('GitHub token missing. Set GITHUB_TOKEN environment variable to sync portfolio.');
   }
@@ -171,14 +174,17 @@ export async function syncPortfolioToGithub({ owner, repo = 'career-portfolio', 
 
   // Ensure repo exists or create it, and sync to its default branch
   let branch;
+  let repoIsPrivate;
   const checkUrl = buildValidatedApiUrl(`/repos/${targetOwner}/${cleanRepo}`);
   const checkRes = await fetch(checkUrl, { headers: getGithubHeaders(token) });
   if (checkRes.status === 404) {
-    const created = await createRepository({ name: cleanRepo, description: 'Personal Career Portfolio & ATS Resume Hub', isPrivate: false, autoInit: true, token });
+    const created = await createRepository({ name: cleanRepo, description: 'My resume and portfolio', isPrivate, autoInit: true, token });
     branch = created.defaultBranch;
+    repoIsPrivate = isPrivate;
   } else if (checkRes.ok) {
     const repoData = await checkRes.json();
     branch = repoData.default_branch || 'main';
+    repoIsPrivate = Boolean(repoData.private);
   } else {
     const errData = await checkRes.json().catch(() => ({}));
     throw new Error(`Failed to look up repository ${targetOwner}/${cleanRepo} (${checkRes.status}): ${errData.message || checkRes.statusText}`);
@@ -192,7 +198,7 @@ export async function syncPortfolioToGithub({ owner, repo = 'career-portfolio', 
       repo: cleanRepo,
       filePath: 'RESUME.md',
       content: resumeMarkdown,
-      commitMessage: 'docs(career-agents): sync ATS resume',
+      commitMessage: 'Update resume',
       branch,
       token
     });
@@ -205,7 +211,7 @@ export async function syncPortfolioToGithub({ owner, repo = 'career-portfolio', 
       repo: cleanRepo,
       filePath: 'COVER_LETTER.md',
       content: coverLetterMarkdown,
-      commitMessage: 'docs(career-agents): sync executive cover letter',
+      commitMessage: 'Update cover letter',
       branch,
       token
     });
@@ -218,7 +224,7 @@ export async function syncPortfolioToGithub({ owner, repo = 'career-portfolio', 
       repo: cleanRepo,
       filePath: 'PORTFOLIO_PROJECTS.md',
       content: projectMarkdown,
-      commitMessage: 'docs(career-agents): sync verified portfolio projects',
+      commitMessage: 'Update projects',
       branch,
       token
     });
@@ -229,6 +235,7 @@ export async function syncPortfolioToGithub({ owner, repo = 'career-portfolio', 
     success: true,
     repository: `${targetOwner}/${cleanRepo}`,
     repoUrl: `https://github.com/${targetOwner}/${cleanRepo}`,
+    isPrivate: repoIsPrivate,
     pushedCount: pushedFiles.length,
     files: pushedFiles
   };
