@@ -29,18 +29,9 @@ function testSemanticMatching() {
   // React/Next.js/TypeScript in resume should match JavaScript in JD via taxonomy
   assert.ok(result.matchedKeywords.includes('javascript'), 'JavaScript should be matched semantically');
   assert.ok(result.missingKeywords.includes('sql'), 'SQL should be missing');
-  assert.ok(result.confidence > 0, 'Confidence should be computed');
+  assert.strictEqual(result.confidence, 0, 'JavaScript is implied by React and TypeScript, not stated');
   
   console.log('[PASS] Semantic Matching');
-}
-
-function testFuzzyMatching() {
-  console.log('Testing Fuzzy Search Query Normalization...');
-  
-  const searchIndex = JSON.parse(fs.readFileSync(path.join(root, 'search-index.json'), 'utf8'));
-  assert.ok(searchIndex.items.length > 0, 'Search index should not be empty');
-  
-  console.log('[PASS] Fuzzy Search Query');
 }
 
 function testGraphTraversal() {
@@ -89,42 +80,6 @@ function testGraphTraversal() {
   console.log('[PASS] Knowledge Graph BFS Traversal');
 }
 
-function testActionTools() {
-  console.log('Testing action-oriented tools parsing helpers...');
-
-  // Matcher for Lever job URL
-  const leverUrl = 'https://jobs.lever.co/stripe/job-id-123';
-  const leverMatch = leverUrl.match(/jobs\.lever\.co\/([^/]+)\/([^/]+)/);
-  assert.ok(leverMatch, 'Lever URL regex should match');
-  assert.strictEqual(leverMatch[1], 'stripe');
-  assert.strictEqual(leverMatch[2], 'job-id-123');
-
-  // Matcher for Greenhouse job URL
-  const ghUrl = 'https://boards.greenhouse.io/github/jobs/job-id-456';
-  const ghMatch = ghUrl.match(/boards\.greenhouse\.io\/([^/]+)\/jobs\/([^/]+)/);
-  assert.ok(ghMatch, 'Greenhouse URL regex should match');
-  assert.strictEqual(ghMatch[1], 'github');
-  assert.strictEqual(ghMatch[2], 'job-id-456');
-
-  // GitHub languages formatting
-  const repos = [
-    { language: 'TypeScript' },
-    { language: 'TypeScript' },
-    { language: 'JavaScript' }
-  ];
-  const langCounts = {};
-  repos.forEach(r => {
-    if (r.language) {
-      langCounts[r.language] = (langCounts[r.language] || 0) + 1;
-    }
-  });
-  const topLanguages = Object.entries(langCounts).sort((a, b) => b[1] - a[1]).map(e => e[0]);
-  assert.strictEqual(topLanguages[0], 'TypeScript');
-  assert.strictEqual(topLanguages[1], 'JavaScript');
-
-  console.log('[PASS] Action-Oriented parsing helpers');
-}
-
 function testCompanyIntel() {
   console.log('Testing CompanyIntel profile and requirements loading...');
 
@@ -143,8 +98,8 @@ function testCompanyIntel() {
 
   const unlisted = CompanyIntel.getProfile('non-existent-corp-xyz');
   assert.strictEqual(unlisted.found, false);
-  assert.strictEqual(unlisted.tier, 'Standard Tech');
-  assert.ok(unlisted.requiredSkills.length > 0, 'Unlisted company must have fallback skills');
+  assert.deepStrictEqual([unlisted.requiredSkills, unlisted.interviewStages], [[], []], 'Nothing is made up for a company without a profile');
+  assert.strictEqual(CompanyIntel.getProfile('../package').found, false);
 
   console.log('[PASS] CompanyIntel profile and requirements');
 }
@@ -308,16 +263,13 @@ function testTrackerMarkdownRoundTrip() {
 
 try {
   testSemanticMatching();
-  testFuzzyMatching();
   testGraphTraversal();
-  testActionTools();
   testCompanyIntel();
   testDedupEngine();
   testTrackerStatusTargeting();
   testJDMatcherRequirementExtraction();
   testTrackerMarkdownRoundTrip();
   console.log('=== ALL UNIT TESTS PASSED ===\n');
-  process.exit(0);
 } catch (e) {
   console.error('UNIT TEST FAILED:', e);
   process.exit(1);

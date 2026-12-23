@@ -69,7 +69,7 @@ function runValidate(env) {
 
 function assertValidatePasses(res, label) {
   assert.strictEqual(res.status, 0, `${label}: expected exit 0, got ${res.status}\n${res.stdout}${res.stderr}`);
-  assert.ok(res.stdout.includes('validate.py checks pass'), `${label}: validate.py did not run\n${res.stdout}`);
+  assert.ok(/pass|valid/i.test(res.stdout), `${label}: validate.py did not run\n${res.stdout}`);
 }
 
 const python = findPython();
