@@ -272,10 +272,14 @@ function relevance(item, queryWords) {
  * @param {string} [params.resumeText] Ranks results by how many of their skills the resume shows.
  * @param {number} [params.maxAgeDays]
  * @param {number} [params.limit]
- * @returns {Promise<{ jobs: object[], sources: { source: string, ok: boolean, count: number, error?: string }[], total: number }>}
+ * @param {typeof fetch} [params.fetchImpl]
+ * @param {number} [params.timeoutMs]
+ * @returns {Promise<{ jobs: any[], sources: { source: string, ok: boolean, count: number, error?: string }[], total: number }>}
  */
-export async function searchJobs({ query = '', location = '', remote = false, feeds = Object.keys(JOB_FEEDS), boards = [], resumeText = '', maxAgeDays = 0, limit = 50, fetchImpl, timeoutMs } = {}) {
-  const requests = [...feeds.map((source) => ({ source, value: query })), ...boards.map(({ source, board }) => ({ source, value: board }))];
+export async function searchJobs({ query = '', location = '', remote = false, feeds, boards = [], resumeText = '', maxAgeDays = 0, limit = 50, fetchImpl, timeoutMs } = {}) {
+  // Boards without a search word mean "show me these companies", so the general feeds stay out.
+  const feedNames = feeds ?? (query.trim() || boards.length === 0 ? Object.keys(JOB_FEEDS) : []);
+  const requests = [...feedNames.map((source) => ({ source, value: query })), ...boards.map(({ source, board }) => ({ source, value: board }))];
   const results = await Promise.allSettled(requests.map(({ source, value }) => listJobs(source, value, { fetchImpl, timeoutMs })));
 
   const queryWords = words(query);

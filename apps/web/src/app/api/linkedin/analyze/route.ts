@@ -1,43 +1,22 @@
-// apps/web/src/app/api/linkedin/analyze/route.ts
-import { NextRequest, NextResponse } from "next/server";
-import type { AIProviderConfig } from "@/types";
-import { generate } from "packages/ai/router";
-import { enforceRequestLimits } from "packages/security";
+import { z } from "zod";
+import { analyzeLinkedinText } from "../../../../../../../packages/linkedin/analyze.js";
+import { aiAvailable, aiSettings, completeJson, DATA_RULE, untrusted } from "@/server/ai";
+import { route } from "@/server/route";
 
-export async function POST(req: NextRequest) {
-  try {
-    const clientIp = (req.headers.get("x-forwarded-for")?.split(",")[0] || req.headers.get("x-real-ip") || "127.0.0.1").trim();
-    const limitResponse = enforceRequestLimits(req, clientIp);
-    if (limitResponse) return limitResponse;
+const body = z.object({ text: z.string().trim().min(20, "Paste your LinkedIn profile text.").max(30_000), targetRole: z.string().max(120).default(""), ai: z.boolean().default(false), settings: aiSettings });
+const rewrite = z.object({ headlines: z.array(z.string().max(300)).min(1).max(5), about: z.string().max(3000), skills: z.array(z.string().max(60)).max(20) });
 
-    const { headline, summary, config }: { headline: string; summary: string; config: AIProviderConfig } = await req.json();
-    const messages = [
-      {
-        role: "system" as const,
-        content: `You are a LinkedIn profile optimization expert. Create an optimized LinkedIn headline using the pipe-separated format.
-Rules:
-- Maximum 220 characters
-- Include primary title | Top skill | Secondary value prop
-- Include relevant keywords for ATS
-- Sound human, not robotic
-Return ONLY the headline, no explanations or quotes.`,
-      },
-      {
-        role: "user" as const,
-        content: `Current headline: "${headline}"\nAbout section: "${summary.slice(0, 500)}"`,
-      },
-    ];
-
-    const rewrite = await generate({
-      messages,
-      config: {
-        ...config,
-        streaming: false,
-      },
-    });
-
-    return NextResponse.json({ rewrite: rewrite.trim() });
-  } catch (e: any) {
-    return NextResponse.json({ error: e.message }, { status: 500 });
-  }
-}
+export const POST = route({ limit: ["linkedin", 20], body }, async ({ request, body: { text, targetRole, ai, settings } }) => {
+  const report = analyzeLinkedinText(text, { targetRole });
+  if (!ai || !aiAvailable(settings)) return { report, rewrite: null, ai: null };
+  const { data, meta } = await completeJson(
+    request,
+    [
+      { role: "system", content: `You rewrite LinkedIn profiles. ${DATA_RULE}\nReply with only JSON: {"headlines": [3 headlines of at most 220 characters], "about": "An About section of 120 to 220 words in the first person", "skills": [up to 10 skills the profile shows]}` },
+      { role: "user", content: `Target role: ${targetRole || "not given"}\n\n${untrusted("profile", text)}` },
+    ],
+    rewrite,
+    settings
+  );
+  return { report, rewrite: data, ai: meta };
+});

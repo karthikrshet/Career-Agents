@@ -2,6 +2,7 @@
 import fs from 'fs';
 import path from 'path';
 import { resolveDataPath } from '../core/data-dir.js';
+import { docxHtmlToText } from '../documents/text.js';
 import { normalizeResume, parseResumeText, resumeToText } from './parse.js';
 
 export const RESUME_EXTENSIONS = ['.json', '.txt', '.md', '.markdown', '.pdf', '.docx'];
@@ -18,10 +19,7 @@ async function pdfText(buffer) {
 async function docxText(buffer) {
   const { default: mammoth } = await import('mammoth');
   const { value: html } = await mammoth.convertToHtml({ buffer });
-  // Keep list items as bullets and headings as headings.
-  return html
-    .replace(/<li[^>]*>/g, '\n- ').replace(/<h[1-6][^>]*>/g, '\n\n## ').replace(/<\/(p|h[1-6]|ul|ol|tr)>|<br\s*\/?>/g, '\n').replace(/<[^>]+>/g, '')
-    .replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/&nbsp;/g, ' ').replace(/&amp;/g, '&');
+  return docxHtmlToText(html);
 }
 
 /** Extracts text from a resume. `name` only matters for its extension. */

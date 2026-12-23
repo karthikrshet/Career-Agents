@@ -4,130 +4,127 @@
 
 @layer base {
   :root {
+    color-scheme: dark;
     --background: 222 47% 4%;
-    --foreground: 213 31% 91%;
-    --card: 222 47% 6%;
-    --card-foreground: 213 31% 91%;
-    --popover: 222 47% 5%;
-    --popover-foreground: 213 31% 91%;
+    --foreground: 213 31% 93%;
+    --card: 222 47% 7%;
+    --card-foreground: 213 31% 93%;
+    --popover: 222 47% 8%;
+    --popover-foreground: 213 31% 93%;
     --primary: 199 89% 60%;
-    --primary-foreground: 222 47% 4%;
-    --secondary: 222 47% 11%;
-    --secondary-foreground: 213 31% 91%;
-    --muted: 222 47% 9%;
-    --muted-foreground: 215 20% 45%;
-    --accent: 237 67% 62%;
-    --accent-foreground: 222 47% 4%;
-    --destructive: 0 84% 60%;
-    --destructive-foreground: 0 0% 98%;
-    --border: 222 47% 12%;
-    --input: 222 47% 10%;
+    --primary-foreground: 222 47% 6%;
+    --secondary: 222 40% 13%;
+    --secondary-foreground: 213 31% 93%;
+    --muted: 222 40% 10%;
+    --muted-foreground: 215 20% 68%;
+    --accent: 237 90% 78%;
+    --accent-foreground: 222 47% 6%;
+    --destructive: 0 90% 71%;
+    --destructive-foreground: 222 47% 6%;
+    --success: 152 65% 55%;
+    --warning: 38 95% 62%;
+    --border: 222 30% 18%;
+    --input: 222 40% 11%;
     --ring: 199 89% 60%;
     --radius: 0.75rem;
-
-    /* Section Spacing Tokens */
-    --section-gap-sm: 4rem;  /* 64px */
-    --section-gap-md: 6rem;  /* 96px */
-    --section-gap-lg: 8rem;  /* 128px */
   }
-}
 
-@layer base {
+  .light {
+    color-scheme: light;
+    --background: 210 40% 98%;
+    --foreground: 222 47% 11%;
+    --card: 0 0% 100%;
+    --card-foreground: 222 47% 11%;
+    --popover: 0 0% 100%;
+    --popover-foreground: 222 47% 11%;
+    --primary: 200 98% 32%;
+    --primary-foreground: 0 0% 100%;
+    --secondary: 214 32% 92%;
+    --secondary-foreground: 222 47% 11%;
+    --muted: 210 40% 95%;
+    --muted-foreground: 215 20% 38%;
+    --accent: 243 55% 48%;
+    --accent-foreground: 0 0% 100%;
+    --destructive: 0 72% 42%;
+    --destructive-foreground: 0 0% 100%;
+    --success: 155 75% 26%;
+    --warning: 30 92% 32%;
+    --border: 214 25% 85%;
+    --input: 0 0% 100%;
+    --ring: 200 98% 32%;
+  }
+
   * {
     @apply border-border;
   }
+
   body {
-    @apply bg-background text-foreground antialiased selection:bg-cyan-500/30 selection:text-cyan-200;
-    font-feature-settings: "cv02", "cv03", "cv04", "cv11";
-  }
-  
-  /* Fluid Typography Heading Scale */
-  h1 {
-    font-size: clamp(2.25rem, 5vw + 1rem, 4.5rem);
-    line-height: 1.08;
-    letter-spacing: -0.03em;
-  }
-  h2 {
-    font-size: clamp(1.75rem, 3.5vw + 0.5rem, 3rem);
-    line-height: 1.15;
-    letter-spacing: -0.02em;
-  }
-  h3 {
-    font-size: clamp(1.25rem, 2vw + 0.25rem, 1.75rem);
-    line-height: 1.25;
-    letter-spacing: -0.01em;
+    @apply bg-background text-foreground antialiased;
   }
 
-  ::-webkit-scrollbar {
-    width: 6px;
-    height: 6px;
+  h1,
+  h2,
+  h3 {
+    text-wrap: balance;
+    @apply tracking-tight;
   }
-  ::-webkit-scrollbar-track {
-    @apply bg-transparent;
+
+  :focus-visible {
+    outline: 2px solid hsl(var(--ring));
+    outline-offset: 2px;
   }
-  ::-webkit-scrollbar-thumb {
-    @apply bg-white/10 rounded-full hover:bg-cyan-500/30 transition-colors;
+
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    ::before,
+    ::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+      scroll-behavior: auto !important;
+    }
   }
 }
 
-@layer utilities {
-  /* Design System Card Variant 1: Glass Card */
-  .card-glass {
-    background: rgba(9, 13, 24, 0.75);
-    backdrop-filter: blur(16px);
-    -webkit-backdrop-filter: blur(16px);
-    border: 1px solid rgba(255, 255, 255, 0.08);
-    transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+@layer components {
+  /* Text written in Markdown: chat answers, documents and guides. */
+  .prose-app {
+    @apply space-y-3 leading-relaxed [overflow-wrap:anywhere];
   }
-  .card-glass:hover {
-    border-color: rgba(56, 189, 248, 0.3);
-    box-shadow: 0 0 30px rgba(56, 189, 248, 0.1);
+  .prose-app :is(h1, h2, h3, h4) {
+    @apply mt-5 font-semibold first:mt-0;
   }
-
-  /* Design System Card Variant 2: Dashboard Container */
-  .card-dashboard {
-    background: rgba(5, 8, 18, 0.95);
-    border: 1px solid rgba(56, 189, 248, 0.2);
-    box-shadow: 0 0 60px rgba(0, 0, 0, 0.6), inset 0 1px 0 rgba(255, 255, 255, 0.05);
-    backdrop-filter: blur(24px);
+  .prose-app h1 {
+    @apply text-xl;
   }
-
-  /* Design System Card Variant 3: Metric Badge */
-  .card-metric {
-    background: linear-gradient(180deg, rgba(255, 255, 255, 0.04) 0%, rgba(255, 255, 255, 0.01) 100%);
-    border: 1px solid rgba(255, 255, 255, 0.08);
-    backdrop-filter: blur(12px);
-    transition: all 0.2s ease;
+  .prose-app h2 {
+    @apply text-lg;
   }
-  .card-metric:hover {
-    border-color: rgba(56, 189, 248, 0.4);
-    transform: translateY(-2px);
+  .prose-app ul {
+    @apply list-disc space-y-1 pl-5;
   }
-
-  /* Design System Card Variant 4: Interactive Selection Card */
-  .card-interactive {
-    background: rgba(13, 18, 34, 0.6);
-    border: 1px solid rgba(255, 255, 255, 0.08);
-    transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
-    cursor: pointer;
+  .prose-app ol {
+    @apply list-decimal space-y-1 pl-5;
   }
-  .card-interactive:hover {
-    background: rgba(13, 18, 34, 0.9);
-    border-color: rgba(99, 102, 241, 0.4);
-    box-shadow: 0 0 25px rgba(99, 102, 241, 0.15);
+  .prose-app a {
+    @apply text-primary underline underline-offset-2;
   }
-
-  /* Gradient text utilities */
-  .text-gradient-cyan {
-    background: linear-gradient(135deg, #38bdf8 0%, #818cf8 100%);
-    -webkit-background-clip: text;
-    -webkit-text-fill-color: transparent;
-    background-clip: text;
+  .prose-app blockquote {
+    @apply border-l-2 border-primary/50 pl-3 text-muted-foreground;
   }
-  .text-gradient-purple {
-    background: linear-gradient(135deg, #c084fc 0%, #38bdf8 100%);
-    -webkit-background-clip: text;
-    -webkit-text-fill-color: transparent;
-    background-clip: text;
+  .prose-app code {
+    @apply rounded bg-muted px-1 py-0.5 font-mono text-[0.9em];
+  }
+  .prose-app pre {
+    @apply overflow-x-auto rounded-lg border bg-muted p-3 text-sm;
+  }
+  .prose-app pre code {
+    @apply bg-transparent p-0;
+  }
+  .prose-app table {
+    @apply block w-full overflow-x-auto text-sm;
+  }
+  .prose-app :is(th, td) {
+    @apply border px-3 py-1.5 text-left align-top;
   }
 }

@@ -5,7 +5,10 @@ import { pickHighlights } from './cover-letter.js';
 export const LINKEDIN_NOTE_LIMIT = 300;
 
 export class OutreachGenerator {
-  /** LinkedIn cuts connection notes at 300 characters, so optional parts are dropped until it fits. */
+  /**
+   * LinkedIn cuts connection notes at 300 characters, so optional parts are dropped until it fits.
+   * @param {{ candidateName?: string, recipientName?: string, company?: string, role?: string, resume?: object|null, strengths?: string[] }} [input]
+   */
   static generateLinkedInNote({ candidateName = '', recipientName = '', company = '', role = '', resume = null, strengths = [] } = {}) {
     const data = resume ? normalizeResume(resume) : null;
     const name = candidateName || data?.header.name || '[Your name]';
@@ -18,6 +21,7 @@ export class OutreachGenerator {
     return options.find((text) => text.length <= LINKEDIN_NOTE_LIMIT) || `${options[2].slice(0, LINKEDIN_NOTE_LIMIT - 1)}…`;
   }
 
+  /** @param {{ candidateName?: string, company?: string, role?: string, appliedDate?: string, resume?: object|null }} [input] */
   static generateFollowUpEmail({ candidateName = '', company = '', role = '', appliedDate = '', resume = null } = {}) {
     const data = resume ? normalizeResume(resume) : null;
     const name = candidateName || data?.header.name || '[Your name]';

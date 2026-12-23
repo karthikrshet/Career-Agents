@@ -1,1 +1,0 @@
-export { MarketingNavbar } from "./navbar";

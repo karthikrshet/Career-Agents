@@ -1,119 +1,48 @@
-import { type ClassValue, clsx } from "clsx";
+import { clsx, type ClassValue } from "clsx";
 import { twMerge } from "tailwind-merge";
 
-export function cn(...inputs: ClassValue[]) {
-  return twMerge(clsx(inputs));
-}
+export const cn = (...inputs: ClassValue[]) => twMerge(clsx(inputs));
 
-export function formatScore(score: number): string {
-  return `${Math.round(score)}%`;
-}
+export const newId = () => crypto.randomUUID();
 
-export function scoreToGrade(score: number): string {
-  if (score >= 90) return "Excellent";
-  if (score >= 75) return "Good";
-  if (score >= 60) return "Fair";
-  if (score >= 45) return "Needs Work";
-  return "Critical";
-}
-
-export function scoreToColor(score: number): string {
-  if (score >= 80) return "text-emerald-400";
-  if (score >= 65) return "text-sky-400";
-  if (score >= 50) return "text-amber-400";
-  return "text-red-400";
-}
-
-export function scoreToBgColor(score: number): string {
-  if (score >= 80) return "bg-emerald-500/10 border-emerald-500/20 text-emerald-400";
-  if (score >= 65) return "bg-sky-500/10 border-sky-500/20 text-sky-400";
-  if (score >= 50) return "bg-amber-500/10 border-amber-500/20 text-amber-400";
-  return "bg-red-500/10 border-red-500/20 text-red-400";
-}
-
-export function timeAgo(isoString: string): string {
-  const diff = Date.now() - new Date(isoString).getTime();
-  const minutes = Math.floor(diff / 60000);
-  if (minutes < 1) return "just now";
-  if (minutes < 60) return `${minutes}m ago`;
-  const hours = Math.floor(minutes / 60);
-  if (hours < 24) return `${hours}h ago`;
-  const days = Math.floor(hours / 24);
-  if (days < 7) return `${days}d ago`;
-  return new Date(isoString).toLocaleDateString();
-}
-
-export function generateId(): string {
-  if (typeof crypto !== "undefined" && typeof crypto.randomUUID === "function") {
-    return crypto.randomUUID();
+export function timeAgo(iso: string, now = Date.now()): string {
+  const seconds = Math.round((now - Date.parse(iso)) / 1000);
+  if (Number.isNaN(seconds)) return "";
+  if (seconds < 60) return "just now";
+  const units: [number, string][] = [[60, "minute"], [24, "hour"], [30, "day"], [12, "month"], [Infinity, "year"]];
+  let value = seconds / 60;
+  for (const [size, name] of units) {
+    if (value < size) return `${Math.floor(value)} ${name}${Math.floor(value) === 1 ? "" : "s"} ago`;
+    value /= size;
   }
-  if (typeof crypto !== "undefined" && typeof crypto.getRandomValues === "function") {
-    const arr = new Uint8Array(8);
-    crypto.getRandomValues(arr);
-    return `${Date.now()}-${Array.from(arr, (b) => b.toString(16).padStart(2, "0")).join("")}`;
-  }
-  return `${Date.now()}-${Date.now().toString(36)}`;
-}
-
-export function truncate(str: string, n: number): string {
-  return str.length > n ? str.slice(0, n - 1) + "…" : str;
-}
-
-export function slugify(str: string): string {
-  return str.toLowerCase().replace(/\s+/g, "-").replace(/[^\w-]/g, "");
-}
-
-export function calculateCareerScore(
-  resumeScore: number,
-  githubScore: number,
-  linkedinScore: number,
-  interviewScore: number,
-  applicationScore: number
-): number {
-  // Weighted average — resume + GitBranch are most important
-  const weights = [0.25, 0.25, 0.20, 0.20, 0.10];
-  const scores = [resumeScore, githubScore, linkedinScore, interviewScore, applicationScore];
-  return Math.round(
-    scores.reduce((acc, score, i) => acc + score * weights[i], 0)
-  );
-}
-
-export const LANGUAGE_COLORS: Record<string, string> = {
-  TypeScript: "#3178c6",
-  JavaScript: "#f1e05a",
-  Python: "#3572A5",
-  Go: "#00ADD8",
-  Rust: "#dea584",
-  Java: "#b07219",
-  "C++": "#f34b7d",
-  C: "#555555",
-  Ruby: "#701516",
-  Swift: "#F05138",
-  Kotlin: "#A97BFF",
-  Dart: "#00B4AB",
-  Shell: "#89e051",
-  CSS: "#563d7c",
-  HTML: "#e34c26",
-};
-
-export function resolveApiKey(provider: string, settings: any): string {
-  if (!settings) return "";
-  const prov = (provider || "").toLowerCase().trim();
-  const keys = settings.keys || {};
-  
-  if (keys[prov]?.[0]) return keys[prov][0];
-  if (prov === "grok" && keys["xai"]?.[0]) return keys["xai"][0];
-  if (prov === "xai" && keys["grok"]?.[0]) return keys["grok"][0];
-  
-  if (settings.aiProvider?.apiKey) {
-    const activeProv = (settings.aiProvider?.provider || "").toLowerCase().trim();
-    if (activeProv === prov || (prov === "grok" && activeProv === "xai") || (prov === "xai" && activeProv === "grok") || !keys[prov]?.length) {
-      return settings.aiProvider.apiKey;
-    }
-  }
-
-  const keyValues = Object.values(keys).flat().filter(Boolean);
-  if (keyValues.length > 0) return keyValues[0] as string;
-
   return "";
 }
+
+export const formatDate = (iso: string) => {
+  const date = new Date(iso);
+  return Number.isNaN(date.getTime()) ? "" : date.toLocaleDateString(undefined, { year: "numeric", month: "short", day: "numeric" });
+};
+
+export const today = () => {
+  const now = new Date();
+  return new Date(now.getTime() - now.getTimezoneOffset() * 60_000).toISOString().slice(0, 10);
+};
+
+export function download(content: BlobPart, fileName: string, type = "text/plain") {
+  const url = URL.createObjectURL(content instanceof Blob ? content : new Blob([content], { type }));
+  const link = Object.assign(document.createElement("a"), { href: url, download: fileName });
+  link.click();
+  setTimeout(() => URL.revokeObjectURL(url), 10_000);
+}
+
+export async function copyText(text: string): Promise<boolean> {
+  try {
+    await navigator.clipboard.writeText(text);
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+/** Only paths on this site, so a link cannot send people elsewhere after sign-in. */
+export const safePath = (value: string | null) => (value && /^\/(?![/\\])[^\\]*$/.test(value) ? value : "/dashboard");

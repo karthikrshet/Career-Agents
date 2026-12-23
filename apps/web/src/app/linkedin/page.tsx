@@ -1,274 +1,83 @@
 "use client";
 
 import { useState } from "react";
-import { motion, AnimatePresence } from "framer-motion";
-import {
-  Link2, Zap, Loader2, AlertCircle, Copy,
-  CheckCircle, TrendingUp, Eye, Target, RefreshCw,
-  Sparkles, Share2, Award, MessageSquare
-} from "lucide-react";
-import { toast } from "sonner";
-import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
+import { Link2, PenLine, Search } from "lucide-react";
+import { CopyButton } from "@/components/app/copy-button";
+import { Busy, ErrorNote, Field, Meter, Page, Panel, Score, Tabs, Tag, inputClass, textareaClass } from "@/components/app/page";
 import { Button } from "@/components/ui/button";
-import { Badge } from "@/components/ui/badge";
-import { Progress } from "@/components/ui/progress";
-import { Topbar } from "@/components/layout/topbar";
+import { useRequest } from "@/hooks/use-request";
+import { aiSettings, api, track } from "@/lib/api";
 import { useStore } from "@/lib/store";
-import { useGatewayStore } from "@/lib/gateway-store";
-import { cn, scoreToColor, scoreToGrade, scoreToBgColor, resolveApiKey } from "@/lib/utils";
-import { LinkedInPostGenerator } from "@/components/linkedin/LinkedInPostGenerator";
-import type { LinkedInAnalysis } from "@/types";
+import type { LinkedinReport } from "@/lib/types";
 
-// ─── Local analysis engine ───────────────────────────────────────────────
-const PASSIVE_PATTERNS = [
-  /\b(responsible for|was involved|worked with|helped|assisted|managed)\b/gi,
-];
-const LINKEDIN_KEYWORDS = [
-  "software engineer", "full stack", "product", "leadership", "impact",
-  "scalable", "delivered", "growth", "data-driven", "collaboration",
-  "cross-functional", "stakeholder", "strategy", "innovation",
-];
-
-function analyzeLinkedIn(headline: string, summary: string): LinkedInAnalysis {
-  const fullText = `${headline} ${summary}`;
-  const wordCount = summary.split(/\s+/).filter(Boolean).length;
-
-  const headlineIssues: string[] = [];
-  if (headline.length < 20) headlineIssues.push("Headline too short — aim for 120+ characters.");
-  if (!/\|/.test(headline) && !/ - /.test(headline)) headlineIssues.push("Use | separators to pack more keywords into your headline.");
-  if (!/engineer|developer|designer|manager|analyst|scientist|founder/i.test(headline))
-    headlineIssues.push("Include your primary job title in the headline.");
-
-  const rewrites = [
-    `${headline || "Senior Software Engineer"} | Distributed Systems & Cloud Architecture | Go · TypeScript · PostgreSQL`,
-    `Building high-throughput scalable services | Ex-[Previous Co] | Open to Senior & Staff SWE Loops`,
-  ];
-
-  const missingKeywords = LINKEDIN_KEYWORDS.filter(
-    (kw) => !new RegExp(kw, "i").test(fullText)
-  ).slice(0, 6);
-
-  const keywordDensity = Math.round(
-    (LINKEDIN_KEYWORDS.filter((kw) => new RegExp(kw, "i").test(fullText)).length /
-      LINKEDIN_KEYWORDS.length) * 100
+export default function LinkedinPage() {
+  const [tab, setTab] = useState<"profile" | "write">("profile");
+  return (
+    <Page title="LinkedIn" description="Check your profile text, or write a post or a message." actions={<Tabs label="LinkedIn tools" value={tab} onChange={setTab} options={[{ id: "profile", name: "Check profile" }, { id: "write", name: "Write" }]} />}>
+      {tab === "profile" ? <Profile /> : <Writer />}
+    </Page>
   );
-
-  const summaryIssues: string[] = [];
-  if (wordCount < 100) summaryIssues.push("Write at least 100 words for maximum LinkedIn search visibility.");
-  if (PASSIVE_PATTERNS.some((p) => p.test(summary))) summaryIssues.push("Replace passive phrases (responsible for, helped) with active verbs.");
-  if (!/contact|email|schedule|reach/i.test(summary)) summaryIssues.push("End with a clear call-to-action (e.g. email or calendar link).");
-
-  const baseScore = 40;
-  let score = baseScore;
-  if (headline.length > 50) score += 15;
-  if (wordCount > 100) score += 15;
-  score += Math.min(20, keywordDensity / 5);
-  if (headlineIssues.length === 0) score += 10;
-  score = Math.min(100, score);
-
-  return {
-    overallScore: Math.round(score),
-    recruiterScore: Math.round(score * 0.9),
-    visibilityIndex: score >= 70 ? "High" : score >= 50 ? "Medium" : "Low",
-    headlineAnalysis: { current: headline, issues: headlineIssues, rewrites },
-    summaryAnalysis: { wordCount, keywordDensity, missingKeywords, suggestions: summaryIssues },
-    suggestedSkills: ["System Design", "TypeScript", "Distributed Systems", "CI/CD", "PostgreSQL", "AWS"],
-    analyzedAt: new Date().toISOString(),
-  };
 }
 
-export default function LinkedInPage() {
-  const linkedinAnalysis = useStore((s) => s.linkedinAnalysis);
-  const setLinkedinAnalysis = useStore((s) => s.setLinkedinAnalysis);
-  const settings = useStore((s) => s.settings);
-
-  const [headline, setHeadline] = useState(
-    "Senior Software Engineer | Full-Stack & Cloud Architecture | TypeScript · React · Go · PostgreSQL"
-  );
-  const [summary, setSummary] = useState(
-    "Senior Software Engineer with 6+ years of experience architecting distributed backend services and high-scale web platforms. Proven track record of reducing API latency by 42% and processing 15M+ daily requests. Passionate about developer tooling, clean code architecture, and mentoring engineering teams. Reach out at: alex@example.com."
-  );
-  const [loading, setLoading] = useState(false);
-
-  async function handleAnalyze() {
-    if (!headline.trim()) {
-      toast.error("Enter your LinkedIn headline");
-      return;
-    }
-    setLoading(true);
-    await new Promise((r) => setTimeout(r, 400));
-    const result = analyzeLinkedIn(headline, summary);
-    setLinkedinAnalysis(result);
-    setLoading(false);
-    toast.success(`Profile analyzed — ${result.overallScore}% recruiter search score`);
-  }
-
-  const data = linkedinAnalysis;
+function Profile() {
+  const { linkedin, setLinkedin, profile } = useStore();
+  const [text, setText] = useState("");
+  const [role, setRole] = useState(profile.targetRole);
+  const { busy, error, run } = useRequest();
+  const check = (ai: boolean) =>
+    run(ai ? "Writing new text" : "Checking", async (signal) => {
+      const data = await api<Omit<LinkedinReport, "analyzedAt">>("/api/linkedin/analyze", { signal, body: { text, targetRole: role, ai, settings: aiSettings() } });
+      setLinkedin({ ...data, analyzedAt: new Date().toISOString() });
+      track("linkedin_analyzed");
+    });
 
   return (
-    <div className="flex flex-col h-full overflow-auto bg-[#03060f] text-slate-100 font-sans">
-      <Topbar
-        title="LinkedIn Profile & Inbound Magnet Studio"
-        subtitle="Recruiter search visibility audit, headline architecture, and viral thought-leadership post generator"
-      />
+    <div className="space-y-4">
+      <Panel>
+        <form className="space-y-4" onSubmit={(event) => { event.preventDefault(); void check(false); }}>
+          <Field label="Your LinkedIn text" hint="Open your profile, select everything, copy it and paste it here. LinkedIn does not let other sites read profiles."><textarea className={textareaClass} rows={8} value={text} onChange={(event) => setText(event.target.value)} placeholder={"Headline: ...\nAbout\n...\nExperience\n..."} /></Field>
+          <Field label="Role you want" className="max-w-md"><input className={inputClass} value={role} onChange={(event) => setRole(event.target.value)} placeholder="Backend engineer" /></Field>
+          <div className="flex flex-wrap gap-2"><Button disabled={text.trim().length < 20 || Boolean(busy)}><Search aria-hidden /> Check</Button><Button type="button" variant="outline" disabled={text.trim().length < 20 || Boolean(busy)} onClick={() => void check(true)}><PenLine aria-hidden /> Check and rewrite with AI</Button></div>
+        </form>
+      </Panel>
+      {busy && <Busy>{busy}…</Busy>}
+      <ErrorNote>{error}</ErrorNote>
+      {linkedin && (
+        <>
+          <Panel><Score value={linkedin.report.score} /><div className="mt-5 grid gap-4 sm:grid-cols-2">{Object.entries(linkedin.report.categoryScores).map(([name, value]) => <Meter key={name} label={name} value={value} />)}</div></Panel>
+          <Panel title="What to change"><ul className="list-disc space-y-2 pl-5 text-sm">{linkedin.report.suggestions.map((item) => <li key={item}>{item}</li>)}</ul></Panel>
+          <Panel title="Headlines" description="Fill each [placeholder] before you use one."><ul className="space-y-2">{(linkedin.rewrite?.headlines ?? linkedin.report.headlineRewrites).map((item) => <li key={item} className="flex flex-wrap items-center gap-3 rounded-lg bg-muted p-3"><span className="min-w-0 flex-1 basis-60 text-sm">{item}</span><CopyButton text={item} /></li>)}</ul></Panel>
+          {linkedin.rewrite && <Panel title="About section" actions={<CopyButton text={linkedin.rewrite.about} />}><p className="whitespace-pre-line text-sm leading-relaxed">{linkedin.rewrite.about}</p></Panel>}
+          <Panel title="Skills found"><div className="flex flex-wrap gap-2">{linkedin.report.matchedKeywords.map((skill) => <Tag key={skill} tone="good">{skill}</Tag>)}{linkedin.report.missingKeywords.slice(0, 8).map((skill) => <Tag key={skill}>Missing: {skill}</Tag>)}</div></Panel>
+        </>
+      )}
+    </div>
+  );
+}
 
-      <div className="flex-1 p-6 space-y-6 max-w-6xl mx-auto w-full">
-        {/* Form Inputs */}
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-          <Card className="glass border-cyan-500/30">
-            <CardHeader className="pb-3">
-              <CardTitle className="text-sm font-bold text-white flex items-center gap-2">
-                <Link2 className="w-4 h-4 text-cyan-400" />
-                <span>LinkedIn Headline & Title Pipe</span>
-              </CardTitle>
-              <CardDescription>The #1 field indexed by recruiter search algorithms</CardDescription>
-            </CardHeader>
-            <CardContent className="space-y-3">
-              <textarea
-                className="w-full h-24 p-3 rounded-xl bg-secondary/50 border border-border text-xs text-foreground resize-none focus:outline-none focus:ring-1 focus:ring-primary leading-relaxed"
-                placeholder="e.g. Senior Software Engineer | Distributed Systems | Ex-FAANG | Go · TypeScript"
-                value={headline}
-                onChange={(e) => setHeadline(e.target.value)}
-              />
-              <div className="flex items-center justify-between text-[11px] text-muted-foreground">
-                <span>{headline.length} / 220 characters</span>
-                <span className={headline.length >= 80 ? "text-emerald-400 font-bold" : "text-amber-400 font-bold"}>
-                  {headline.length >= 80 ? "Optimal Length" : "Too Short"}
-                </span>
-              </div>
-            </CardContent>
-          </Card>
+const KINDS = { post: ["Post", "What happened, what you learned, and one number"], comment: ["Comment", "The post you are answering, and your point"], recruiter: ["Reply to a recruiter", "Paste their message, and say what you want to know"], referral: ["Ask for a referral", "Who they are, the job, and why you fit"], thanks: ["Thank-you note", "Who you met, and what you talked about"] } as const;
 
-          <Card className="glass border-cyan-500/30">
-            <CardHeader className="pb-3">
-              <CardTitle className="text-sm font-bold text-white flex items-center gap-2">
-                <MessageSquare className="w-4 h-4 text-violet-400" />
-                <span>About Section / Executive Summary</span>
-              </CardTitle>
-              <CardDescription>First-person narrative showcasing quantifiable wins & CTA</CardDescription>
-            </CardHeader>
-            <CardContent className="space-y-3">
-              <textarea
-                className="w-full h-24 p-3 rounded-xl bg-secondary/50 border border-border text-xs text-foreground resize-none focus:outline-none focus:ring-1 focus:ring-primary leading-relaxed"
-                placeholder="Share your technical superpowers, high-scale deliverables, and email contact..."
-                value={summary}
-                onChange={(e) => setSummary(e.target.value)}
-              />
-              <div className="flex items-center justify-between text-[11px] text-muted-foreground">
-                <span>{summary.split(/\s+/).filter(Boolean).length} words</span>
-                <span className={summary.split(/\s+/).filter(Boolean).length >= 80 ? "text-emerald-400 font-bold" : "text-amber-400 font-bold"}>
-                  {summary.split(/\s+/).filter(Boolean).length >= 80 ? "High Visibility" : "Needs 100+ Words"}
-                </span>
-              </div>
-            </CardContent>
-          </Card>
-        </div>
-
-        {/* Action Button */}
-        <Button
-          onClick={handleAnalyze}
-          disabled={loading || !headline.trim()}
-          className="w-full bg-gradient-to-r from-cyan-500 to-blue-600 hover:from-cyan-600 hover:to-blue-700 text-white font-bold h-11 rounded-xl shadow-lg"
-        >
-          {loading ? <Loader2 className="w-4 h-4 mr-2 animate-spin" /> : <Zap className="w-4 h-4 mr-2" />}
-          Run Inbound Search Visibility Audit
-        </Button>
-
-        {/* Audit Results */}
-        <AnimatePresence>
-          {data && (
-            <motion.div
-              initial={{ opacity: 0, y: 16 }}
-              animate={{ opacity: 1, y: 0 }}
-              className="space-y-6"
-            >
-              <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
-                {/* Score Summary Card */}
-                <Card className="glass border-border/60 p-5 space-y-4">
-                  <div className="text-center p-4 rounded-2xl bg-secondary/40 border border-border/60">
-                    <p className="text-3xl font-bold font-mono text-cyan-400">{data.overallScore}%</p>
-                    <p className="text-xs uppercase font-bold text-muted-foreground mt-0.5">Recruiter Search Index</p>
-                  </div>
-
-                  <div className="space-y-3">
-                    {[
-                      { label: "Recruiter Pass Rate", value: data.recruiterScore },
-                      { label: "Keyword Density", value: data.summaryAnalysis.keywordDensity },
-                      { label: "Profile Word Volume", value: Math.min(100, Math.round((data.summaryAnalysis.wordCount / 200) * 100)) },
-                    ].map((m) => (
-                      <div key={m.label} className="space-y-1">
-                        <div className="flex items-center justify-between text-xs">
-                          <span className="text-muted-foreground">{m.label}</span>
-                          <span className={cn("font-bold font-mono", scoreToColor(m.value))}>{m.value}%</span>
-                        </div>
-                        <Progress value={m.value} className="h-1.5" />
-                      </div>
-                    ))}
-                  </div>
-
-                  <div className="pt-2 border-t border-border/40 flex items-center justify-between">
-                    <span className="text-xs text-muted-foreground">Inbound Visibility</span>
-                    <Badge className="bg-emerald-500/20 text-emerald-300 border-emerald-500/40 text-xs">
-                      {data.visibilityIndex} Rating
-                    </Badge>
-                  </div>
-                </Card>
-
-                {/* Headline Suggestions & Keyword Breakdown */}
-                <div className="lg:col-span-2 space-y-4">
-                  <Card className="glass border-border/60">
-                    <CardHeader className="pb-3">
-                      <CardTitle className="text-sm font-bold text-white">Suggested High-Performing Headlines</CardTitle>
-                    </CardHeader>
-                    <CardContent className="space-y-2.5">
-                      {data.headlineAnalysis.rewrites.map((rw, i) => (
-                        <div key={i} className="flex items-center justify-between gap-3 p-3 rounded-xl bg-secondary/40 border border-border/60">
-                          <p className="text-xs text-slate-200 font-medium truncate">{rw}</p>
-                          <button
-                            onClick={() => {
-                              navigator.clipboard.writeText(rw);
-                              toast.success("Copied headline to clipboard!");
-                            }}
-                            className="p-1.5 rounded-lg bg-cyan-500/10 text-cyan-400 hover:bg-cyan-500/20 text-xs shrink-0 flex items-center gap-1 font-semibold"
-                          >
-                            <Copy className="w-3 h-3" />
-                            <span>Copy</span>
-                          </button>
-                        </div>
-                      ))}
-                    </CardContent>
-                  </Card>
-
-                  {/* Missing Keywords & Skills */}
-                  <Card className="glass border-border/60">
-                    <CardHeader className="pb-3">
-                      <div className="flex items-center gap-2">
-                        <Target className="w-4 h-4 text-amber-400" />
-                        <CardTitle className="text-sm font-bold text-white">Recommended Keywords to Index</CardTitle>
-                      </div>
-                    </CardHeader>
-                    <CardContent className="space-y-3">
-                      <div className="flex flex-wrap gap-1.5">
-                        {data.suggestedSkills.map((sk) => (
-                          <Badge
-                            key={sk}
-                            className="bg-cyan-500/15 text-cyan-300 border-cyan-500/30 text-[11px] font-mono"
-                          >
-                            + {sk}
-                          </Badge>
-                        ))}
-                      </div>
-                    </CardContent>
-                  </Card>
-                </div>
-              </div>
-
-              {/* Viral AI Tech Thought-Leadership Post Generator */}
-              <LinkedInPostGenerator />
-            </motion.div>
-          )}
-        </AnimatePresence>
-      </div>
+function Writer() {
+  const [kind, setKind] = useState<keyof typeof KINDS>("post");
+  const [notes, setNotes] = useState("");
+  const [tone, setTone] = useState("plain");
+  const [text, setText] = useState("");
+  const { busy, error, run } = useRequest();
+  return (
+    <div className="space-y-4">
+      <Panel>
+        <form className="space-y-4" onSubmit={(event) => { event.preventDefault(); void run("Writing", async (signal) => setText((await api<{ text: string }>("/api/linkedin/write", { signal, body: { kind, notes, tone, settings: aiSettings() } })).text)); }}>
+          <div className="grid gap-4 sm:grid-cols-2">
+            <Field label="Write a"><select className={inputClass} value={kind} onChange={(event) => setKind(event.target.value as keyof typeof KINDS)}>{Object.entries(KINDS).map(([id, [name]]) => <option key={id} value={id}>{name}</option>)}</select></Field>
+            <Field label="Tone"><select className={inputClass} value={tone} onChange={(event) => setTone(event.target.value)}><option value="plain">Plain</option><option value="warm">Warm</option><option value="direct">Direct</option></select></Field>
+          </div>
+          <Field label="Your notes"><textarea className={textareaClass} rows={6} required minLength={10} value={notes} onChange={(event) => setNotes(event.target.value)} placeholder={KINDS[kind][1]} /></Field>
+          <Button disabled={notes.trim().length < 10 || Boolean(busy)}><Link2 aria-hidden /> Write</Button>
+        </form>
+      </Panel>
+      {busy && <Busy>{busy}…</Busy>}
+      <ErrorNote>{error}</ErrorNote>
+      {text && <Panel title="Draft" description={`${text.length} characters`} actions={<CopyButton text={text} />}><textarea aria-label="Draft" className={textareaClass} rows={12} value={text} onChange={(event) => setText(event.target.value)} /></Panel>}
     </div>
   );
 }

@@ -1,8 +1,13 @@
 {
   "compilerOptions": {
-    "target": "es5",
-    "lib": ["dom", "dom.iterable", "esnext"],
+    "target": "ES2022",
+    "lib": [
+      "dom",
+      "dom.iterable",
+      "esnext"
+    ],
     "allowJs": true,
+    "checkJs": false,
     "skipLibCheck": true,
     "strict": true,
     "noEmit": true,
@@ -11,7 +16,7 @@
     "moduleResolution": "bundler",
     "resolveJsonModule": true,
     "isolatedModules": true,
-    "jsx": "preserve",
+    "jsx": "react-jsx",
     "incremental": true,
     "plugins": [
       {
@@ -19,27 +24,19 @@
       }
     ],
     "paths": {
-      "@/*": ["./src/*"],
-      "packages/ai/*": ["../../packages/ai/*"],
-      "packages/agents/*": ["../../packages/agents/*"],
-      "packages/memory/*": ["../../packages/memory/*"],
-      "packages/ai-router/*": ["../../packages/ai-router/*"],
-      "packages/security": ["../../packages/security"],
-      "packages/security/*": ["../../packages/security/*"],
-      "packages/brain/*": ["../../packages/brain/*"]
+      "@/*": [
+        "./src/*"
+      ]
     }
   },
   "include": [
-    "next-env.d.ts", 
-    "**/*.ts", 
-    "**/*.tsx", 
-    ".next/types/**/*.ts", 
-    "../../packages/ai/**/*.ts",
-    "../../packages/agents/**/*.ts",
-    "../../packages/memory/**/*.ts",
-    "../../packages/ai-router/**/*.ts",
-    "../../packages/security/**/*.ts",
-    "../../packages/brain/**/*.ts"
+    "next-env.d.ts",
+    "**/*.ts",
+    "**/*.tsx",
+    ".next/types/**/*.ts",
+    ".next/dev/types/**/*.ts"
   ],
-  "exclude": ["node_modules"]
+  "exclude": [
+    "node_modules"
+  ]
 }

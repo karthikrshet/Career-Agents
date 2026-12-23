@@ -52,42 +52,6 @@ export type RouterMode =
   | "balanced"
   | "creative";
 
-export interface ProviderCapabilities {
-  supportsStreaming: boolean;
-  supportsVision: boolean;
-  supportsImages: boolean;
-  supportsAudio: boolean;
-  supportsToolCalling: boolean;
-  supportsJSON: boolean;
-  supportsReasoning: boolean;
-  supportsLongContext: boolean;
-  supportsEmbeddings: boolean;
-  supportsFunctionCalling: boolean;
-  supportsFiles: boolean;
-  supportsPDF: boolean;
-  supportsCode: boolean;
-  supportsMarkdown: boolean;
-  supportsMermaid: boolean;
-  supportsArtifacts: boolean;
-}
-
-export interface ProviderRegistryEntry {
-  id: AIProviderId;
-  displayName: string;
-  logo: string;
-  website: string;
-  documentation: string;
-  pricingUrl: string;
-  capabilities: ProviderCapabilities;
-  maxContext: number; // in tokens
-  pricing: {
-    inputPerMillion: number; // in USD
-    outputPerMillion: number; // in USD
-  };
-  apiEndpoint: string;
-  authType: "apiKey" | "bearer" | "custom" | "none";
-}
-
 export type HealthStatus =
   | "connected"
   | "missing_key"
@@ -111,16 +75,3 @@ export interface HealthCheckReport {
 }
 
 /** One gateway call, recorded in the browser that made it. */
-export interface RouterLog {
-  id: string;
-  timestamp: string;
-  source: string;
-  status: "completed" | "failed";
-  provider?: string;
-  model?: string;
-  inputTokens: number;
-  outputTokens: number;
-  tokensSaved: number;
-  durationMs: number;
-  chain: ExecutionStep[];
-}
