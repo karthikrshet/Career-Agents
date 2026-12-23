@@ -12,3 +12,15 @@ __pycache__/
 .env
 .env.local
 *.pem
+
+# Personal data written by the CLI in a checkout
+/pipeline-tracker.md
+/resume.json
+/.legacy-data-migrated
+
+# Tool output
+/coverage/
+*.tsbuildinfo
+*.crx
+*.vsix
+apps/chrome-extension/dist/
