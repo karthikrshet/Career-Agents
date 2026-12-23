@@ -1,74 +1,37 @@
 /**
- * Career-Agents Node.js Developer SDK
- * Exposes core programmatic integration lookups for AI agents and workflows.
+ * The library behind `import ... from 'career-agents'`.
+ * The catalog and every check work offline. Only the job search and GitHub functions use the network.
  */
+import { agentPrompt, findById, listAgents, listCareerPaths, listCompanies, listDivisions, listTemplates, listWorkflows, packageVersion, searchAgents } from '../packages/core/registry.js';
+import { stripFrontmatter } from '../packages/core/install.js';
+
+export { listAgents, listCareerPaths, listCompanies, listDivisions, listTemplates, listWorkflows, searchAgents, packageVersion as version };
+export { buildToolFile, installAgent, TOOLS } from '../packages/core/install.js';
+export { detectSkills, parseJobDescription } from '../packages/core/skills.js';
+export { emptyResume, normalizeResume, parseResumeText, resumeToText } from '../packages/resume/parse.js';
+export { analyzeResume, matchResumeToJob, reviewBullet } from '../packages/resume/analyze.js';
+export { parseResumeFile } from '../packages/resume/file-parser.js';
+export { analyzeLinkedinText } from '../packages/linkedin/analyze.js';
+export { fetchGithubProfile, scoreGithubProfile } from '../packages/github/profile.js';
+export { checkPosting, listJobs, searchJobs } from '../packages/jobs/boards.js';
+
+/** One agent with its full prompt, or null. */
+export function getAgent(id) {
+  const agent = findById(listAgents(), id);
+  return agent ? { ...agent, prompt: stripFrontmatter(agentPrompt(agent)) } : null;
+}
+
+/** Kept for code written for version 18. The functions above do the same. */
 export class CareerAgentsSDK {
-  /**
-   * @param {Object} [options]
-   * @param {string} [options.baseUrl] - Custom API endpoint URL (default: https://career-agents.dev)
-   * @param {string} [options.apiKey] - Auth credential token
-   */
-  constructor(options = {}) {
-    this.baseUrl = options.baseUrl || 'https://career-agents.dev';
-    this.apiKey = options.apiKey || null;
-  }
-
-  /**
-   * Safe helper wrapper to request JSON payloads
-   * @private
-   */
-  async _request(endpoint, queryParams = null) {
-    let url = `${this.baseUrl}${endpoint}`;
-    if (queryParams) {
-      const params = new URLSearchParams();
-      for (const [key, val] of Object.entries(queryParams)) {
-        if (val !== undefined && val !== null) {
-          params.append(key, String(val));
-        }
-      }
-      url += `?${params.toString()}`;
-    }
-
-    const headers = {
-      'Accept': 'application/json',
-      'Content-Type': 'application/json',
-    };
-    if (this.apiKey) {
-      headers['Authorization'] = `Bearer ${this.apiKey}`;
-    }
-
-    const res = await fetch(url, { headers });
-    if (!res.ok) {
-      throw new Error(`Career-Agents SDK Request Failed: ${res.status} ${res.statusText}`);
-    }
-    return res.json();
-  }
-
-  /**
-   * List all registered career AI agents
-   * @returns {Promise<Array>}
-   */
   async listAgents() {
-    return this._request('/api/v1/agents');
+    return listAgents();
   }
-
-  /**
-   * Get dynamic specifications and system prompts for an agent by slug
-   * @param {string} slug - unique name identifier
-   * @returns {Promise<Object>}
-   */
-  async getAgent(slug) {
-    if (!slug) throw new Error('Agent slug parameter is required.');
-    return this._request(`/api/v1/agents/${slug}`);
+  async getAgent(id) {
+    const agent = getAgent(id);
+    if (!agent) throw new Error(`There is no agent "${id}".`);
+    return agent;
   }
-
-  /**
-   * Unified lookup across agents, divisions, and tracks
-   * @param {string} query - search keyword
-   * @returns {Promise<Object>}
-   */
   async search(query) {
-    if (!query) throw new Error('Search query parameter is required.');
-    return this._request('/api/v1/search', { q: query });
+    return searchAgents(query);
   }
 }

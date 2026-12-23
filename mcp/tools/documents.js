@@ -65,10 +65,10 @@ export const documentTools = [
     annotations: WRITES_LOCAL,
     inputSchema: schema({ candidateName: text('Name'), targetRole: required('Role'), phases: { type: ['array', 'string'], description: 'List of { phase, duration, tasks, status }. Status: planned, in progress or completed.' }, outputPath: OUTPUT }, ['targetRole', 'phases']),
     run: async ({ candidateName = '', targetRole, phases, outputPath }) => {
-      const { default: ExcelJS } = await import('exceljs');
+      const { default: JSZip } = await import('jszip');
       const rows = parseJsonList(phases, 'phases').map((item) => ({ phase: item?.phase, duration: item?.duration, tasks: item?.tasks, status: item?.status || 'planned' }));
       const file = outputFile(outputPath, `roadmap-${slug(targetRole)}.xlsx`, '.xlsx');
-      writeOutput(file, Buffer.from(await tableToXlsx(ExcelJS, { title: `${candidateName ? `${candidateName} ` : ''}${targetRole}`, colorBy: 'status', rows, columns: [{ header: 'Phase', key: 'phase', width: 28 }, { header: 'Duration', key: 'duration', width: 16 }, { header: 'Tasks', key: 'tasks', width: 60 }, { header: 'Status', key: 'status', width: 14 }] })));
+      writeOutput(file, Buffer.from(await tableToXlsx(JSZip, { title: `${candidateName ? `${candidateName} ` : ''}${targetRole}`, colorBy: 'status', rows, columns: [{ header: 'Phase', key: 'phase', width: 28 }, { header: 'Duration', key: 'duration', width: 16 }, { header: 'Tasks', key: 'tasks', width: 60 }, { header: 'Status', key: 'status', width: 14 }] })));
       return { success: true, path: file, phases: rows.length };
     }
   }

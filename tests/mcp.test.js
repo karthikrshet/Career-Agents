@@ -130,10 +130,10 @@ describe('tools', () => {
     assert.match(await callError('generate_resume_pdf', { outputPath: '/etc/x.pdf' }), /only be written/);
     assert.ok((await call('generate_interview_prep_pdf', { qaPairs: '[{"question":"ನಮಸ್ಕಾರ","answer":"₹5"}]' })).warning);
     const sheet = await call('generate_career_roadmap_xlsx', { targetRole: 'SRE', phases: [{ phase: '=1+1', tasks: ['a'], status: 'completed' }] });
-    const { default: ExcelJS } = await import('exceljs');
-    const workbook = new ExcelJS.Workbook();
-    await workbook.xlsx.load(fs.readFileSync(sheet.path));
-    assert.equal(workbook.worksheets[0].getCell('A2').value, "'=1+1", 'text is not run as a formula');
+    const { default: JSZip } = await import('jszip');
+    const xml = await (await JSZip.loadAsync(fs.readFileSync(sheet.path))).file('xl/worksheets/sheet1.xml').async('text');
+    assert.match(xml, /t="inlineStr"><is><t xml:space="preserve">=1\+1</, 'text is not run as a formula');
+    assert.doesNotMatch(xml, /<f>/);
   });
 
   test('GitHub writes need a token', async () => {

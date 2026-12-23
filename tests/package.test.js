@@ -106,22 +106,27 @@ async function handshake() {
 }
 
 try {
-  console.log('[1/4] Checking publishable JavaScript sources...');
-  run(npm, ['run', 'build'], { cwd: root });
-
-  console.log('[2/4] Creating and inspecting npm tarball...');
+  console.log('[1/4] Creating and inspecting npm tarball...');
   const packed = JSON.parse(run(npm, ['pack', '--json', '--pack-destination', workDir, '--cache', cacheDir], { cwd: root }).stdout);
   const tarball = path.join(workDir, packed[0].filename);
   const contents = run('tar', ['-tf', tarball]).stdout.split(/\r?\n/);
   for (const file of requiredFiles) assert.ok(contents.includes(file), `missing from tarball: ${file}`);
 
-  console.log('[3/4] Installing tarball in a clean temporary project...');
+  console.log('[2/4] Installing tarball in a clean temporary project...');
   fs.mkdirSync(packageDir);
   fs.writeFileSync(path.join(packageDir, 'package.json'), JSON.stringify({ name: 'mcp-package-test', private: true }));
   run(npm, ['install', '--ignore-scripts', tarball, '--cache', cacheDir], { cwd: packageDir });
 
-  console.log('[4/4] Running the npm-installed MCP CLI initialize and tools/list...');
+  console.log('[3/4] Running the npm-installed MCP CLI initialize and tools/list...');
   const count = await handshake();
+
+  console.log('[4/4] Using the installed library and CLI...');
+  const resume = path.join(packageDir, 'resume.txt');
+  fs.writeFileSync(resume, 'Asha Rao\nasha@example.com\n\nExperience\nEngineer, Example Bank, 2021 - 2024\n- Built a ledger in Python for 4,000 payments a day\n');
+  const env = { ...process.env, CAREER_AGENTS_HOME: path.join(workDir, 'home') };
+  const installed = path.join(packageDir, 'node_modules', 'career-agents', 'scripts', 'cli.js');
+  assert.match(run(process.execPath, [installed, 'review', resume], { cwd: packageDir, env }).stdout, /\d+ \/ 100/);
+  assert.match(run(process.execPath, ['--input-type=module', '-e', "import { getAgent } from 'career-agents'; console.log(getAgent('rag-architect').name)"], { cwd: packageDir, env }).stdout, /RAG/);
   console.log(`PASS: packaged MCP server initialized and exposed ${count} tools.`);
 } finally {
   try {

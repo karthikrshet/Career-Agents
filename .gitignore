@@ -24,3 +24,7 @@ __pycache__/
 *.crx
 *.vsix
 apps/chrome-extension/dist/
+
+vscode-extension/dist/
+vscode-extension/LICENSE
+apps/chrome-extension/dist/

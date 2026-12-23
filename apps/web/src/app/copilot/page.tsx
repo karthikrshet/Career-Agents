@@ -74,7 +74,10 @@ function Copilot() {
     }
   }
   const length = chat?.messages.at(-1)?.content.length;
-  useEffect(() => bottom.current?.scrollIntoView({ block: "nearest" }), [length, chatId]);
+  useEffect(() => {
+    // Newer browsers return a promise here, which React would take for a clean-up function.
+    void bottom.current?.scrollIntoView({ block: "nearest" });
+  }, [length, chatId]);
 
   const list = useMemo(() => [...chats].filter((item) => item.title.toLowerCase().includes(filter.trim().toLowerCase())).sort((a, b) => Number(b.pinned) - Number(a.pinned) || b.updatedAt.localeCompare(a.updatedAt)), [chats, filter]);
 

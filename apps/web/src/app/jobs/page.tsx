@@ -65,7 +65,7 @@ function Jobs() {
       </Panel>
       {busy && <Busy>{busy}…</Busy>}
       <ErrorNote>{error}</ErrorNote>
-      {failed.length > 0 && <p className="text-sm text-muted-foreground">Not included: {failed.map((item) => `${item.source} (${item.error})`).join(" ")}</p>}
+      {failed.length > 0 && <p className="text-sm text-muted-foreground">No answer from {failed.map((item) => item.source).join(", ")}. Search again to retry.</p>}
       {result && result.jobs.length === 0 && <Empty icon={Briefcase} title="No openings match">Try fewer words, any place, or a longer time.</Empty>}
       {result && result.jobs.length > 0 && (
         <div className="grid items-start gap-4 lg:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]">
