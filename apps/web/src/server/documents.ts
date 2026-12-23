@@ -1,6 +1,7 @@
 /** Reads uploaded files as text. */
 import "server-only";
 import JSZip from "jszip";
+import { pdfToText } from "../../../../packages/documents/pdf-text.js";
 import { docxHtmlToText } from "../../../../packages/documents/text.js";
 import { ApiError } from "./route";
 
@@ -10,15 +11,10 @@ const MAX_TEXT = 200_000;
 const unreadable = (message: string) => new ApiError(422, message, "UNREADABLE");
 
 async function readPdf(bytes: Uint8Array): Promise<string> {
-  const { PDFParse } = await import("pdf-parse");
-  const parser = new PDFParse({ data: bytes });
   try {
-    const result = await parser.getText({ last: 50 });
-    return result.pages.map((page) => page.text).join("\n");
+    return await pdfToText(await import("unpdf"), bytes);
   } catch (err) {
-    throw unreadable(/password/i.test((err as Error).name + (err as Error).message) ? "This PDF is protected by a password. Save a copy without one." : "This PDF is damaged and cannot be read.");
-  } finally {
-    await parser.destroy().catch(() => {});
+    throw unreadable(/password/i.test(`${(err as Error).name} ${(err as Error).message}`) ? "This PDF is protected by a password. Save a copy without one." : "This PDF is damaged and cannot be read.");
   }
 }
 

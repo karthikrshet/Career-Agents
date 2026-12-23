@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import test from 'node:test';
 import * as sdk from '../scripts/sdk.js';
-import { toolList } from '../scripts/generate-mcp-docs.js';
+import { agentsList, integrationsGuide, mcpGuide, toolList } from '../scripts/generate-docs.js';
 
 test('the library works offline', async () => {
   const agent = sdk.getAgent('rag-architect');
@@ -19,7 +19,8 @@ test('the type file names exactly what the library exports', () => {
   assert.deepEqual([...new Set(declared)].sort(), Object.keys(sdk).sort());
 });
 
-test('mcp/tools.json is up to date', () => {
+test('generated documents are up to date', () => {
+  for (const [file, text] of [['docs/MCP.md', mcpGuide()], ['docs/INTEGRATIONS.md', integrationsGuide()], ['docs/AGENTS.md', agentsList()]]) assert.equal(fs.readFileSync(new URL(`../${file}`, import.meta.url), 'utf8').replace(/\r\n/g, '\n'), text, `${file}: run npm run generate`);
   assert.deepEqual(JSON.parse(fs.readFileSync(new URL('../mcp/tools.json', import.meta.url), 'utf8')), JSON.parse(JSON.stringify(toolList())), 'run: npm run generate');
 });
 

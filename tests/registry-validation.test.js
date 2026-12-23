@@ -1,3 +1,4 @@
+import test from 'node:test';
 import assert from 'assert';
 import { spawnSync } from 'child_process';
 import fs from 'fs';
@@ -16,7 +17,7 @@ console.log('=== STARTING REGISTRY VALIDATION TESTS ===');
 
 // validate.py checks the whole repository relative to its own location, so run it on a copy.
 const workDir = fs.mkdtempSync(path.join(os.tmpdir(), 'registry-validation-'));
-const skip = new Set(['.git', 'node_modules', 'apps', 'exports', '.next']);
+const skip = new Set(['.git', 'node_modules', '.next', 'dist', 'public', 'exports', 'test-results']);
 fs.cpSync(root, workDir, { recursive: true, filter: src => !skip.has(path.basename(src)) });
 
 const registryPath = path.join(workDir, 'agent-registry.json');
@@ -106,3 +107,13 @@ try {
 } finally {
   fs.rmSync(workDir, { recursive: true, force: true, maxRetries: 10, retryDelay: 200 });
 }
+
+test('every agent has a complete entry', () => {
+  const { agents } = JSON.parse(fs.readFileSync(new URL('../agent-registry.json', import.meta.url), 'utf8'));
+  const ids = new Set(agents.map((agent) => agent.id));
+  for (const agent of agents) {
+    assert.match(agent.description, /[.!)]$/, `${agent.id}: the description is cut off`);
+    assert.ok(agent.skills?.length > 0, `${agent.id}: no skills`);
+    for (const id of agent.related_agents) assert.ok(ids.has(id), `${agent.id}: related agent ${id} does not exist`);
+  }
+});

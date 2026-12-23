@@ -1,5 +1,6 @@
 import path from "node:path";
 import type { NextConfig } from "next";
+import catalog from "../../career-agents.json";
 
 const repository = path.join(import.meta.dirname, "..", "..");
 const development = process.env.NODE_ENV === "development";
@@ -41,6 +42,9 @@ const moved: [string, string][] = [
   ["/changelog", "https://github.com/karthikrshet/Career-Agents/releases"], ["/roadmap", "https://github.com/karthikrshet/Career-Agents/blob/main/ROADMAP.md"], ["/blog", "/about"], ["/blog/:slug", "/about"],
 ];
 
+/** The agents' prompts are read when a request needs them, so the build has to be told about them. */
+const prompts = [...new Set(catalog.agents.map((agent) => `../../${agent.filename.split("/")[0]}/*.md`))];
+
 const config: NextConfig = {
   reactStrictMode: true,
   poweredByHeader: false,
@@ -48,9 +52,8 @@ const config: NextConfig = {
   // The app uses packages and data from the repository root.
   outputFileTracingRoot: repository,
   turbopack: { root: repository },
-  outputFileTracingIncludes: { "/api/copilot": ["../../*/*.md"], "/api/v1/agents/[id]": ["../../*/*.md"] },
-  outputFileTracingExcludes: { "*": ["../../docs/**", "../../node_modules/**", "../../exports/**"] },
-  serverExternalPackages: ["pdf-parse", "mammoth", "docx", "@prisma/client", "@prisma/adapter-pg"],
+  outputFileTracingIncludes: { "/api/copilot": prompts, "/api/v1/agents/[id]": prompts },
+  serverExternalPackages: ["mammoth", "docx", "@prisma/client", "@prisma/adapter-pg"],
   headers: async () => [
     { source: "/((?!workers/).*)", headers: list(headers) },
     { source: "/workers/:path*", headers: list({ "Content-Security-Policy": workerPolicy, "X-Content-Type-Options": "nosniff" }) },

@@ -1,212 +1,30 @@
-# Contributing to Career Agents
+# Contributing
 
-Thank you for considering a contribution to Career Agents! We welcome contributions of all kinds.
+Bug reports, agents, fixes and better wording are all welcome.
 
----
+## Report a problem
 
-## Ways to Contribute
+[Open an issue](https://github.com/karthikrshet/Career-Agents/issues/new/choose) with what you did, what you expected and what happened. Report security problems [privately](./SECURITY.md).
 
-| Type | Effort | Requirements |
-|---|---|---|
-| ⭐ **Star the repo** | 5 seconds | None |
-| 🐛 **Report a bug** | 5 minutes | GitHub account |
-| 📝 **Add an agent** | 30 minutes | Markdown, domain knowledge |
-| 📖 **Improve docs** | 1-2 hours | Writing skills |
-| 🔧 **Fix a bug** | 2-4 hours | TypeScript, Next.js |
-| ✨ **Add a feature** | varies | Architecture discussion first |
+## Add or improve an agent
 
----
+1. Read the [agent standard](./docs/agent-standard.md). An agent needs at least 300 words and its own point of view.
+2. Write `<division>/<agent-id>.md`.
+3. Add it to `agent-registry.json` and to its division in `divisions.json`.
+4. Run `npm run generate` and `npm run validate`.
 
-## Before You Start
+An agent must not promise results, invent statistics about employers, or tell people to say something untrue about themselves.
 
-1. **Check existing issues** — your idea may already be discussed
-2. **Open a discussion** for major features before coding — saves time if the direction changes
-3. **Read the architecture** — see [docs/ARCHITECTURE.md](./docs/ARCHITECTURE.md) for system design
+## Change the code
 
----
+1. Follow [Development](./docs/DEVELOPMENT.md) to set up.
+2. Keep a pull request to one subject, and add a test that fails without your change.
+3. Run the checks for the part you changed. CI runs all of them.
 
-## Development Setup
+Code here follows a few rules. They are in [Architecture](./docs/ARCHITECTURE.md#rules-the-code-follows). The main one: results come from the input or a live source, never from sample data.
 
-```bash
-git clone https://github.com/<your-fork>/Career-Agents.git
-cd Career-Agents/apps/web
-npm install
-cp .env.example .env
-# Edit .env with NEXTAUTH_SECRET + NEXTAUTH_URL
-npm run dev
-```
+## Company names
 
-See [docs/DEVELOPMENT.md](./docs/DEVELOPMENT.md) for the full developer guide.
+Company guides describe publicly known interview formats. Do not add confidential questions, or text that suggests a company supports this project.
 
----
-
-## Adding an Agent (Quickest Contribution)
-
-An agent is a Markdown file with YAML frontmatter and a system prompt. No coding required.
-
-### Step 1 — Create the File
-
-Choose a division that matches your agent. All divisions:
-`career`, `engineering`, `interview`, `resume`, `networking`, `projects`, `startup`, `company-interviews`, `ai-engineering`, `cloud`, `cybersecurity`, `open-source`, `data-engineering`, `devrel`, `gtm`, `faang`, `job-automation`, `ai-business`, `freelancing`
-
-```bash
-touch career/my-agent-name.md
-```
-
-### Step 2 — Write Frontmatter + Content
-
-```yaml
----
-id: my-agent-name              # unique kebab-case ID
-name: My Agent Name            # human-readable name
-division: career               # matching division
-description: "One sentence description of this agent's specialty."
-status: live
-tags:
-  - career
-  - example
-color: "#2A6F97"
-emoji: 🎯
-vibe: "descriptive, actionable, specific"
-difficulty: Medium             # Easy | Medium | Hard
-experience_level: Mid          # Entry | Mid | Senior | Executive
-career_stage: Growth           # Entry | Growth | Transition | Leadership
-industry: All                  # All or specific industry
-skills:
-  - Career Strategy
-  - Skill 2
-companies: []
-related_agents:
-  - ats-resume-reviewer
-related_workflows: []
-popularity_score: 50
----
-
-# My Agent Name
-
-[Minimum 300 words of actual agent content]
-
-## Role
-...
-
-## Approach
-...
-
-## Key Capabilities
-...
-
-## When to Use This Agent
-...
-
-## Output Format
-...
-```
-
-### Step 3 — Register the Agent
-
-Add to **both** `agent-registry.json` and `divisions.json`.
-
-See [docs/DEVELOPMENT.md#adding-a-new-agent](./docs/DEVELOPMENT.md#adding-a-new-agent) for the exact format.
-
-### Step 4 — Validate and Regenerate
-
-```bash
-python scripts/validate.py      # must pass
-python scripts/generate-data.py # regenerate all files
-```
-
----
-
-## Code Contributions
-
-### Branch Naming
-
-```
-feature/<description>    # New features
-fix/<description>        # Bug fixes
-docs/<description>       # Documentation
-agent/<agent-id>         # New agents
-refactor/<description>   # Refactors
-```
-
-### Commit Messages
-
-Follow [Conventional Commits](https://www.conventionalcommits.org/):
-
-```
-feat: add voice interview mode
-fix: resolve copilot session hydration bug on reload
-docs: add MCP configuration guide for VS Code
-agent: add Golang Engineer Coach to engineering division
-chore: upgrade framer-motion to v12
-```
-
-### Coding Standards
-
-- TypeScript everywhere — no JavaScript in `apps/web/src/`
-- No `any` types — define proper interfaces in `src/types/`
-- Tailwind CSS for styling — no inline styles
-- Use the `cn()` utility for conditional classnames
-- Run `npm run type-check` and `npm run lint` before pushing
-
-### Pull Request Process
-
-1. Fork the repo, create a branch from `main`
-2. Make changes and ensure:
-   - `npm run type-check` passes
-   - `npm run lint` passes
-   - If agents changed: `python scripts/validate.py` passes
-3. Write a clear PR description (what + why)
-4. Link related issues with `Fixes #123`
-5. Request review — maintainers respond within 3-5 business days
-
----
-
-## Validation Requirements
-
-Before any PR that modifies agents or registry files:
-
-```bash
-# Both must exit with status 0
-python scripts/validate.py
-python scripts/generate-data.py
-```
-
-The validator checks:
-- All agent markdown files are ≥ 300 words
-- All required frontmatter fields are present
-- No duplicate agent IDs
-- No orphaned agents (in registry but not divisions, or vice versa)
-- No broken relative links in agent files
-
----
-
-## Generated Files — Do Not Edit Directly
-
-These files are auto-generated by `scripts/generate-data.py`. Never edit them manually:
-
-- `career-agents.json`
-- `search-index.json`
-- `knowledge-graph.json`
-- `agent-map.json`
-- `workflow-map.json`
-- `company-map.json`
-- `career-path-map.json`
-- `llms.txt`
-- `llms-full.txt`
-- `career-agents-index.json`
-- `README.md` ← (root README is a special exception — PR changes directly to it are fine)
-
----
-
-## Code of Conduct
-
-All contributors must adhere to our [Code of Conduct](./CODE_OF_CONDUCT.md). We are committed to a welcoming, inclusive community.
-
----
-
-## Questions?
-
-- [GitHub Discussions](https://github.com/karthikrshet/Career-Agents/discussions) — feature ideas, questions
-- [GitHub Issues](https://github.com/karthikrshet/Career-Agents/issues) — bug reports
-- [SUPPORT.md](./SUPPORT.md) — how to get help
+By contributing you agree that your work is under the [MIT license](./LICENSE), and to follow the [code of conduct](./CODE_OF_CONDUCT.md).

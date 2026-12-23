@@ -1,42 +1,42 @@
-name: Publish Release
+name: Release
 
 on:
   push:
-    tags:
-      - 'v*'
+    tags: ["v*"]
 
 permissions:
   contents: write
+  id-token: write
 
 jobs:
-  build-release:
-    name: Build and Create Release
+  release:
     runs-on: ubuntu-latest
+    env:
+      NPM_TOKEN: ${{ secrets.NPM_TOKEN }}
     steps:
       - uses: actions/checkout@v4
-
-      - name: Create GitHub Release
-        uses: softprops/action-gh-release@v2
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - uses: actions/setup-node@v5
+        with: { node-version: 22, registry-url: "https://registry.npmjs.org" }
+      - name: The tag matches the version
+        run: test "v$(node -p "require('./package.json').version")" = "$GITHUB_REF_NAME"
+      - run: npm ci
+      - run: npm run validate
+      - run: npm test
+      - name: Build the extensions
+        run: |
+          (cd apps/chrome-extension && npm ci && npm test && npm run build && cd dist && zip -qr "../../../career-agents-chrome-${GITHUB_REF_NAME}.zip" .)
+          (cd vscode-extension && npm ci && npm run package && mv ./*.vsix ..)
+      - name: Publish to npm
+        if: env.NPM_TOKEN != ''
+        run: npm publish --provenance --access public
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
+      - uses: softprops/action-gh-release@v2
         with:
-          name: Release ${{ github.ref_name }}
-          body: |
-            ## Career Agents Release ${{ github.ref_name }}
-            
-            This release updates the agent metadata registries, search indices, and integrations profiles.
-            
-            ### Changes in this version
-            Please refer to the [CHANGELOG.md](./CHANGELOG.md) file for the detailed list of changes.
-            
-            ### How to update CLI
-            Run the following command in your local workspace:
-            ```bash
-            career-agents update
-            ```
-          draft: false
-          prerelease: false
+          generate_release_notes: true
+          body: "What changed is in [CHANGELOG.md](https://github.com/karthikrshet/Career-Agents/blob/${{ github.ref_name }}/CHANGELOG.md)."
           files: |
-            search-index.json
-            knowledge-graph.json
-            career-agents-index.json
-            llms.txt
-            llms-full.txt
+            career-agents-chrome-*.zip
+            *.vsix

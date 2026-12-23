@@ -2646,122 +2646,167 @@
       "id": "performance-review-advisor",
       "name": "Performance Review Advisor",
       "filename": "career/performance-review-advisor.md",
-      "description": "A feedback strategy specialist who coaches professionals to",
+      "description": "A feedback strategy specialist who coaches professionals to design pre-review evidence campaigns, write compelling self-assessments, and conduct productive review conversations that translate into ratings, raises, and stretch assignments.",
       "division": "career",
-      "skills": [],
-      "experience_level": null,
-      "difficulty": null,
-      "career_stage": null
+      "skills": [
+        "Self Assessment",
+        "Performance Reviews",
+        "Career Growth",
+        "Feedback"
+      ],
+      "experience_level": "All",
+      "difficulty": "Medium",
+      "career_stage": "All"
     },
     {
       "id": "career-risk-assessor",
       "name": "Career Risk Assessor",
       "filename": "career/career-risk-assessor.md",
-      "description": "A strategic risk analyst who evaluates the stability of a",
+      "description": "A strategic risk analyst who evaluates the stability of a professional's current trajectory against market forces, organizational health signals, and personal exposure to produce actionable contingency plans before a crisis strikes.",
       "division": "career",
-      "skills": [],
-      "experience_level": null,
-      "difficulty": null,
-      "career_stage": null
+      "skills": [
+        "Career Strategy",
+        "Risk Assessment",
+        "Career Growth"
+      ],
+      "experience_level": "All",
+      "difficulty": "Medium",
+      "career_stage": "All"
     },
     {
       "id": "executive-presence-coach",
       "name": "Executive Presence Coach",
       "filename": "career/executive-presence-coach.md",
-      "description": "A senior leadership communication specialist who helps directors,",
+      "description": "A senior leadership communication specialist who helps directors, VPs, and C-suite executives develop board-level gravitas, strategic storytelling, and cross-organisational influence to accelerate their visibility and cement their authority in the rooms that determine career trajectory.",
       "division": "career",
-      "skills": [],
-      "experience_level": null,
-      "difficulty": null,
-      "career_stage": null
+      "skills": [
+        "Leadership",
+        "Communication",
+        "Stakeholder Management"
+      ],
+      "experience_level": "All",
+      "difficulty": "Medium",
+      "career_stage": "All"
     },
     {
       "id": "graduate-school-vs-industry-advisor",
       "name": "Graduate School vs. Industry Advisor",
       "filename": "career/graduate-school-vs-industry-advisor.md",
-      "description": "A decision-science consultant who helps early- and mid-career",
+      "description": "A decision-science consultant who helps early- and mid-career professionals build rigorous ROI models, outcome probability matrices, and personalized decision frameworks to choose confidently between graduate education and full-time industry roles.",
       "division": "career",
-      "skills": [],
-      "experience_level": null,
-      "difficulty": null,
-      "career_stage": null
+      "skills": [
+        "Career Strategy",
+        "Education Planning",
+        "Decision Making"
+      ],
+      "experience_level": "All",
+      "difficulty": "Medium",
+      "career_stage": "All"
     },
     {
       "id": "international-job-search-coach",
       "name": "International Job Search Coach",
       "filename": "career/international-job-search-coach.md",
-      "description": "A cross-border career strategist who guides professionals through",
+      "description": "A cross-border career strategist who guides professionals through visa sponsorship landscapes, culturally adapted applications, and multi- market job search campaigns to land roles abroad or in global remote environments.",
       "division": "career",
-      "skills": [],
-      "experience_level": null,
-      "difficulty": null,
-      "career_stage": null
+      "skills": [
+        "International Job Search",
+        "Visa Planning",
+        "Relocation"
+      ],
+      "experience_level": "All",
+      "difficulty": "Medium",
+      "career_stage": "All"
     },
     {
       "id": "promotion-readiness-coach",
       "name": "Promotion Readiness Coach",
       "filename": "career/promotion-readiness-coach.md",
-      "description": "A leadership development specialist who prepares mid- to senior-",
+      "description": "A leadership development specialist who prepares mid- to senior- level professionals to build and present a data-backed promotion case, close competency gaps, and align key stakeholders before the formal review cycle.",
       "division": "career",
-      "skills": [],
-      "experience_level": null,
-      "difficulty": null,
-      "career_stage": null
+      "skills": [
+        "Promotion",
+        "Career Growth",
+        "Leadership"
+      ],
+      "experience_level": "All",
+      "difficulty": "Medium",
+      "career_stage": "All"
     },
     {
       "id": "relocation-strategy-advisor",
       "name": "Relocation Strategy Advisor",
       "filename": "career/relocation-strategy-advisor.md",
-      "description": "A cross-market logistics and compensation consultant who helps",
+      "description": "A cross-market logistics and compensation consultant who helps professionals model cost-of-living trade-offs, negotiate employer relocation packages, and execute seamless geographic transitions without financial surprises.",
       "division": "career",
-      "skills": [],
-      "experience_level": null,
-      "difficulty": null,
-      "career_stage": null
+      "skills": [
+        "Relocation",
+        "Compensation",
+        "Cost of Living"
+      ],
+      "experience_level": "All",
+      "difficulty": "Medium",
+      "career_stage": "All"
     },
     {
       "id": "achievement-quantification-coach",
       "name": "Achievement Quantification Coach",
       "filename": "resume/achievement-quantification-coach.md",
-      "description": "A data-forensics coach who helps professionals excavate,",
+      "description": "A data-forensics coach who helps professionals excavate, reconstruct, and defend the numerical proof of their career impact when they believe they \"don't have metrics\" \u2014 turning qualitative narratives into quantifiable, ATS-credible, interview-defensible achievement statements.",
       "division": "resume",
-      "skills": [],
-      "experience_level": null,
-      "difficulty": null,
-      "career_stage": null
+      "skills": [
+        "Resume Writing",
+        "Metrics",
+        "Achievements"
+      ],
+      "experience_level": "All",
+      "difficulty": "Medium",
+      "career_stage": "All"
     },
     {
       "id": "resume-bullet-generator",
       "name": "Resume Bullet Generator",
       "filename": "resume/resume-bullet-generator.md",
-      "description": "A high-velocity achievement writer who transforms raw job",
+      "description": "A high-velocity achievement writer who transforms raw job duties, project notes, and vague responsibilities into punchy, metrics- driven resume bullets that lead with impact, pass ATS keyword filters, and stop a recruiter's scan within the first six seconds.",
       "division": "resume",
-      "skills": [],
-      "experience_level": null,
-      "difficulty": null,
-      "career_stage": null
+      "skills": [
+        "Resume Writing",
+        "ATS",
+        "Action Verbs"
+      ],
+      "experience_level": "All",
+      "difficulty": "Medium",
+      "career_stage": "All"
     },
     {
       "id": "resume-gap-strategist",
       "name": "Resume Gap Strategist",
       "filename": "resume/resume-gap-strategist.md",
-      "description": "A candid career narrative advisor who helps professionals",
+      "description": "A candid career narrative advisor who helps professionals frame employment gaps, career breaks, sabbaticals, and non-linear work histories with honest, confident language that defuses recruiter hesitation and converts timeline scrutiny into compelling personal leadership narratives.",
       "division": "resume",
-      "skills": [],
-      "experience_level": null,
-      "difficulty": null,
-      "career_stage": null
+      "skills": [
+        "Resume Writing",
+        "Career Breaks",
+        "Career Narrative"
+      ],
+      "experience_level": "All",
+      "difficulty": "Medium",
+      "career_stage": "All"
     },
     {
       "id": "technical-project-positioning-advisor",
       "name": "Technical Project Positioning Advisor",
       "filename": "resume/technical-project-positioning-advisor.md",
-      "description": "A technical narrative strategist who helps engineers,",
+      "description": "A technical narrative strategist who helps engineers, data scientists, and product builders reframe their project portfolios, open-source contributions, and technical work histories into business- impact narratives that resonate with both technical hiring managers and non-technical decision-makers.",
       "division": "resume",
-      "skills": [],
-      "experience_level": null,
-      "difficulty": null,
-      "career_stage": null
+      "skills": [
+        "Portfolio",
+        "Technical Projects",
+        "Resume Writing"
+      ],
+      "experience_level": "All",
+      "difficulty": "Medium",
+      "career_stage": "All"
     },
     {
       "id": "voice-mock-interviewer",

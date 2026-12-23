@@ -27,7 +27,7 @@ export function recommend({ skills = [], experience = '', company = '', role = '
       return { item, score, reasons };
     })
     .filter((entry) => entry.score > 0)
-    .sort((a, b) => b.score - a.score || (b.item.popularity_score || 0) - (a.item.popularity_score || 0))
+    .sort((a, b) => b.score - a.score || a.item.name.localeCompare(b.item.name))
     .slice(0, count);
 
   const agents = rank(listAgents(), (agent, add) => {

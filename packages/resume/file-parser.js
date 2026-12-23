@@ -2,6 +2,7 @@
 import fs from 'fs';
 import path from 'path';
 import { resolveDataPath } from '../core/data-dir.js';
+import { pdfToText } from '../documents/pdf-text.js';
 import { docxHtmlToText } from '../documents/text.js';
 import { normalizeResume, parseResumeText, resumeToText } from './parse.js';
 
@@ -9,10 +10,13 @@ export const RESUME_EXTENSIONS = ['.json', '.txt', '.md', '.markdown', '.pdf', '
 const MAX_BYTES = 10 * 1024 * 1024;
 
 async function pdfText(buffer) {
-  // The package's index file runs a self-test when it is imported directly.
-  const { default: pdfParse } = await import('pdf-parse/lib/pdf-parse.js');
-  const { text } = await pdfParse(buffer);
-  if (!text.trim()) throw new Error('This PDF has no selectable text. It is probably a scan: export the resume as text or DOCX.');
+  let text;
+  try {
+    text = await pdfToText(await import('unpdf'), buffer);
+  } catch (err) {
+    throw new Error(/password/i.test(`${err.name} ${err.message}`) ? 'This PDF is protected by a password. Save a copy without one.' : 'This PDF is damaged and cannot be read.');
+  }
+  if (!text) throw new Error('This PDF has no selectable text. It is probably a scan: export the resume as text or DOCX.');
   return text;
 }
 

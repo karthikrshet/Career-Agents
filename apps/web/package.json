@@ -13,7 +13,8 @@
     "type-check": "tsc --noEmit",
     "test": "vitest run",
     "db:push": "prisma db push",
-    "postinstall": "prisma generate"
+    "postinstall": "prisma generate",
+    "test:e2e": "playwright test"
   },
   "dependencies": {
     "@codemirror/lang-cpp": "^6.0.3",
@@ -36,7 +37,6 @@
     "next": "16.5.3",
     "next-auth": "^4.24.15",
     "pdf-lib": "^1.17.1",
-    "pdf-parse": "^2.4.5",
     "pyodide": "^314.0.8",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
@@ -47,6 +47,7 @@
     "sonner": "^2.0.7",
     "sucrase": "^3.35.1",
     "tailwind-merge": "^3.6.0",
+    "unpdf": "^3.1.0",
     "zod": "^4.4.3",
     "zustand": "^5.0.14"
   },

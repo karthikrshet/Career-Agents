@@ -15,6 +15,8 @@ const SECTIONS = [
   ['other', /^(languages|interests|hobbies|references|volunteer(ing)?(\s+experience)?|extracurricular.*|declaration|contact|personal\s+details)$/]
 ];
 
+// "Skills  Python, Go" on one line, as tables come out of PDF files.
+const INLINE_SKILLS = /^(?:\*\*)?(?:(?:technical|core|key|professional)\s+)?skills\b(?!\s+(?:used|gained|learn))[:*\s|–-]+(.+,.+)$/i;
 const BULLET = /^\s*(?:[-*•▪◦‣●–]|\d+[.)])\s+/;
 const MONTH = '(?:jan|feb|mar|apr|may|jun|jul|aug|sept?|oct|nov|dec)[a-z]*\\.?,?\\s*';
 const DATE_POINT = `(?:${MONTH})?(?:\\d{1,2}/)?(?:19|20)\\d{2}`;
@@ -103,9 +105,14 @@ export function parseResumeText(text) {
   let section = 'header';
   let entry = null;
 
-  for (const line of lines) {
+  for (let line of lines) {
     if (!line || /^[-=_*]{3,}$/.test(line)) continue;
-    const next = sectionOf(line);
+    const inline = line.match(INLINE_SKILLS);
+    if (inline) {
+      section = 'skills';
+      line = inline[1];
+    }
+    const next = inline ? null : sectionOf(line);
     if (next) {
       section = next;
       entry = null;

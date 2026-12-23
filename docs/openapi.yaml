@@ -1,122 +1,129 @@
-openapi: 3.0.3
+openapi: 3.1.0
 info:
-  title: Career Agents Enterprise API
-  description: Extension integration and background service communication gateway APIs for Career Agents.
-  version: 12.0.0
+  title: Career Agents API
+  version: 19.0.0
+  license: { name: MIT, identifier: MIT }
 servers:
-  - url: http://localhost:3000
-  - url: https://api.careeragents.ai
-paths:
-  /api/extension/auth:
-    post:
-      summary: Validate OAuth token
-      description: Exchanges an OAuth credential token for a verified extension JWT.
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              type: object
-              required:
-                - token
-              properties:
-                token:
-                  type: string
-                  description: Provider identity token
-      responses:
-        '200':
-          description: Successful verification
-          content:
-            application/json:
-              schema:
-                type: object
-                properties:
-                  token:
-                    type: string
-                  user:
-                    type: object
-        '401':
-          description: Unauthorized
-  /api/extension/ats:
-    post:
-      summary: ATS Match Analysis
-      description: Run resume optimization checks on scraped job descriptions.
-      security:
-        - BearerAuth: []
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              type: object
-              required:
-                - details
-              properties:
-                details:
-                  type: object
-                  required:
-                    - title
-                    - company
-                    - text
-                  properties:
-                    title:
-                      type: string
-                    company:
-                      type: string
-                    text:
-                      type: string
-      responses:
-        '200':
-          description: Match analysis completed
-          content:
-            application/json:
-              schema:
-                type: object
-                properties:
-                  score:
-                    type: integer
-                  matchedSkills:
-                    type: array
-                    items:
-                      type: string
-                  missingSkills:
-                    type: array
-                    items:
-                      type: string
-  /api/extension/jobs:
-    post:
-      summary: Save Job opportunity
-      description: Record a scanned job opportunity to the tracker board.
-      security:
-        - BearerAuth: []
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              type: object
-              required:
-                - details
-              properties:
-                details:
-                  type: object
-                  required:
-                    - title
-                    - company
-                    - url
-                  properties:
-                    title:
-                      type: string
-                    company:
-                      type: string
-                    url:
-                      type: string
-      responses:
-        '200':
-          description: Job successfully created
+  - url: https://career-agents.vercel.app
 components:
   securitySchemes:
-    BearerAuth:
-      type: http
-      scheme: bearer
-      bearerFormat: JWT
+    token: { type: http, scheme: bearer, description: "A token from Settings, Account. It starts with ca_." }
+  schemas:
+    Agent:
+      type: object
+      properties:
+        id: { type: string }
+        name: { type: string }
+        division: { type: string }
+        description: { type: string }
+        skills: { type: array, items: { type: string } }
+        companies: { type: array, items: { type: string } }
+        related_agents: { type: array, items: { type: string } }
+        tags: { type: array, items: { type: string } }
+    Status: { type: string, enum: [Wishlist, Applied, OA, Phone Screen, Onsite, Offer, Rejected, Withdrawn] }
+    ApplicationFields:
+      type: object
+      properties:
+        company: { type: string, maxLength: 200 }
+        role: { type: string, maxLength: 200 }
+        status: { $ref: "#/components/schemas/Status" }
+        location: { type: string, maxLength: 200 }
+        salary: { type: string, maxLength: 100 }
+        referral: { type: string, maxLength: 200 }
+        recruiter: { type: string, maxLength: 200 }
+        notes: { type: string, maxLength: 10000 }
+        url: { type: string, maxLength: 2000 }
+        tags: { type: array, maxItems: 20, items: { type: string, maxLength: 40 } }
+        appliedDate: { type: string, format: date-time }
+    Application:
+      allOf:
+        - $ref: "#/components/schemas/ApplicationFields"
+        - type: object
+          properties:
+            id: { type: string }
+            lastUpdated: { type: string, format: date-time }
+    Error:
+      type: object
+      required: [error, code]
+      properties:
+        error: { type: string }
+        code: { type: string }
+  responses:
+    Problem:
+      description: What went wrong, with a status of 400 or higher.
+      content: { application/json: { schema: { $ref: "#/components/schemas/Error" } } }
+paths:
+  /api/v1/agents:
+    get:
+      summary: List or search agents
+      parameters:
+        - { name: q, in: query, schema: { type: string, maxLength: 200 } }
+        - { name: division, in: query, schema: { type: string } }
+        - { name: limit, in: query, schema: { type: integer, minimum: 1, maximum: 200, default: 50 } }
+        - { name: offset, in: query, schema: { type: integer, minimum: 0, default: 0 } }
+      responses:
+        "200":
+          description: The agents found
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  version: { type: string }
+                  total: { type: integer }
+                  agents: { type: array, items: { $ref: "#/components/schemas/Agent" } }
+        default: { $ref: "#/components/responses/Problem" }
+  /api/v1/agents/{id}:
+    get:
+      summary: One agent with its prompt
+      parameters: [{ name: id, in: path, required: true, schema: { type: string } }]
+      responses:
+        "200":
+          description: The agent
+          content:
+            application/json:
+              schema:
+                allOf: [{ $ref: "#/components/schemas/Agent" }, { type: object, properties: { prompt: { type: string } } }]
+        default: { $ref: "#/components/responses/Problem" }
+  /api/jobs/applications:
+    get:
+      summary: List your applications
+      security: [{ token: [] }]
+      responses:
+        "200":
+          description: Your applications, the last changed first
+          content: { application/json: { schema: { type: array, items: { $ref: "#/components/schemas/Application" } } } }
+        default: { $ref: "#/components/responses/Problem" }
+    post:
+      summary: Add an application
+      security: [{ token: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              allOf: [{ $ref: "#/components/schemas/ApplicationFields" }, { type: object, required: [company, role] }]
+      responses:
+        "200":
+          description: The new application, or the saved one with the same url
+          content: { application/json: { schema: { $ref: "#/components/schemas/Application" } } }
+        default: { $ref: "#/components/responses/Problem" }
+  /api/jobs/applications/{id}:
+    parameters: [{ name: id, in: path, required: true, schema: { type: string } }]
+    patch:
+      summary: Change an application
+      security: [{ token: [] }]
+      requestBody:
+        required: true
+        content: { application/json: { schema: { $ref: "#/components/schemas/ApplicationFields" } } }
+      responses:
+        "200":
+          description: The changed application
+          content: { application/json: { schema: { $ref: "#/components/schemas/Application" } } }
+        default: { $ref: "#/components/responses/Problem" }
+    delete:
+      summary: Delete an application
+      security: [{ token: [] }]
+      responses:
+        "200": { description: Deleted }
+        default: { $ref: "#/components/responses/Problem" }

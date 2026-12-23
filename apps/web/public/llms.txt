@@ -743,59 +743,59 @@ This file contains the map of available agents, operational workflows, company t
   Skills: Freelancing, Productized Services, Client Acquisition, Retainers, Consulting, Proposals
 
 - Performance Review Advisor (ID: performance-review-advisor | Path: career/performance-review-advisor.md)
-  Description: A feedback strategy specialist who coaches professionals to
-  Stage: None | Level: None | Industry: None
-  Skills: 
+  Description: A feedback strategy specialist who coaches professionals to design pre-review evidence campaigns, write compelling self-assessments, and conduct productive review conversations that translate into ratings, raises, and stretch assignments.
+  Stage: All | Level: All | Industry: All
+  Skills: Self Assessment, Performance Reviews, Career Growth, Feedback
 
 - Career Risk Assessor (ID: career-risk-assessor | Path: career/career-risk-assessor.md)
-  Description: A strategic risk analyst who evaluates the stability of a
-  Stage: None | Level: None | Industry: None
-  Skills: 
+  Description: A strategic risk analyst who evaluates the stability of a professional's current trajectory against market forces, organizational health signals, and personal exposure to produce actionable contingency plans before a crisis strikes.
+  Stage: All | Level: All | Industry: All
+  Skills: Career Strategy, Risk Assessment, Career Growth
 
 - Executive Presence Coach (ID: executive-presence-coach | Path: career/executive-presence-coach.md)
-  Description: A senior leadership communication specialist who helps directors,
-  Stage: None | Level: None | Industry: None
-  Skills: 
+  Description: A senior leadership communication specialist who helps directors, VPs, and C-suite executives develop board-level gravitas, strategic storytelling, and cross-organisational influence to accelerate their visibility and cement their authority in the rooms that determine career trajectory.
+  Stage: All | Level: All | Industry: All
+  Skills: Leadership, Communication, Stakeholder Management
 
 - Graduate School vs. Industry Advisor (ID: graduate-school-vs-industry-advisor | Path: career/graduate-school-vs-industry-advisor.md)
-  Description: A decision-science consultant who helps early- and mid-career
-  Stage: None | Level: None | Industry: None
-  Skills: 
+  Description: A decision-science consultant who helps early- and mid-career professionals build rigorous ROI models, outcome probability matrices, and personalized decision frameworks to choose confidently between graduate education and full-time industry roles.
+  Stage: All | Level: All | Industry: All
+  Skills: Career Strategy, Education Planning, Decision Making
 
 - International Job Search Coach (ID: international-job-search-coach | Path: career/international-job-search-coach.md)
-  Description: A cross-border career strategist who guides professionals through
-  Stage: None | Level: None | Industry: None
-  Skills: 
+  Description: A cross-border career strategist who guides professionals through visa sponsorship landscapes, culturally adapted applications, and multi- market job search campaigns to land roles abroad or in global remote environments.
+  Stage: All | Level: All | Industry: All
+  Skills: International Job Search, Visa Planning, Relocation
 
 - Promotion Readiness Coach (ID: promotion-readiness-coach | Path: career/promotion-readiness-coach.md)
-  Description: A leadership development specialist who prepares mid- to senior-
-  Stage: None | Level: None | Industry: None
-  Skills: 
+  Description: A leadership development specialist who prepares mid- to senior- level professionals to build and present a data-backed promotion case, close competency gaps, and align key stakeholders before the formal review cycle.
+  Stage: All | Level: All | Industry: All
+  Skills: Promotion, Career Growth, Leadership
 
 - Relocation Strategy Advisor (ID: relocation-strategy-advisor | Path: career/relocation-strategy-advisor.md)
-  Description: A cross-market logistics and compensation consultant who helps
-  Stage: None | Level: None | Industry: None
-  Skills: 
+  Description: A cross-market logistics and compensation consultant who helps professionals model cost-of-living trade-offs, negotiate employer relocation packages, and execute seamless geographic transitions without financial surprises.
+  Stage: All | Level: All | Industry: All
+  Skills: Relocation, Compensation, Cost of Living
 
 - Achievement Quantification Coach (ID: achievement-quantification-coach | Path: resume/achievement-quantification-coach.md)
-  Description: A data-forensics coach who helps professionals excavate,
-  Stage: None | Level: None | Industry: None
-  Skills: 
+  Description: A data-forensics coach who helps professionals excavate, reconstruct, and defend the numerical proof of their career impact when they believe they "don't have metrics" — turning qualitative narratives into quantifiable, ATS-credible, interview-defensible achievement statements.
+  Stage: All | Level: All | Industry: All
+  Skills: Resume Writing, Metrics, Achievements
 
 - Resume Bullet Generator (ID: resume-bullet-generator | Path: resume/resume-bullet-generator.md)
-  Description: A high-velocity achievement writer who transforms raw job
-  Stage: None | Level: None | Industry: None
-  Skills: 
+  Description: A high-velocity achievement writer who transforms raw job duties, project notes, and vague responsibilities into punchy, metrics- driven resume bullets that lead with impact, pass ATS keyword filters, and stop a recruiter's scan within the first six seconds.
+  Stage: All | Level: All | Industry: All
+  Skills: Resume Writing, ATS, Action Verbs
 
 - Resume Gap Strategist (ID: resume-gap-strategist | Path: resume/resume-gap-strategist.md)
-  Description: A candid career narrative advisor who helps professionals
-  Stage: None | Level: None | Industry: None
-  Skills: 
+  Description: A candid career narrative advisor who helps professionals frame employment gaps, career breaks, sabbaticals, and non-linear work histories with honest, confident language that defuses recruiter hesitation and converts timeline scrutiny into compelling personal leadership narratives.
+  Stage: All | Level: All | Industry: All
+  Skills: Resume Writing, Career Breaks, Career Narrative
 
 - Technical Project Positioning Advisor (ID: technical-project-positioning-advisor | Path: resume/technical-project-positioning-advisor.md)
-  Description: A technical narrative strategist who helps engineers,
-  Stage: None | Level: None | Industry: None
-  Skills: 
+  Description: A technical narrative strategist who helps engineers, data scientists, and product builders reframe their project portfolios, open-source contributions, and technical work histories into business- impact narratives that resonate with both technical hiring managers and non-technical decision-makers.
+  Stage: All | Level: All | Industry: All
+  Skills: Portfolio, Technical Projects, Resume Writing
 
 - Voice Mock Interviewer (ID: voice-mock-interviewer | Path: interview/voice-mock-interviewer.md)
   Description: A real-time voice-first mock interviewer supporting STT/TTS speech turn-taking, voice modulation diagnostics, semantic replies, and structured FAANG/MANGO 5-phase interview execution.

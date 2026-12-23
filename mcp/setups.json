@@ -1,0 +1,9 @@
+[
+  { "name": "Claude Code", "how": "Run this in a terminal.", "code": "claude mcp add career-agents -- npx -y career-agents mcp" },
+  { "name": "Claude Desktop", "how": "Add this in Settings, Developer, Edit Config. Then restart Claude.", "code": { "mcpServers": { "career-agents": { "command": "npx", "args": ["-y", "career-agents", "mcp"] } } } },
+  { "name": "Cursor", "how": "Save this as .cursor/mcp.json in your project.", "code": { "mcpServers": { "career-agents": { "command": "npx", "args": ["-y", "career-agents", "mcp"] } } } },
+  { "name": "VS Code", "how": "Save this as .vscode/mcp.json in your project.", "code": { "servers": { "career-agents": { "command": "npx", "args": ["-y", "career-agents", "mcp"] } } } },
+  { "name": "Codex", "how": "Run this in a terminal.", "code": "codex mcp add career-agents -- npx -y career-agents mcp" },
+  { "name": "Gemini CLI", "how": "Run this in a terminal.", "code": "gemini mcp add career-agents npx -y career-agents mcp" },
+  { "name": "Windsurf", "how": "Add this to ~/.codeium/windsurf/mcp_config.json.", "code": { "mcpServers": { "career-agents": { "command": "npx", "args": ["-y", "career-agents", "mcp"] } } } }
+]

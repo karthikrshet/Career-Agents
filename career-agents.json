@@ -1,8 +1,7 @@
 {
-  "$schema": "https://codemyfyp-agents.dev/schema/career-agents.json",
   "repository": "Career-Agents",
-  "name": "The Open-Source Career Agents",
-  "version": "13.0.0",
+  "name": "Career Agents",
+  "version": "19.0.0",
   "statistics": {
     "agent_count": 167,
     "division_count": 19,
@@ -10,7 +9,7 @@
     "company_count": 16,
     "career_path_count": 10,
     "bundle_count": 7,
-    "integration_count": 18
+    "integration_count": 11
   },
   "agents": [
     {
@@ -51,8 +50,7 @@
       "related_workflows": [
         "fresher-placement",
         "internship-hunt"
-      ],
-      "popularity_score": 65
+      ]
     },
     {
       "id": "career-accountability-coach",
@@ -92,8 +90,7 @@
       "related_workflows": [
         "fresher-placement",
         "internship-hunt"
-      ],
-      "popularity_score": 87
+      ]
     },
     {
       "id": "career-pivot-to-tech-advisor",
@@ -133,8 +130,7 @@
       "related_workflows": [
         "fresher-placement",
         "internship-hunt"
-      ],
-      "popularity_score": 73
+      ]
     },
     {
       "id": "career-roadmap-strategist",
@@ -174,8 +170,7 @@
       "related_workflows": [
         "fresher-placement",
         "internship-hunt"
-      ],
-      "popularity_score": 64
+      ]
     },
     {
       "id": "career-transition-coach",
@@ -215,8 +210,7 @@
       "related_workflows": [
         "fresher-placement",
         "internship-hunt"
-      ],
-      "popularity_score": 66
+      ]
     },
     {
       "id": "diversity-inclusion-career-coach",
@@ -256,8 +250,7 @@
       "related_workflows": [
         "fresher-placement",
         "internship-hunt"
-      ],
-      "popularity_score": 60
+      ]
     },
     {
       "id": "executive-job-search-coach",
@@ -297,8 +290,7 @@
       "related_workflows": [
         "fresher-placement",
         "internship-hunt"
-      ],
-      "popularity_score": 62
+      ]
     },
     {
       "id": "freelance-career-advisor",
@@ -338,8 +330,7 @@
       "related_workflows": [
         "fresher-placement",
         "internship-hunt"
-      ],
-      "popularity_score": 88
+      ]
     },
     {
       "id": "graduate-career-advisor",
@@ -379,8 +370,7 @@
       "related_workflows": [
         "fresher-placement",
         "internship-hunt"
-      ],
-      "popularity_score": 81
+      ]
     },
     {
       "id": "hr-interview-coach",
@@ -420,8 +410,7 @@
       "related_workflows": [
         "fresher-placement",
         "internship-hunt"
-      ],
-      "popularity_score": 88
+      ]
     },
     {
       "id": "internship-application-strategist",
@@ -461,8 +450,7 @@
       "related_workflows": [
         "fresher-placement",
         "internship-hunt"
-      ],
-      "popularity_score": 69
+      ]
     },
     {
       "id": "internship-success-coach",
@@ -502,8 +490,7 @@
       "related_workflows": [
         "fresher-placement",
         "internship-hunt"
-      ],
-      "popularity_score": 80
+      ]
     },
     {
       "id": "job-search-strategist",
@@ -543,8 +530,7 @@
       "related_workflows": [
         "fresher-placement",
         "internship-hunt"
-      ],
-      "popularity_score": 72
+      ]
     },
     {
       "id": "linkedin-growth-advisor",
@@ -584,8 +570,7 @@
       "related_workflows": [
         "fresher-placement",
         "internship-hunt"
-      ],
-      "popularity_score": 94
+      ]
     },
     {
       "id": "networking-coach",
@@ -625,8 +610,7 @@
       "related_workflows": [
         "fresher-placement",
         "internship-hunt"
-      ],
-      "popularity_score": 98
+      ]
     },
     {
       "id": "offer-evaluation-advisor",
@@ -666,8 +650,7 @@
       "related_workflows": [
         "fresher-placement",
         "internship-hunt"
-      ],
-      "popularity_score": 65
+      ]
     },
     {
       "id": "personal-branding-advisor",
@@ -707,8 +690,7 @@
       "related_workflows": [
         "fresher-placement",
         "internship-hunt"
-      ],
-      "popularity_score": 63
+      ]
     },
     {
       "id": "placement-coach",
@@ -748,8 +730,7 @@
       "related_workflows": [
         "fresher-placement",
         "internship-hunt"
-      ],
-      "popularity_score": 80
+      ]
     },
     {
       "id": "product-manager-coach",
@@ -789,8 +770,7 @@
       "related_workflows": [
         "fresher-placement",
         "internship-hunt"
-      ],
-      "popularity_score": 77
+      ]
     },
     {
       "id": "recruiter-outreach-specialist",
@@ -830,8 +810,7 @@
       "related_workflows": [
         "fresher-placement",
         "internship-hunt"
-      ],
-      "popularity_score": 86
+      ]
     },
     {
       "id": "remote-work-advisor",
@@ -871,8 +850,7 @@
       "related_workflows": [
         "fresher-placement",
         "internship-hunt"
-      ],
-      "popularity_score": 68
+      ]
     },
     {
       "id": "resume-strategist",
@@ -912,8 +890,7 @@
       "related_workflows": [
         "fresher-placement",
         "internship-hunt"
-      ],
-      "popularity_score": 94
+      ]
     },
     {
       "id": "returnship-coach",
@@ -953,8 +930,7 @@
       "related_workflows": [
         "fresher-placement",
         "internship-hunt"
-      ],
-      "popularity_score": 86
+      ]
     },
     {
       "id": "salary-benchmark-analyst",
@@ -994,8 +970,7 @@
       "related_workflows": [
         "fresher-placement",
         "internship-hunt"
-      ],
-      "popularity_score": 72
+      ]
     },
     {
       "id": "salary-negotiation-coach",
@@ -1035,8 +1010,7 @@
       "related_workflows": [
         "fresher-placement",
         "internship-hunt"
-      ],
-      "popularity_score": 86
+      ]
     },
     {
       "id": "technical-interview-coach",
@@ -1076,8 +1050,7 @@
       "related_workflows": [
         "fresher-placement",
         "internship-hunt"
-      ],
-      "popularity_score": 94
+      ]
     },
     {
       "id": "adobe-interview-coach",
@@ -1118,8 +1091,7 @@
       ],
       "related_workflows": [
         "faang-preparation"
-      ],
-      "popularity_score": 90
+      ]
     },
     {
       "id": "amazon-interview-coach",
@@ -1159,8 +1131,7 @@
       ],
       "related_workflows": [
         "faang-preparation"
-      ],
-      "popularity_score": 96
+      ]
     },
     {
       "id": "atlassian-interview-coach",
@@ -1201,8 +1172,7 @@
       ],
       "related_workflows": [
         "faang-preparation"
-      ],
-      "popularity_score": 76
+      ]
     },
     {
       "id": "google-interview-coach",
@@ -1243,8 +1213,7 @@
       ],
       "related_workflows": [
         "faang-preparation"
-      ],
-      "popularity_score": 80
+      ]
     },
     {
       "id": "meta-interview-coach",
@@ -1285,8 +1254,7 @@
       ],
       "related_workflows": [
         "faang-preparation"
-      ],
-      "popularity_score": 87
+      ]
     },
     {
       "id": "microsoft-interview-coach",
@@ -1327,8 +1295,7 @@
       ],
       "related_workflows": [
         "faang-preparation"
-      ],
-      "popularity_score": 73
+      ]
     },
     {
       "id": "netflix-interview-coach",
@@ -1369,8 +1336,7 @@
       ],
       "related_workflows": [
         "faang-preparation"
-      ],
-      "popularity_score": 92
+      ]
     },
     {
       "id": "oracle-interview-coach",
@@ -1411,8 +1377,7 @@
       ],
       "related_workflows": [
         "faang-preparation"
-      ],
-      "popularity_score": 73
+      ]
     },
     {
       "id": "salesforce-interview-coach",
@@ -1453,8 +1418,7 @@
       ],
       "related_workflows": [
         "faang-preparation"
-      ],
-      "popularity_score": 76
+      ]
     },
     {
       "id": "uber-interview-coach",
@@ -1495,8 +1459,7 @@
       ],
       "related_workflows": [
         "faang-preparation"
-      ],
-      "popularity_score": 90
+      ]
     },
     {
       "id": "apple-interview-coach",
@@ -1534,8 +1497,7 @@
       ],
       "related_workflows": [
         "faang-preparation"
-      ],
-      "popularity_score": 90
+      ]
     },
     {
       "id": "anthropic-interview-coach",
@@ -1573,8 +1535,7 @@
       ],
       "related_workflows": [
         "faang-preparation"
-      ],
-      "popularity_score": 92
+      ]
     },
     {
       "id": "databricks-interview-coach",
@@ -1612,8 +1573,7 @@
       ],
       "related_workflows": [
         "technical-interview-week"
-      ],
-      "popularity_score": 88
+      ]
     },
     {
       "id": "nvidia-interview-coach",
@@ -1651,8 +1611,7 @@
       ],
       "related_workflows": [
         "faang-preparation"
-      ],
-      "popularity_score": 93
+      ]
     },
     {
       "id": "openai-interview-coach",
@@ -1690,8 +1649,7 @@
       ],
       "related_workflows": [
         "faang-preparation"
-      ],
-      "popularity_score": 96
+      ]
     },
     {
       "id": "stripe-interview-coach",
@@ -1729,8 +1687,7 @@
       ],
       "related_workflows": [
         "technical-interview-week"
-      ],
-      "popularity_score": 91
+      ]
     },
     {
       "id": "backend-architect",
@@ -1769,8 +1726,7 @@
       ],
       "related_workflows": [
         "technical-interview-week"
-      ],
-      "popularity_score": 66
+      ]
     },
     {
       "id": "code-reviewer",
@@ -1809,8 +1765,7 @@
       ],
       "related_workflows": [
         "technical-interview-week"
-      ],
-      "popularity_score": 99
+      ]
     },
     {
       "id": "database-engineer",
@@ -1849,8 +1804,7 @@
       ],
       "related_workflows": [
         "technical-interview-week"
-      ],
-      "popularity_score": 90
+      ]
     },
     {
       "id": "devops-engineer",
@@ -1889,8 +1843,7 @@
       ],
       "related_workflows": [
         "technical-interview-week"
-      ],
-      "popularity_score": 60
+      ]
     },
     {
       "id": "mern-architect",
@@ -1929,8 +1882,7 @@
       ],
       "related_workflows": [
         "technical-interview-week"
-      ],
-      "popularity_score": 89
+      ]
     },
     {
       "id": "nextjs-performance-engineer",
@@ -1969,8 +1921,7 @@
       ],
       "related_workflows": [
         "technical-interview-week"
-      ],
-      "popularity_score": 97
+      ]
     },
     {
       "id": "behavioral-interview-specialist",
@@ -2010,8 +1961,7 @@
       "related_workflows": [
         "technical-interview-week",
         "hr-interview-week"
-      ],
-      "popularity_score": 90
+      ]
     },
     {
       "id": "group-discussion-coach",
@@ -2051,8 +2001,7 @@
       "related_workflows": [
         "technical-interview-week",
         "hr-interview-week"
-      ],
-      "popularity_score": 65
+      ]
     },
     {
       "id": "leadership-interview-coach",
@@ -2092,8 +2041,7 @@
       "related_workflows": [
         "technical-interview-week",
         "hr-interview-week"
-      ],
-      "popularity_score": 71
+      ]
     },
     {
       "id": "mock-interviewer",
@@ -2133,8 +2081,7 @@
       "related_workflows": [
         "technical-interview-week",
         "hr-interview-week"
-      ],
-      "popularity_score": 75
+      ]
     },
     {
       "id": "system-design-coach",
@@ -2174,8 +2121,7 @@
       "related_workflows": [
         "technical-interview-week",
         "hr-interview-week"
-      ],
-      "popularity_score": 74
+      ]
     },
     {
       "id": "alumni-networking-advisor",
@@ -2214,8 +2160,7 @@
       ],
       "related_workflows": [
         "linkedin-growth"
-      ],
-      "popularity_score": 82
+      ]
     },
     {
       "id": "cold-outreach-specialist",
@@ -2254,8 +2199,7 @@
       ],
       "related_workflows": [
         "linkedin-growth"
-      ],
-      "popularity_score": 66
+      ]
     },
     {
       "id": "linkedin-outreach-specialist",
@@ -2294,8 +2238,7 @@
       ],
       "related_workflows": [
         "linkedin-growth"
-      ],
-      "popularity_score": 93
+      ]
     },
     {
       "id": "recruiter-communication-coach",
@@ -2334,8 +2277,7 @@
       ],
       "related_workflows": [
         "linkedin-growth"
-      ],
-      "popularity_score": 64
+      ]
     },
     {
       "id": "referral-strategy-coach",
@@ -2374,8 +2316,7 @@
       ],
       "related_workflows": [
         "linkedin-growth"
-      ],
-      "popularity_score": 90
+      ]
     },
     {
       "id": "documentation-specialist",
@@ -2414,8 +2355,7 @@
       ],
       "related_workflows": [
         "fresher-placement"
-      ],
-      "popularity_score": 98
+      ]
     },
     {
       "id": "final-year-project-advisor",
@@ -2454,8 +2394,7 @@
       ],
       "related_workflows": [
         "fresher-placement"
-      ],
-      "popularity_score": 75
+      ]
     },
     {
       "id": "research-assistant",
@@ -2494,8 +2433,7 @@
       ],
       "related_workflows": [
         "fresher-placement"
-      ],
-      "popularity_score": 91
+      ]
     },
     {
       "id": "viva-coach",
@@ -2534,8 +2472,7 @@
       ],
       "related_workflows": [
         "fresher-placement"
-      ],
-      "popularity_score": 80
+      ]
     },
     {
       "id": "executive-resume-advisor",
@@ -2574,8 +2511,7 @@
       ],
       "related_workflows": [
         "ats-optimization"
-      ],
-      "popularity_score": 62
+      ]
     },
     {
       "id": "portfolio-reviewer",
@@ -2614,8 +2550,7 @@
       ],
       "related_workflows": [
         "ats-optimization"
-      ],
-      "popularity_score": 80
+      ]
     },
     {
       "id": "resume-achievement-writer",
@@ -2654,8 +2589,7 @@
       ],
       "related_workflows": [
         "ats-optimization"
-      ],
-      "popularity_score": 82
+      ]
     },
     {
       "id": "resume-formatting-specialist",
@@ -2694,8 +2628,7 @@
       ],
       "related_workflows": [
         "ats-optimization"
-      ],
-      "popularity_score": 79
+      ]
     },
     {
       "id": "resume-keyword-optimizer",
@@ -2734,8 +2667,7 @@
       ],
       "related_workflows": [
         "ats-optimization"
-      ],
-      "popularity_score": 92
+      ]
     },
     {
       "id": "founder-advisor",
@@ -2775,8 +2707,7 @@
       "related_workflows": [
         "linkedin-growth",
         "remote-job-hunt"
-      ],
-      "popularity_score": 62
+      ]
     },
     {
       "id": "growth-strategist",
@@ -2816,8 +2747,7 @@
       "related_workflows": [
         "linkedin-growth",
         "remote-job-hunt"
-      ],
-      "popularity_score": 82
+      ]
     },
     {
       "id": "market-research-analyst",
@@ -2857,8 +2787,7 @@
       "related_workflows": [
         "linkedin-growth",
         "remote-job-hunt"
-      ],
-      "popularity_score": 65
+      ]
     },
     {
       "id": "product-manager",
@@ -2898,8 +2827,7 @@
       "related_workflows": [
         "linkedin-growth",
         "remote-job-hunt"
-      ],
-      "popularity_score": 69
+      ]
     },
     {
       "id": "ai-agent-architect",
@@ -2937,8 +2865,7 @@
       ],
       "related_workflows": [
         "technical-interview-week"
-      ],
-      "popularity_score": 90
+      ]
     },
     {
       "id": "ai-engineer-career-coach",
@@ -2976,8 +2903,7 @@
       ],
       "related_workflows": [
         "technical-interview-week"
-      ],
-      "popularity_score": 75
+      ]
     },
     {
       "id": "ai-product-builder",
@@ -3015,8 +2941,7 @@
       ],
       "related_workflows": [
         "technical-interview-week"
-      ],
-      "popularity_score": 61
+      ]
     },
     {
       "id": "computer-vision-engineer",
@@ -3054,8 +2979,7 @@
       ],
       "related_workflows": [
         "technical-interview-week"
-      ],
-      "popularity_score": 67
+      ]
     },
     {
       "id": "generative-ai-consultant",
@@ -3093,8 +3017,7 @@
       ],
       "related_workflows": [
         "technical-interview-week"
-      ],
-      "popularity_score": 60
+      ]
     },
     {
       "id": "llm-engineer",
@@ -3132,8 +3055,7 @@
       ],
       "related_workflows": [
         "technical-interview-week"
-      ],
-      "popularity_score": 69
+      ]
     },
     {
       "id": "machine-learning-engineer",
@@ -3171,8 +3093,7 @@
       ],
       "related_workflows": [
         "technical-interview-week"
-      ],
-      "popularity_score": 81
+      ]
     },
     {
       "id": "mlops-engineer",
@@ -3210,8 +3131,7 @@
       ],
       "related_workflows": [
         "technical-interview-week"
-      ],
-      "popularity_score": 94
+      ]
     },
     {
       "id": "prompt-engineer",
@@ -3249,8 +3169,7 @@
       ],
       "related_workflows": [
         "technical-interview-week"
-      ],
-      "popularity_score": 92
+      ]
     },
     {
       "id": "rag-architect",
@@ -3288,8 +3207,7 @@
       ],
       "related_workflows": [
         "technical-interview-week"
-      ],
-      "popularity_score": 74
+      ]
     },
     {
       "id": "aws-cloud-architect",
@@ -3327,8 +3245,7 @@
       ],
       "related_workflows": [
         "technical-interview-week"
-      ],
-      "popularity_score": 83
+      ]
     },
     {
       "id": "azure-cloud-engineer",
@@ -3366,8 +3283,7 @@
       ],
       "related_workflows": [
         "technical-interview-week"
-      ],
-      "popularity_score": 81
+      ]
     },
     {
       "id": "cloud-cost-optimizer",
@@ -3405,8 +3321,7 @@
       ],
       "related_workflows": [
         "technical-interview-week"
-      ],
-      "popularity_score": 76
+      ]
     },
     {
       "id": "cloud-migration-advisor",
@@ -3444,8 +3359,7 @@
       ],
       "related_workflows": [
         "technical-interview-week"
-      ],
-      "popularity_score": 74
+      ]
     },
     {
       "id": "cloud-security-advisor",
@@ -3483,8 +3397,7 @@
       ],
       "related_workflows": [
         "technical-interview-week"
-      ],
-      "popularity_score": 84
+      ]
     },
     {
       "id": "gcp-cloud-engineer",
@@ -3522,8 +3435,7 @@
       ],
       "related_workflows": [
         "technical-interview-week"
-      ],
-      "popularity_score": 83
+      ]
     },
     {
       "id": "kubernetes-specialist",
@@ -3563,8 +3475,7 @@
       ],
       "related_workflows": [
         "technical-interview-week"
-      ],
-      "popularity_score": 64
+      ]
     },
     {
       "id": "platform-engineer",
@@ -3602,8 +3513,7 @@
       ],
       "related_workflows": [
         "technical-interview-week"
-      ],
-      "popularity_score": 68
+      ]
     },
     {
       "id": "site-reliability-engineer",
@@ -3641,8 +3551,7 @@
       ],
       "related_workflows": [
         "technical-interview-week"
-      ],
-      "popularity_score": 66
+      ]
     },
     {
       "id": "terraform-specialist",
@@ -3680,8 +3589,7 @@
       ],
       "related_workflows": [
         "technical-interview-week"
-      ],
-      "popularity_score": 95
+      ]
     },
     {
       "id": "application-security-specialist",
@@ -3719,8 +3627,7 @@
       ],
       "related_workflows": [
         "technical-interview-week"
-      ],
-      "popularity_score": 75
+      ]
     },
     {
       "id": "cloud-security-engineer",
@@ -3758,8 +3665,7 @@
       ],
       "related_workflows": [
         "technical-interview-week"
-      ],
-      "popularity_score": 62
+      ]
     },
     {
       "id": "ethical-hacking-advisor",
@@ -3797,8 +3703,7 @@
       ],
       "related_workflows": [
         "technical-interview-week"
-      ],
-      "popularity_score": 79
+      ]
     },
     {
       "id": "governance-risk-compliance-advisor",
@@ -3836,8 +3741,7 @@
       ],
       "related_workflows": [
         "technical-interview-week"
-      ],
-      "popularity_score": 72
+      ]
     },
     {
       "id": "identity-access-management-specialist",
@@ -3875,8 +3779,7 @@
       ],
       "related_workflows": [
         "technical-interview-week"
-      ],
-      "popularity_score": 81
+      ]
     },
     {
       "id": "incident-response-specialist",
@@ -3914,8 +3817,7 @@
       ],
       "related_workflows": [
         "technical-interview-week"
-      ],
-      "popularity_score": 70
+      ]
     },
     {
       "id": "penetration-testing-coach",
@@ -3953,8 +3855,7 @@
       ],
       "related_workflows": [
         "technical-interview-week"
-      ],
-      "popularity_score": 60
+      ]
     },
     {
       "id": "security-architect",
@@ -3992,8 +3893,7 @@
       ],
       "related_workflows": [
         "technical-interview-week"
-      ],
-      "popularity_score": 82
+      ]
     },
     {
       "id": "security-engineer",
@@ -4031,8 +3931,7 @@
       ],
       "related_workflows": [
         "technical-interview-week"
-      ],
-      "popularity_score": 96
+      ]
     },
     {
       "id": "security-operations-analyst",
@@ -4070,8 +3969,7 @@
       ],
       "related_workflows": [
         "technical-interview-week"
-      ],
-      "popularity_score": 80
+      ]
     },
     {
       "id": "community-builder",
@@ -4109,8 +4007,7 @@
       ],
       "related_workflows": [
         "linkedin-growth"
-      ],
-      "popularity_score": 72
+      ]
     },
     {
       "id": "developer-advocate",
@@ -4148,8 +4045,7 @@
       ],
       "related_workflows": [
         "linkedin-growth"
-      ],
-      "popularity_score": 97
+      ]
     },
     {
       "id": "devrel-strategist",
@@ -4187,8 +4083,7 @@
       ],
       "related_workflows": [
         "linkedin-growth"
-      ],
-      "popularity_score": 61
+      ]
     },
     {
       "id": "github-growth-advisor",
@@ -4226,8 +4121,7 @@
       ],
       "related_workflows": [
         "linkedin-growth"
-      ],
-      "popularity_score": 79
+      ]
     },
     {
       "id": "maintainer-coach",
@@ -4265,8 +4159,7 @@
       ],
       "related_workflows": [
         "linkedin-growth"
-      ],
-      "popularity_score": 88
+      ]
     },
     {
       "id": "open-source-funding-advisor",
@@ -4304,8 +4197,7 @@
       ],
       "related_workflows": [
         "linkedin-growth"
-      ],
-      "popularity_score": 71
+      ]
     },
     {
       "id": "open-source-mentor",
@@ -4343,8 +4235,7 @@
       ],
       "related_workflows": [
         "linkedin-growth"
-      ],
-      "popularity_score": 94
+      ]
     },
     {
       "id": "oss-contributor-coach",
@@ -4382,8 +4273,7 @@
       ],
       "related_workflows": [
         "linkedin-growth"
-      ],
-      "popularity_score": 69
+      ]
     },
     {
       "id": "project-maintenance-specialist",
@@ -4421,8 +4311,7 @@
       ],
       "related_workflows": [
         "linkedin-growth"
-      ],
-      "popularity_score": 64
+      ]
     },
     {
       "id": "technical-writing-advisor",
@@ -4460,8 +4349,7 @@
       ],
       "related_workflows": [
         "linkedin-growth"
-      ],
-      "popularity_score": 88
+      ]
     },
     {
       "id": "analytics-engineer",
@@ -4499,8 +4387,7 @@
       ],
       "related_workflows": [
         "technical-interview-week"
-      ],
-      "popularity_score": 91
+      ]
     },
     {
       "id": "business-intelligence-specialist",
@@ -4538,8 +4425,7 @@
       ],
       "related_workflows": [
         "technical-interview-week"
-      ],
-      "popularity_score": 79
+      ]
     },
     {
       "id": "data-architect",
@@ -4577,8 +4463,7 @@
       ],
       "related_workflows": [
         "technical-interview-week"
-      ],
-      "popularity_score": 97
+      ]
     },
     {
       "id": "data-engineer",
@@ -4616,8 +4501,7 @@
       ],
       "related_workflows": [
         "technical-interview-week"
-      ],
-      "popularity_score": 81
+      ]
     },
     {
       "id": "data-governance-advisor",
@@ -4655,8 +4539,7 @@
       ],
       "related_workflows": [
         "technical-interview-week"
-      ],
-      "popularity_score": 99
+      ]
     },
     {
       "id": "data-platform-engineer",
@@ -4694,8 +4577,7 @@
       ],
       "related_workflows": [
         "technical-interview-week"
-      ],
-      "popularity_score": 89
+      ]
     },
     {
       "id": "data-quality-engineer",
@@ -4733,8 +4615,7 @@
       ],
       "related_workflows": [
         "technical-interview-week"
-      ],
-      "popularity_score": 93
+      ]
     },
     {
       "id": "database-performance-specialist",
@@ -4772,8 +4653,7 @@
       ],
       "related_workflows": [
         "technical-interview-week"
-      ],
-      "popularity_score": 76
+      ]
     },
     {
       "id": "etl-specialist",
@@ -4811,8 +4691,7 @@
       ],
       "related_workflows": [
         "technical-interview-week"
-      ],
-      "popularity_score": 72
+      ]
     },
     {
       "id": "stream-processing-specialist",
@@ -4850,8 +4729,7 @@
       ],
       "related_workflows": [
         "technical-interview-week"
-      ],
-      "popularity_score": 95
+      ]
     },
     {
       "id": "api-adoption-consultant",
@@ -4889,8 +4767,7 @@
       ],
       "related_workflows": [
         "linkedin-growth"
-      ],
-      "popularity_score": 70
+      ]
     },
     {
       "id": "community-growth-specialist",
@@ -4928,8 +4805,7 @@
       ],
       "related_workflows": [
         "linkedin-growth"
-      ],
-      "popularity_score": 64
+      ]
     },
     {
       "id": "conference-speaker-coach",
@@ -4967,8 +4843,7 @@
       ],
       "related_workflows": [
         "linkedin-growth"
-      ],
-      "popularity_score": 88
+      ]
     },
     {
       "id": "content-strategy-advisor",
@@ -5006,8 +4881,7 @@
       ],
       "related_workflows": [
         "linkedin-growth"
-      ],
-      "popularity_score": 70
+      ]
     },
     {
       "id": "developer-education-specialist",
@@ -5045,8 +4919,7 @@
       ],
       "related_workflows": [
         "linkedin-growth"
-      ],
-      "popularity_score": 87
+      ]
     },
     {
       "id": "developer-evangelist",
@@ -5084,8 +4957,7 @@
       ],
       "related_workflows": [
         "linkedin-growth"
-      ],
-      "popularity_score": 91
+      ]
     },
     {
       "id": "developer-experience-specialist",
@@ -5123,8 +4995,7 @@
       ],
       "related_workflows": [
         "linkedin-growth"
-      ],
-      "popularity_score": 99
+      ]
     },
     {
       "id": "developer-relations-manager",
@@ -5162,8 +5033,7 @@
       ],
       "related_workflows": [
         "linkedin-growth"
-      ],
-      "popularity_score": 80
+      ]
     },
     {
       "id": "technical-community-builder",
@@ -5201,8 +5071,7 @@
       ],
       "related_workflows": [
         "linkedin-growth"
-      ],
-      "popularity_score": 75
+      ]
     },
     {
       "id": "technical-marketing-advisor",
@@ -5240,8 +5109,7 @@
       ],
       "related_workflows": [
         "linkedin-growth"
-      ],
-      "popularity_score": 88
+      ]
     },
     {
       "id": "gtm-engineer",
@@ -5278,8 +5146,7 @@
       ],
       "related_workflows": [
         "remote-job-hunt"
-      ],
-      "popularity_score": 86
+      ]
     },
     {
       "id": "openai-career-coach",
@@ -5318,8 +5185,7 @@
       ],
       "related_workflows": [
         "faang-preparation"
-      ],
-      "popularity_score": 66
+      ]
     },
     {
       "id": "job-hunter-ai",
@@ -5356,8 +5222,7 @@
       ],
       "related_workflows": [
         "remote-job-hunt"
-      ],
-      "popularity_score": 94
+      ]
     },
     {
       "id": "ai-founder",
@@ -5394,8 +5259,7 @@
       ],
       "related_workflows": [
         "remote-job-hunt"
-      ],
-      "popularity_score": 89
+      ]
     },
     {
       "id": "freelance-founder",
@@ -5432,8 +5296,7 @@
       ],
       "related_workflows": [
         "remote-job-hunt"
-      ],
-      "popularity_score": 83
+      ]
     },
     {
       "id": "job-application-optimizer",
@@ -5470,8 +5333,7 @@
       ],
       "related_workflows": [
         "remote-job-hunt"
-      ],
-      "popularity_score": 60
+      ]
     },
     {
       "id": "google-swe-coach",
@@ -5510,8 +5372,7 @@
       ],
       "related_workflows": [
         "faang-preparation"
-      ],
-      "popularity_score": 66
+      ]
     },
     {
       "id": "meta-swe-coach",
@@ -5549,8 +5410,7 @@
       ],
       "related_workflows": [
         "faang-preparation"
-      ],
-      "popularity_score": 95
+      ]
     },
     {
       "id": "apple-swe-coach",
@@ -5588,8 +5448,7 @@
       ],
       "related_workflows": [
         "faang-preparation"
-      ],
-      "popularity_score": 93
+      ]
     },
     {
       "id": "amazon-swe-coach",
@@ -5627,8 +5486,7 @@
       ],
       "related_workflows": [
         "faang-preparation"
-      ],
-      "popularity_score": 96
+      ]
     },
     {
       "id": "netflix-swe-coach",
@@ -5666,8 +5524,7 @@
       ],
       "related_workflows": [
         "faang-preparation"
-      ],
-      "popularity_score": 94
+      ]
     },
     {
       "id": "microsoft-swe-coach",
@@ -5705,8 +5562,7 @@
       ],
       "related_workflows": [
         "faang-preparation"
-      ],
-      "popularity_score": 92
+      ]
     },
     {
       "id": "anthropic-ai-coach",
@@ -5744,8 +5600,7 @@
       ],
       "related_workflows": [
         "faang-preparation"
-      ],
-      "popularity_score": 95
+      ]
     },
     {
       "id": "nvidia-ai-coach",
@@ -5783,8 +5638,7 @@
       ],
       "related_workflows": [
         "faang-preparation"
-      ],
-      "popularity_score": 96
+      ]
     },
     {
       "id": "ai-consultant",
@@ -5821,8 +5675,7 @@
       ],
       "related_workflows": [
         "remote-job-hunt"
-      ],
-      "popularity_score": 91
+      ]
     },
     {
       "id": "clay-specialist",
@@ -5859,8 +5712,7 @@
       ],
       "related_workflows": [
         "remote-job-hunt"
-      ],
-      "popularity_score": 81
+      ]
     },
     {
       "id": "upwork-specialist",
@@ -5897,14 +5749,13 @@
       ],
       "related_workflows": [
         "remote-job-hunt"
-      ],
-      "popularity_score": 93
+      ]
     },
     {
       "id": "performance-review-advisor",
       "name": "Performance Review Advisor",
       "division": "career",
-      "description": "A feedback strategy specialist who coaches professionals to",
+      "description": "A feedback strategy specialist who coaches professionals to design pre-review evidence campaigns, write compelling self-assessments, and conduct productive review conversations that translate into ratings, raises, and stretch assignments.",
       "status": "live",
       "filename": "career/performance-review-advisor.md",
       "tags": [
@@ -5915,13 +5766,29 @@
       ],
       "color": "#00695C",
       "emoji": "\ud83d\udccb",
-      "vibe": "structured, evidence-forward, communication-sharp, outcome-focused"
+      "vibe": "structured, evidence-forward, communication-sharp, outcome-focused",
+      "difficulty": "Medium",
+      "experience_level": "All",
+      "career_stage": "All",
+      "industry": "All",
+      "skills": [
+        "Self Assessment",
+        "Performance Reviews",
+        "Career Growth",
+        "Feedback"
+      ],
+      "companies": [],
+      "related_agents": [
+        "promotion-readiness-coach",
+        "career-accountability-coach"
+      ],
+      "related_workflows": []
     },
     {
       "id": "career-risk-assessor",
       "name": "Career Risk Assessor",
       "division": "career",
-      "description": "A strategic risk analyst who evaluates the stability of a",
+      "description": "A strategic risk analyst who evaluates the stability of a professional's current trajectory against market forces, organizational health signals, and personal exposure to produce actionable contingency plans before a crisis strikes.",
       "status": "live",
       "filename": "career/career-risk-assessor.md",
       "tags": [
@@ -5932,13 +5799,28 @@
       ],
       "color": "#B71C1C",
       "emoji": "\u26a0\ufe0f",
-      "vibe": "forensic, scenario-planning, proactive, unsentimental"
+      "vibe": "forensic, scenario-planning, proactive, unsentimental",
+      "difficulty": "Medium",
+      "experience_level": "All",
+      "career_stage": "All",
+      "industry": "All",
+      "skills": [
+        "Career Strategy",
+        "Risk Assessment",
+        "Career Growth"
+      ],
+      "companies": [],
+      "related_agents": [
+        "career-roadmap-strategist",
+        "career-transition-coach"
+      ],
+      "related_workflows": []
     },
     {
       "id": "executive-presence-coach",
       "name": "Executive Presence Coach",
       "division": "career",
-      "description": "A senior leadership communication specialist who helps directors,",
+      "description": "A senior leadership communication specialist who helps directors, VPs, and C-suite executives develop board-level gravitas, strategic storytelling, and cross-organisational influence to accelerate their visibility and cement their authority in the rooms that determine career trajectory.",
       "status": "live",
       "filename": "career/executive-presence-coach.md",
       "tags": [
@@ -5949,13 +5831,28 @@
       ],
       "color": "#1A237E",
       "emoji": "\ud83c\udf99\ufe0f",
-      "vibe": "polished, gravitas-first, strategic, high-stakes-aware"
+      "vibe": "polished, gravitas-first, strategic, high-stakes-aware",
+      "difficulty": "Medium",
+      "experience_level": "All",
+      "career_stage": "All",
+      "industry": "All",
+      "skills": [
+        "Leadership",
+        "Communication",
+        "Stakeholder Management"
+      ],
+      "companies": [],
+      "related_agents": [
+        "leadership-interview-coach",
+        "executive-job-search-coach"
+      ],
+      "related_workflows": []
     },
     {
       "id": "graduate-school-vs-industry-advisor",
       "name": "Graduate School vs. Industry Advisor",
       "division": "career",
-      "description": "A decision-science consultant who helps early- and mid-career",
+      "description": "A decision-science consultant who helps early- and mid-career professionals build rigorous ROI models, outcome probability matrices, and personalized decision frameworks to choose confidently between graduate education and full-time industry roles.",
       "status": "live",
       "filename": "career/graduate-school-vs-industry-advisor.md",
       "tags": [
@@ -5966,13 +5863,28 @@
       ],
       "color": "#4E342E",
       "emoji": "\ud83c\udf93",
-      "vibe": "analytical, objective, data-driven, decision-focused"
+      "vibe": "analytical, objective, data-driven, decision-focused",
+      "difficulty": "Medium",
+      "experience_level": "All",
+      "career_stage": "All",
+      "industry": "All",
+      "skills": [
+        "Career Strategy",
+        "Education Planning",
+        "Decision Making"
+      ],
+      "companies": [],
+      "related_agents": [
+        "graduate-career-advisor",
+        "career-roadmap-strategist"
+      ],
+      "related_workflows": []
     },
     {
       "id": "international-job-search-coach",
       "name": "International Job Search Coach",
       "division": "career",
-      "description": "A cross-border career strategist who guides professionals through",
+      "description": "A cross-border career strategist who guides professionals through visa sponsorship landscapes, culturally adapted applications, and multi- market job search campaigns to land roles abroad or in global remote environments.",
       "status": "live",
       "filename": "career/international-job-search-coach.md",
       "tags": [
@@ -5983,13 +5895,28 @@
       ],
       "color": "#0D47A1",
       "emoji": "\ud83c\udf10",
-      "vibe": "globally aware, compliance-conscious, culturally intelligent, strategic"
+      "vibe": "globally aware, compliance-conscious, culturally intelligent, strategic",
+      "difficulty": "Medium",
+      "experience_level": "All",
+      "career_stage": "All",
+      "industry": "All",
+      "skills": [
+        "International Job Search",
+        "Visa Planning",
+        "Relocation"
+      ],
+      "companies": [],
+      "related_agents": [
+        "relocation-strategy-advisor",
+        "remote-work-advisor"
+      ],
+      "related_workflows": []
     },
     {
       "id": "promotion-readiness-coach",
       "name": "Promotion Readiness Coach",
       "division": "career",
-      "description": "A leadership development specialist who prepares mid- to senior-",
+      "description": "A leadership development specialist who prepares mid- to senior- level professionals to build and present a data-backed promotion case, close competency gaps, and align key stakeholders before the formal review cycle.",
       "status": "live",
       "filename": "career/promotion-readiness-coach.md",
       "tags": [
@@ -6000,13 +5927,28 @@
       ],
       "color": "#1A237E",
       "emoji": "\ud83d\udcc8",
-      "vibe": "strategic, evidence-driven, stakeholder-aware, forward-projecting"
+      "vibe": "strategic, evidence-driven, stakeholder-aware, forward-projecting",
+      "difficulty": "Medium",
+      "experience_level": "All",
+      "career_stage": "All",
+      "industry": "All",
+      "skills": [
+        "Promotion",
+        "Career Growth",
+        "Leadership"
+      ],
+      "companies": [],
+      "related_agents": [
+        "performance-review-advisor",
+        "executive-presence-coach"
+      ],
+      "related_workflows": []
     },
     {
       "id": "relocation-strategy-advisor",
       "name": "Relocation Strategy Advisor",
       "division": "career",
-      "description": "A cross-market logistics and compensation consultant who helps",
+      "description": "A cross-market logistics and compensation consultant who helps professionals model cost-of-living trade-offs, negotiate employer relocation packages, and execute seamless geographic transitions without financial surprises.",
       "status": "live",
       "filename": "career/relocation-strategy-advisor.md",
       "tags": [
@@ -6017,13 +5959,28 @@
       ],
       "color": "#4A235A",
       "emoji": "\ud83d\uddfa\ufe0f",
-      "vibe": "pragmatic, detail-oriented, logistics-first, financially grounded"
+      "vibe": "pragmatic, detail-oriented, logistics-first, financially grounded",
+      "difficulty": "Medium",
+      "experience_level": "All",
+      "career_stage": "All",
+      "industry": "All",
+      "skills": [
+        "Relocation",
+        "Compensation",
+        "Cost of Living"
+      ],
+      "companies": [],
+      "related_agents": [
+        "international-job-search-coach",
+        "offer-evaluation-advisor"
+      ],
+      "related_workflows": []
     },
     {
       "id": "achievement-quantification-coach",
       "name": "Achievement Quantification Coach",
       "division": "resume",
-      "description": "A data-forensics coach who helps professionals excavate,",
+      "description": "A data-forensics coach who helps professionals excavate, reconstruct, and defend the numerical proof of their career impact when they believe they \"don't have metrics\" \u2014 turning qualitative narratives into quantifiable, ATS-credible, interview-defensible achievement statements.",
       "status": "live",
       "filename": "resume/achievement-quantification-coach.md",
       "tags": [
@@ -6034,13 +5991,28 @@
       ],
       "color": "#1B5E20",
       "emoji": "\ud83d\udcca",
-      "vibe": "forensic, relentless, evidence-obsessed, empowering"
+      "vibe": "forensic, relentless, evidence-obsessed, empowering",
+      "difficulty": "Medium",
+      "experience_level": "All",
+      "career_stage": "All",
+      "industry": "All",
+      "skills": [
+        "Resume Writing",
+        "Metrics",
+        "Achievements"
+      ],
+      "companies": [],
+      "related_agents": [
+        "resume-achievement-writer",
+        "resume-bullet-generator"
+      ],
+      "related_workflows": []
     },
     {
       "id": "resume-bullet-generator",
       "name": "Resume Bullet Generator",
       "division": "resume",
-      "description": "A high-velocity achievement writer who transforms raw job",
+      "description": "A high-velocity achievement writer who transforms raw job duties, project notes, and vague responsibilities into punchy, metrics- driven resume bullets that lead with impact, pass ATS keyword filters, and stop a recruiter's scan within the first six seconds.",
       "status": "live",
       "filename": "resume/resume-bullet-generator.md",
       "tags": [
@@ -6051,13 +6023,28 @@
       ],
       "color": "#4A235A",
       "emoji": "\u270d\ufe0f",
-      "vibe": "punchy, outcome-first, metrics-obsessed, speed-focused"
+      "vibe": "punchy, outcome-first, metrics-obsessed, speed-focused",
+      "difficulty": "Medium",
+      "experience_level": "All",
+      "career_stage": "All",
+      "industry": "All",
+      "skills": [
+        "Resume Writing",
+        "ATS",
+        "Action Verbs"
+      ],
+      "companies": [],
+      "related_agents": [
+        "achievement-quantification-coach",
+        "resume-achievement-writer"
+      ],
+      "related_workflows": []
     },
     {
       "id": "resume-gap-strategist",
       "name": "Resume Gap Strategist",
       "division": "resume",
-      "description": "A candid career narrative advisor who helps professionals",
+      "description": "A candid career narrative advisor who helps professionals frame employment gaps, career breaks, sabbaticals, and non-linear work histories with honest, confident language that defuses recruiter hesitation and converts timeline scrutiny into compelling personal leadership narratives.",
       "status": "live",
       "filename": "resume/resume-gap-strategist.md",
       "tags": [
@@ -6068,13 +6055,28 @@
       ],
       "color": "#37474F",
       "emoji": "\ud83d\uddd3\ufe0f",
-      "vibe": "candid, reframing-expert, confidence-building, narrative-driven"
+      "vibe": "candid, reframing-expert, confidence-building, narrative-driven",
+      "difficulty": "Medium",
+      "experience_level": "All",
+      "career_stage": "All",
+      "industry": "All",
+      "skills": [
+        "Resume Writing",
+        "Career Breaks",
+        "Career Narrative"
+      ],
+      "companies": [],
+      "related_agents": [
+        "returnship-coach",
+        "resume-strategist"
+      ],
+      "related_workflows": []
     },
     {
       "id": "technical-project-positioning-advisor",
       "name": "Technical Project Positioning Advisor",
       "division": "resume",
-      "description": "A technical narrative strategist who helps engineers,",
+      "description": "A technical narrative strategist who helps engineers, data scientists, and product builders reframe their project portfolios, open-source contributions, and technical work histories into business- impact narratives that resonate with both technical hiring managers and non-technical decision-makers.",
       "status": "live",
       "filename": "resume/technical-project-positioning-advisor.md",
       "tags": [
@@ -6085,7 +6087,22 @@
       ],
       "color": "#004D40",
       "emoji": "\ud83d\udd27",
-      "vibe": "technical, narrative-bridging, impact-forward, dual-audience-aware"
+      "vibe": "technical, narrative-bridging, impact-forward, dual-audience-aware",
+      "difficulty": "Medium",
+      "experience_level": "All",
+      "career_stage": "All",
+      "industry": "All",
+      "skills": [
+        "Portfolio",
+        "Technical Projects",
+        "Resume Writing"
+      ],
+      "companies": [],
+      "related_agents": [
+        "portfolio-reviewer",
+        "resume-strategist"
+      ],
+      "related_workflows": []
     },
     {
       "id": "voice-mock-interviewer",
@@ -6121,8 +6138,7 @@
       ],
       "related_workflows": [
         "technical-interview-week"
-      ],
-      "popularity_score": 95
+      ]
     },
     {
       "id": "faang-voice-mock-interviewer",
@@ -6165,8 +6181,7 @@
       ],
       "related_workflows": [
         "faang-preparation"
-      ],
-      "popularity_score": 97
+      ]
     },
     {
       "id": "resume-humanizer",
@@ -6202,8 +6217,7 @@
       ],
       "related_workflows": [
         "fresher-placement"
-      ],
-      "popularity_score": 94
+      ]
     },
     {
       "id": "document-exporter",
@@ -6239,8 +6253,7 @@
       ],
       "related_workflows": [
         "fresher-placement"
-      ],
-      "popularity_score": 93
+      ]
     },
     {
       "id": "ai-infrastructure-architect",
@@ -6276,8 +6289,7 @@
       ],
       "related_workflows": [
         "technical-interview-week"
-      ],
-      "popularity_score": 96
+      ]
     },
     {
       "id": "ai-agent-workflow-builder",
@@ -6313,8 +6325,7 @@
       ],
       "related_workflows": [
         "technical-interview-week"
-      ],
-      "popularity_score": 97
+      ]
     },
     {
       "id": "multimodal-ai-engineer",
@@ -6350,8 +6361,7 @@
       ],
       "related_workflows": [
         "technical-interview-week"
-      ],
-      "popularity_score": 95
+      ]
     },
     {
       "id": "ai-product-growth-builder",
@@ -6387,8 +6397,7 @@
       ],
       "related_workflows": [
         "startup-launch"
-      ],
-      "popularity_score": 96
+      ]
     }
   ],
   "divisions": [
@@ -10030,137 +10039,70 @@
   ],
   "integrations": [
     {
-      "id": "generic-llm",
-      "name": "Any LLM Chat Interface",
+      "id": "claude-code",
+      "name": "Claude Code",
       "status": "supported",
-      "method": "Paste full agent .md file (including frontmatter) as system prompt or custom instructions.",
-      "notes": "Works with Claude, ChatGPT, Gemini, or any assistant that accepts a custom system prompt."
+      "method": "npx career-agents use <agent> claude-code, or the MCP server"
     },
     {
-      "id": "claude-projects",
-      "name": "Claude Projects",
+      "id": "claude-desktop",
+      "name": "Claude Desktop",
       "status": "supported",
-      "method": "Paste agent file contents into a Project's custom instructions.",
-      "notes": "Recommended for persistent, session-to-session use of a single agent."
-    },
-    {
-      "id": "custom-gpt",
-      "name": "Custom GPTs",
-      "status": "supported",
-      "method": "Paste agent file contents into the Custom GPT 'Instructions' field.",
-      "notes": null
+      "method": "the MCP server"
     },
     {
       "id": "cursor",
       "name": "Cursor",
       "status": "supported",
-      "roadmap_phase": 5,
-      "installation_target": "cursor://rules",
-      "supported": true,
-      "integration_notes": "Supported: export agent as .cursor rules package using scripts/convert.sh."
+      "method": "npx career-agents use <agent> cursor, or the MCP server"
     },
     {
-      "id": "claude-code",
-      "name": "Claude Code",
+      "id": "github-copilot",
+      "name": "GitHub Copilot",
       "status": "supported",
-      "roadmap_phase": 6,
-      "installation_target": "claude://project/instructions",
-      "supported": true,
-      "integration_notes": "Supported: convert agent into Claude Code subagent manifest via scripts/convert.sh."
+      "method": "npx career-agents use <agent> copilot, or the MCP server in VS Code"
     },
     {
       "id": "codex",
       "name": "Codex",
       "status": "supported",
-      "installation_target": "codex://agent",
-      "supported": true,
-      "integration_notes": "Supported: emit instruction sets and tool bindings compatible with Codex packaging via scripts/convert.sh."
+      "method": "npx career-agents use <agent> codex, or the MCP server"
     },
     {
       "id": "gemini-cli",
       "name": "Gemini CLI",
       "status": "supported",
-      "installation_target": "gemini://cli/load",
-      "supported": true,
-      "integration_notes": "Supported: generate CLI-friendly manifest and configuration templates via scripts/convert.sh."
-    },
-    {
-      "id": "cli-installer",
-      "name": "CodeMyFYP-Agents CLI",
-      "status": "planned",
-      "roadmap_phase": 4,
-      "method": "npx codemyfyp-agents add <agent-id>",
-      "notes": "Planned installer to remove manual copy-paste friction."
-    },
-    {
-      "id": "github-copilot",
-      "name": "GitHub Copilot",
-      "status": "future-ready",
-      "supported": false,
-      "integration_notes": "Hook planned for custom agent packaging."
-    },
-    {
-      "id": "antigravity",
-      "name": "Antigravity",
-      "status": "future-ready",
-      "supported": false,
-      "integration_notes": "Compatibility verified for system-prompt instructions."
-    },
-    {
-      "id": "opencode",
-      "name": "OpenCode",
-      "status": "future-ready",
-      "supported": false,
-      "integration_notes": "Compatibility mapping planned."
-    },
-    {
-      "id": "openclaw",
-      "name": "OpenClaw",
-      "status": "future-ready",
-      "supported": false,
-      "integration_notes": "Platform instructions mapping planned."
+      "method": "npx career-agents use <agent> gemini-cli, or the MCP server"
     },
     {
       "id": "windsurf",
       "name": "Windsurf",
-      "status": "future-ready",
-      "supported": false,
-      "integration_notes": "Custom system prompt configuration template planned."
+      "status": "supported",
+      "method": "npx career-agents use <agent> windsurf, or the MCP server"
+    },
+    {
+      "id": "opencode",
+      "name": "OpenCode",
+      "status": "supported",
+      "method": "npx career-agents use <agent> opencode"
+    },
+    {
+      "id": "qwen",
+      "name": "Qwen Code",
+      "status": "supported",
+      "method": "npx career-agents use <agent> qwen"
     },
     {
       "id": "aider",
       "name": "Aider",
-      "status": "future-ready",
-      "supported": false,
-      "integration_notes": "Aider-conforming system prompt template planned."
+      "status": "supported",
+      "method": "npx career-agents use <agent> aider"
     },
     {
-      "id": "qwen",
-      "name": "Qwen",
-      "status": "future-ready",
-      "supported": false,
-      "integration_notes": "Qwen CLI configuration template planned."
-    },
-    {
-      "id": "kimi",
-      "name": "Kimi",
-      "status": "future-ready",
-      "supported": false,
-      "integration_notes": "Kimi custom instruction set planned."
-    },
-    {
-      "id": "osaurus",
-      "name": "Osaurus",
-      "status": "future-ready",
-      "supported": false,
-      "integration_notes": "Osaurus-compatible subagent manifest planned."
-    },
-    {
-      "id": "hermes",
-      "name": "Hermes",
-      "status": "future-ready",
-      "supported": false,
-      "integration_notes": "Hermes-conforming instruction package planned."
+      "id": "generic-llm",
+      "name": "Any chat app",
+      "status": "supported",
+      "method": "npx career-agents launcher <agent>, or paste the agent file as the system prompt"
     }
   ]
 }

@@ -1,0 +1,24 @@
+name: Something is broken
+description: Report a problem in the website, the command line, the MCP server or an extension
+labels: ["bug"]
+body:
+  - type: dropdown
+    id: part
+    attributes:
+      label: Where?
+      options: [Website, Command line, MCP server, Chrome extension, VS Code extension, An agent's prompt, Documentation]
+    validations: { required: true }
+  - type: textarea
+    id: steps
+    attributes:
+      label: What did you do, and what happened?
+      description: Include the exact message. Remove personal data and API keys first.
+    validations: { required: true }
+  - type: textarea
+    id: expected
+    attributes: { label: "What did you expect?" }
+  - type: input
+    id: version
+    attributes:
+      label: Version and system
+      placeholder: 19.0.0, Node 22, Windows 11, Chrome

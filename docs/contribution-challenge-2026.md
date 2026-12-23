@@ -124,7 +124,7 @@ Follow this step-by-step workflow for challenge participation:
 ```
 
 1. **Register:** Register your participation at [https://luma.com/3df31stw](https://luma.com/3df31stw).
-2. **Explore:** Review the codebase, existing issues, and project documentation ([CONTRIBUTING.md](../CONTRIBUTING.md), [AGENTS.md](../AGENTS.md), [ROADMAP.md](../ROADMAP.md)).
+2. **Explore:** Review the codebase, existing issues, and project documentation ([CONTRIBUTING.md](../CONTRIBUTING.md), [AGENTS.md](../AGENTS.md)).
 3. **Find a Problem / Opportunity:** Identify a reproducible bug, a missing test suite, a performance bottleneck, or an approved feature request.
 4. **Open or Claim an Issue:** Use the official GitHub issue templates (`.github/ISSUE_TEMPLATE/challenge_contribution.yml`, `challenge_bug.yml`, or `challenge_feature.yml`). Prefix issue titles with `[Challenge 2026]:`.
 5. **Fork & Branch:** Fork the repository and create a descriptive working branch (`fix/description`, `feature/description`, `docs/description`, `agent/agent-id`).
