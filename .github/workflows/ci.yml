@@ -61,7 +61,7 @@ jobs:
       - run: npx playwright install --with-deps chromium
       - run: npm run db:push
       - run: npm run test:e2e
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         if: failure()
         with: { name: browser-tests, path: apps/web/playwright-report }
       - run: npm audit --omit=dev --audit-level=high
