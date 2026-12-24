@@ -1,344 +1,310 @@
-/**
- * Career-Agents Pipeline Engine · Interactive CLI Dispatcher
- * Copyright (c) 2026 Karthik Rajesh Shet · MIT License
- */
-
-import path from 'path';
+/** Career-Agents Pipeline · command line. */
 import fs from 'fs';
-import { fileURLToPath } from 'url';
-import { ApplicationTracker } from './tracker.js';
+import path from 'path';
+import { ApplicationTracker, APPLICATION_STATUSES } from './tracker.js';
 import { ATSScanner } from './scanner.js';
+import { COMPANY_BOARDS, JOB_FEEDS } from '../jobs/boards.js';
 import { JDMatcher } from './jd-matcher.js';
 import { CVBuilder } from './cv-builder.js';
 import { CoverLetterBuilder } from './cover-letter.js';
 import { InterviewCoach } from './interview-prep.js';
 import { OutreachGenerator } from './outreach.js';
 import { PipelineAnalytics } from './analytics.js';
+import { CompanyIntel, listCompanies } from './company-intel.js';
 import { resolveDataPath } from '../core/data-dir.js';
+import { loadResume, resumeToText } from '../resume/file-parser.js';
+import { c, exportsPath, fail, parseArgs, slug, writeOutput } from '../core/output.js';
 
-const __filename = fileURLToPath(import.meta.url);
-const __dirname = path.dirname(__filename);
-const root = path.resolve(__dirname, '../..');
+const title = (text) => console.log(`\n${c.bold}${c.cyan}${text}${c.reset}\n`);
+const usage = (text) => fail(`Usage: career-agents pipeline ${text}`);
+const trackerFile = () => resolveDataPath('pipeline-tracker.md');
 
-const c = {
-  reset: '\x1b[0m',
-  bold: '\x1b[1m',
-  cyan: '\x1b[36m',
-  green: '\x1b[32m',
-  yellow: '\x1b[33m',
-  blue: '\x1b[34m',
-  gray: '\x1b[90m',
-  magenta: '\x1b[35m'
-};
-
-export async function runCareerPipelineCLI(subcommand, args = []) {
-  if (!subcommand || subcommand === 'help' || subcommand === '--help' || subcommand === '-h') {
-    printCareerPipelineHelp();
-    return;
-  }
-
-  const trackerPath = resolveDataPath('pipeline-tracker.md');
-
-  switch (subcommand) {
-    case 'tracker':
-    case 'list': {
-      const tracker = ApplicationTracker.load(trackerPath);
-      console.log(`\n${c.bold}${c.cyan}=== Career-Agents Application Pipeline Tracker ===${c.reset}\n`);
-      if (tracker.entries.length === 0) {
-        console.log(`${c.gray}No applications tracked yet. Add one with: career-agents pipeline add <company> <role>${c.reset}\n`);
-      } else {
-        console.log(tracker.toMarkdown());
-        const stats = tracker.getStats();
-        console.log(`${c.bold}Pipeline Summary:${c.reset} ${stats.total} total · ${stats.active} active · ${stats.interviewRate}% interview conversion\n`);
-      }
-      break;
-    }
-
-    case 'add': {
-      const [company, role, link] = args;
-      if (!company || !role) {
-        console.log(`\n${c.yellow}Usage: career-agents pipeline add <company> <role> [job-url]${c.reset}\n`);
-        return;
-      }
-      const tracker = ApplicationTracker.load(trackerPath);
-      // addEntry() fills in the defaults for a new application and updates an existing company/role
-      // in place, so pass only what was given: an existing application keeps its status, date, link
-      // and the spelling it was saved with.
-      const existing = tracker.entries.find(e =>
-        e.company.toLowerCase().trim() === company.toLowerCase().trim() &&
-        e.role.toLowerCase().trim() === role.toLowerCase().trim()
-      );
-      const fields = existing ? { company: existing.company, role: existing.role } : { company, role };
-      if (link) fields.link = link;
-      const entry = tracker.addEntry(fields);
-      tracker.save(trackerPath);
-      console.log(`\n${c.green}✓ Added application:${c.reset} ${entry.company} - ${entry.role} (${entry.status})\nSaved to ${trackerPath}\n`);
-      break;
-    }
-
-    case 'status': {
-      const roleIdx = args.indexOf('--role');
-      const role = roleIdx !== -1 ? args[roleIdx + 1] || '' : '';
-      const positional = roleIdx !== -1 ? args.filter((_, i) => i !== roleIdx && i !== roleIdx + 1) : args;
-      const [company, newStatus, ...notes] = positional;
-      if (!company || !newStatus) {
-        console.log(`\n${c.yellow}Usage: career-agents pipeline status <company> <new-status> [notes] [--role <role>]${c.reset}\n`);
-        return;
-      }
-      const tracker = ApplicationTracker.load(trackerPath);
-      const updated = tracker.updateStatus(company, newStatus, notes.join(' '), role);
-      if (!updated) {
-        const roles = tracker.entries.filter(e => e.company.toLowerCase().trim() === company.toLowerCase().trim()).map(e => e.role);
-        if (!role && roles.length > 1) {
-          console.log(`\n${c.yellow}Multiple applications found for '${company}' (${roles.join(', ')}). Specify one with --role "<role>".${c.reset}\n`);
-        } else {
-          console.log(`\n${c.yellow}No application found for company '${company}'${role ? ` with role '${role}'` : ''}.${c.reset}\n`);
-        }
-        return;
-      }
-      tracker.save(trackerPath);
-      console.log(`\n${c.green}✓ Updated application status:${c.reset} ${updated.company} (${updated.role}) → ${updated.status}\n`);
-      break;
-    }
-
-    case 'scan': {
-      const [boardToken, atsType = 'greenhouse'] = args;
-      if (!boardToken) {
-        console.log(`\n${c.yellow}Usage: career-agents pipeline scan <company-board-token> [greenhouse|lever|ashby|workable|smartrecruiters]${c.reset}\nExample: career-agents pipeline scan stripe greenhouse\n`);
-        return;
-      }
-      console.log(`\n${c.cyan}Scanning ${atsType.toUpperCase()} board for '${boardToken}'...${c.reset}`);
-      const res = await ATSScanner.scan(boardToken, atsType);
-
-      if (!res.success) {
-        console.log(`${c.yellow}Scanner warning: ${res.error || 'Failed to fetch jobs'}${c.reset}\n`);
-      } else {
-        console.log(`${c.green}✓ Discovered ${res.count} active roles via ${res.provider}:${c.reset}\n`);
-        res.jobs.slice(0, 10).forEach((j, i) => {
-          console.log(`  ${i + 1}. ${c.bold}${j.title}${c.reset} (${j.location || 'Remote'}) - ${c.gray}${j.url}${c.reset}`);
-        });
-        if (res.jobs.length > 10) {
-          console.log(`  ${c.gray}... and ${res.jobs.length - 10} more roles.${c.reset}`);
-        }
-        console.log();
-      }
-      break;
-    }
-
-    case 'match': {
-      const [filePath, company = 'Google', role = 'Software Engineer'] = args;
-      let jdText = '';
-      if (filePath && fs.existsSync(filePath)) {
-        jdText = fs.readFileSync(filePath, 'utf8');
-      } else if (filePath) {
-        jdText = filePath;
-      } else {
-        console.log(`\n${c.yellow}Usage: career-agents pipeline match <jd-file-or-text> [company] [role]${c.reset}\n`);
-        return;
-      }
-
-      const report = JDMatcher.generateReport({}, jdText, company, role);
-      console.log(`\n${report}\n`);
-      break;
-    }
-
-    case 'cv': {
-      const [profileArg = '', format = 'html'] = args;
-      let profile = {
-        name: 'Karthik Rajesh Shet',
-        title: 'Senior Software Engineer',
-        skills: ['TypeScript', 'JavaScript', 'Node.js', 'Python', 'React', 'Docker', 'Kubernetes', 'AWS', 'System Design'],
-        experience: [
-          {
-            title: 'Senior Software Engineer',
-            company: 'Tech Corp',
-            dates: '2023 - Present',
-            location: 'Remote',
-            bullets: [
-              'Architected distributed microservices processing 50M+ requests daily with 99.99% uptime.',
-              'Spearheaded performance optimizations reducing p99 API latency by 45%.'
-            ]
-          }
-        ],
-        education: [
-          {
-            degree: 'Bachelor of Engineering in Computer Science',
-            institution: 'University of Technology',
-            dates: '2019 - 2023',
-            location: 'India'
-          }
-        ]
-      };
-
-      if (profileArg && fs.existsSync(profileArg)) {
-        try {
-          profile = JSON.parse(fs.readFileSync(profileArg, 'utf8'));
-        } catch {
-          // fallback
-        }
-      }
-
-      if (format.toLowerCase() === 'latex' || format.toLowerCase() === 'tex') {
-        const tex = CVBuilder.generateLaTeX(profile);
-        const outPath = path.join(root, 'resume.tex');
-        fs.writeFileSync(outPath, tex, 'utf8');
-        console.log(`\n${c.green}✓ Generated LaTeX resume:${c.reset} ${outPath}\n`);
-      } else {
-        const html = CVBuilder.generateHTML(profile);
-        const outPath = path.join(root, 'resume.html');
-        fs.writeFileSync(outPath, html, 'utf8');
-        console.log(`\n${c.green}✓ Generated HTML resume:${c.reset} ${outPath}\n`);
-      }
-      break;
-    }
-
-    case 'cover': {
-      const [companyName = 'Acme Corp', role = 'Software Engineer'] = args;
-      const letter = CoverLetterBuilder.generateCoverLetter({ companyName, jobTitle: role });
-      console.log(`\n${c.bold}${c.cyan}=== Tailored Cover Letter Draft ===${c.reset}\n`);
-      console.log(letter);
-      break;
-    }
-
-    case 'interview': {
-      const [company = 'Google', role = 'Software Engineer'] = args;
-      const track = InterviewCoach.getCompanyTrack(company);
-      const star = InterviewCoach.generateSTARBank([], role);
-      console.log(`\n${c.bold}${c.cyan}=== STAR Interview Preparation & Question Bank ===${c.reset}`);
-      console.log(`Target: ${company} · ${role}\n`);
-      if (track) {
-        console.log(`${c.bold}Company Overview:${c.reset} ${track.name || company} (${track.tier || 'Tier 1'})`);
-        const stages = track.interview_process || track.interview_stages;
-        if (stages && stages.length > 0) {
-          console.log(`${c.bold}Interview Stages:${c.reset} ${stages.join(' → ')}`);
-        }
-      }
-      console.log(`\n${c.bold}Core STAR Question Scenarios:${c.reset}`);
-      star.questions.forEach((q, i) => {
-        console.log(`\n  ${i + 1}. [${q.category}] ${c.bold}${q.question}${c.reset}`);
-        console.log(`     ${c.gray}Framework: ${q.framework}${c.reset}`);
-      });
-      console.log();
-      break;
-    }
-
-    case 'outreach': {
-      const [recipient = 'Engineering Manager', company = 'Google', role = 'Software Engineer'] = args;
-      const note = OutreachGenerator.generateLinkedInNote({ recipientName: recipient, company, role });
-      console.log(`\n${c.bold}${c.cyan}=== LinkedIn Recruiter Message Draft (Under 300 chars) ===${c.reset}\n`);
-      console.log(`"${note}"\n(${note.length} characters)\n`);
-      break;
-    }
-
-    case 'stats': {
-      const tracker = ApplicationTracker.load(trackerPath);
-      const stats = PipelineAnalytics.analyzePipeline(tracker.entries);
-      console.log(`\n${c.bold}${c.cyan}=== Application Pipeline Performance Analytics ===${c.reset}\n`);
-      console.log(`  Total Tracked Applications : ${c.bold}${stats.totalApplications}${c.reset}`);
-      console.log(`  Active In-Flight Pipeline  : ${c.bold}${stats.activePipeline}${c.reset}`);
-      console.log(`  Interview Conversion Rate  : ${c.bold}${c.green}${stats.interviewConversionRate}%${c.reset}`);
-      console.log(`\n  ${c.bold}Funnel Stages:${c.reset}`);
-      for (const [st, cnt] of Object.entries(stats.stageBreakdown)) {
-        console.log(`    ${st.padEnd(14)} : ${cnt}`);
-      }
-      console.log();
-      break;
-    }
-
-    case 'upskill': {
-      const missingSkills = args.length > 0 ? args : ['Kubernetes', 'System Design', 'Go'];
-      console.log(`\n${c.bold}${c.cyan}=== 30-Day Skill Gap Remediation Plan ===${c.reset}\n`);
-      console.log(`Targeting missing competencies: ${missingSkills.join(', ')}\n`);
-      console.log(`  ${c.bold}Week 1:${c.reset} Core fundamentals & Architecture theory (${missingSkills[0]})`);
-      console.log(`  ${c.bold}Week 2:${c.reset} Hands-on production-grade mini project integrating ${missingSkills.slice(0, 2).join(' + ')}`);
-      console.log(`  ${c.bold}Week 3:${c.reset} Observability, tracing, and stress testing`);
-      console.log(`  ${c.bold}Week 4:${c.reset} Mock interview design exercise & GitHub portfolio documentation\n`);
-      break;
-    }
-
-    case 'deep': {
-      const [company = 'Google'] = args;
-      const track = InterviewCoach.getCompanyTrack(company);
-      console.log(`\n${c.bold}${c.cyan}=== Deep Company Architecture & Profile Analysis ===${c.reset}\n`);
-      if (track) {
-        console.log(`Company       : ${c.bold}${track.name || company}${c.reset}`);
-        console.log(`Hiring Bar    : ${track.tier || 'High'}`);
-        const skills = track.skills || track.required_skills || [];
-        console.log(`Core Skills   : ${skills.join(', ') || 'Distributed Systems, DSA'}`);
-        console.log(`Culture Notes : ${track.culture || 'Strong focus on scalability, autonomy, and ownership.'}`);
-      } else {
-        console.log(`Company: ${company} (Standard tech analysis generated)`);
-      }
-      console.log();
-      break;
-    }
-
-    case 'dedup': {
-      const { DedupEngine } = await import('./dedup.js');
-      const tracker = ApplicationTracker.load(trackerPath);
-      const beforeCount = tracker.entries.length;
-      tracker.entries = DedupEngine.deduplicate(tracker.entries);
-      const afterCount = tracker.entries.length;
-      tracker.save(trackerPath);
-      console.log(`\n${c.green}✓ Deduplicated application pipeline:${c.reset} ${beforeCount} → ${afterCount} entries (removed ${beforeCount - afterCount} duplicates)\n`);
-      break;
-    }
-
-    case 'doctor': {
-      const { PipelineDoctor } = await import('./doctor.js');
-      const doc = PipelineDoctor.runDiagnostics();
-      console.log(`\n${c.bold}${c.cyan}=== Career-Agents Pipeline Diagnostics ===${c.reset}\n`);
-      for (const chk of doc.checks) {
-        const icon = chk.passed ? `${c.green}✓ PASS${c.reset}` : `${c.yellow}⚠ WARN${c.reset}`;
-        console.log(`  [${icon}] ${chk.name}`);
-      }
-      console.log(`\nStatus: ${doc.passed ? `${c.green}All green${c.reset}` : `${c.yellow}Attention needed${c.reset}`}\n`);
-      break;
-    }
-
-    case 'digest': {
-      const { ReportGenerator } = await import('./report-generator.js');
-      const tracker = ApplicationTracker.load(trackerPath);
-      const digest = ReportGenerator.generateWeeklyDigest(tracker.entries);
-      console.log(`\n${c.bold}${c.cyan}=== Pipeline Weekly Summary Digest ===${c.reset}\n`);
-      console.log(digest);
-      break;
-    }
-
-    default:
-      printCareerPipelineHelp();
-      break;
+function readTextArg(value) {
+  if (!value) return '';
+  // A pasted description can be longer than a legal path.
+  if (value.length >= 1024) return value;
+  try {
+    return fs.readFileSync(value, 'utf8');
+  } catch {
+    return value;
   }
 }
 
-function printCareerPipelineHelp() {
-  console.log(`
-${c.bold}${c.cyan}====================================================${c.reset}
-${c.bold} Career-Agents · Job Search & Application Pipeline${c.reset}
-${c.gray} Copyright (c) 2026 Karthik Rajesh Shet · MIT License${c.reset}
-${c.bold}${c.cyan}====================================================${c.reset}
+/** The resume named with --resume, or the one saved with `career-agents resume save`. */
+async function resumeFrom(options, { required = false } = {}) {
+  const resume = await loadResume(options.resume);
+  if (!resume && required) fail('No resume found. Pass --resume <file>, or save one with: career-agents resume save <file>');
+  return resume;
+}
 
-${c.bold}Usage:${c.reset}
-  career-agents pipeline <subcommand> [options]
+function printJobs(jobs, limit = 10) {
+  jobs.slice(0, limit).forEach((job, index) => {
+    const facts = [job.company, job.location || (job.remote ? 'Remote' : ''), job.salary, job.postedAt?.slice(0, 10)].filter(Boolean).join(' · ');
+    const match = job.match ? ` ${c.green}${job.match.score}% match${c.reset}` : '';
+    console.log(`  ${index + 1}. ${c.bold}${job.title}${c.reset}${match}\n     ${facts}\n     ${c.gray}${job.url}${c.reset}`);
+  });
+  if (jobs.length > limit) console.log(`  ${c.gray}and ${jobs.length - limit} more (use --limit)${c.reset}`);
+}
 
-${c.bold}Application Tracking & Pipeline:${c.reset}
-  ${c.green}tracker${c.reset}         Display live application pipeline statuses
-  ${c.green}add${c.reset}             Add new target job entry to application tracker
-  ${c.green}status${c.reset}          Update application status (applied, interview, offer, etc.); --role picks one of several roles
-  ${c.green}stats${c.reset}           Display pipeline funnel performance statistics
+const COMMANDS = {
+  tracker() {
+    const tracker = ApplicationTracker.load(trackerFile());
+    title('Applications');
+    if (tracker.entries.length === 0) {
+      console.log('Nothing tracked yet. Add one with: career-agents pipeline add <company> <role> [url]\n');
+      return;
+    }
+    console.log(tracker.toMarkdown());
+    const stats = tracker.getStats();
+    console.log(`${stats.total} total · ${stats.active} active · ${stats.interviewRate}% reached an interview\n`);
+  },
 
-${c.bold}ATS Portals & Discovery:${c.reset}
-  ${c.green}scan${c.reset}            Scan Greenhouse/Lever/Ashby/Workable/SmartRecruiters boards
-  ${c.green}match${c.reset}           Evaluate candidate readiness against raw job description
-  ${c.green}deep${c.reset}            Deep research company architecture & hiring tracks
+  add(args) {
+    const { options, positional: [company, role, link] } = parseArgs(args);
+    if (!company || !role) return usage('add <company> <role> [url] [--status <status>] [--notes <text>]');
+    const tracker = ApplicationTracker.load(trackerFile());
+    const same = (a, b) => a.toLowerCase().trim() === b.toLowerCase().trim();
+    // An application that is already saved keeps its status, date and spelling.
+    const existing = tracker.entries.find((entry) => same(entry.company, company) && same(entry.role, role));
+    const fields = existing ? { company: existing.company, role: existing.role } : { company, role };
+    if (link) fields.link = link;
+    if (options.status) fields.status = options.status;
+    if (options.notes) fields.notes = options.notes;
+    const entry = tracker.addEntry(fields);
+    tracker.save(trackerFile());
+    console.log(`\n${c.green}${existing ? 'Updated' : 'Added'}:${c.reset} ${entry.company} - ${entry.role} (${entry.status})\nSaved to ${trackerFile()}\n`);
+  },
 
-${c.bold}Document Generation & Outreach:${c.reset}
-  ${c.green}cv${c.reset}              Compile ATS single-page HTML or LaTeX resume
-  ${c.green}cover${c.reset}           Generate tailored cover letter draft for target role
-  ${c.green}interview${c.reset}       Generate behavioral & technical STAR question banks
-  ${c.green}outreach${c.reset}        Generate high-converting recruiter networking messages
-  ${c.green}upskill${c.reset}         Generate 30-day skill remediation roadmap
-`);
+  status(args) {
+    const { options, positional: [company, status, ...notes] } = parseArgs(args);
+    if (!company || !status) return usage(`status <company> <${APPLICATION_STATUSES.join('|')}> [notes] [--role <role>]`);
+    const tracker = ApplicationTracker.load(trackerFile());
+    const updated = tracker.updateStatus(company, status, notes.join(' '), options.role || '');
+    if (!updated) {
+      const roles = tracker.entries.filter((entry) => entry.company.toLowerCase().trim() === company.toLowerCase().trim()).map((entry) => entry.role);
+      process.exitCode = 1;
+      console.log(!options.role && roles.length > 1
+        ? `\n${c.yellow}Several applications for '${company}' (${roles.join(', ')}). Pick one with --role "<role>".${c.reset}\n`
+        : `\n${c.yellow}No application for '${company}'${options.role ? ` with role '${options.role}'` : ''}.${c.reset}\n`);
+      return;
+    }
+    tracker.save(trackerFile());
+    console.log(`\n${c.green}Updated:${c.reset} ${updated.company} (${updated.role}) is now ${updated.status}\n`);
+  },
+
+  due(args) {
+    const { options } = parseArgs(args);
+    const days = Number(options.days) || 7;
+    const due = PipelineAnalytics.followUpsDue(ApplicationTracker.load(trackerFile()).entries, { days });
+    title(`Waiting ${days} days or more`);
+    if (due.length === 0) console.log('Nobody to follow up with.');
+    due.forEach((entry) => console.log(`  ${String(entry.daysWaiting).padStart(3)} days  ${c.bold}${entry.company}${c.reset}, ${entry.role} (${entry.status})`));
+    if (due.length) console.log(`\nDraft a message with: career-agents pipeline followup "${due[0].company}" "${due[0].role}"`);
+    console.log();
+  },
+
+  async followup(args) {
+    const { options, positional: [company, role] } = parseArgs(args);
+    if (!company) return usage('followup <company> [role] [--resume <file>]');
+    const entry = ApplicationTracker.load(trackerFile()).entries.find((item) => item.company.toLowerCase() === company.toLowerCase() && (!role || item.role.toLowerCase() === role.toLowerCase()));
+    title('Follow-up email');
+    console.log(OutreachGenerator.generateFollowUpEmail({ company, role: role || entry?.role, appliedDate: entry?.appliedDate, resume: await resumeFrom(options) }));
+  },
+
+  async scan(args) {
+    const { options, positional: [board, source = 'greenhouse'] } = parseArgs(args);
+    const names = Object.keys(COMPANY_BOARDS).join('|');
+    if (!board) return usage(`scan <company-board> [${names}]\nExample: career-agents pipeline scan stripe greenhouse`);
+    const result = JOB_FEEDS[board] ? await ATSScanner.scan('', board) : await ATSScanner.scan(board, source);
+    if (!result.success) return fail(result.error);
+    title(`${result.count} open roles on ${result.provider}`);
+    printJobs(result.jobs, Number(options.limit) || 10);
+    console.log();
+  },
+
+  async search(args) {
+    const { options, positional } = parseArgs(args, { flags: ['remote'] });
+    const query = positional.join(' ');
+    if (!query) return usage('search <keywords> [--location <place>] [--remote] [--days <n>] [--board greenhouse:stripe,lever:netflix] [--resume <file>] [--limit <n>]');
+    const boards = String(options.board || '').split(',').filter(Boolean).map((item) => {
+      const [source, board] = item.split(':');
+      return { source, board };
+    });
+    const resume = await resumeFrom(options);
+    console.log(`Searching ${[...Object.values(JOB_FEEDS).map((feed) => feed.name), ...boards.map((item) => item.board)].join(', ')}...`);
+    const result = await ATSScanner.search({
+      query, location: options.location || '', remote: Boolean(options.remote), maxAgeDays: Number(options.days) || 0, boards,
+      resumeText: resume ? resumeToText(resume) : '', limit: 200
+    });
+    result.sources.filter((source) => !source.ok).forEach((source) => console.log(`${c.yellow}${source.source}: ${source.error}${c.reset}`));
+    if (result.sources.every((source) => !source.ok)) return fail('No job source could be reached.');
+    title(`${result.total} matching jobs`);
+    printJobs(result.jobs, Number(options.limit) || 10);
+    console.log();
+  },
+
+  async check(args) {
+    const [url] = args;
+    if (!url) return usage('check <job-url>');
+    const result = await ATSScanner.check(url);
+    const color = { open: c.green, closed: c.red, unknown: c.yellow }[result.status];
+    console.log(`\n${color}${result.status.toUpperCase()}${c.reset}  ${result.reason}`);
+    if (result.job) console.log(`${result.job.title}, ${result.job.company}${result.job.location ? `, ${result.job.location}` : ''}`);
+    if (result.ageDays !== null) console.log(`First posted ${result.ageDays} days ago.`);
+    console.log();
+  },
+
+  async match(args) {
+    const { options, positional: [description, company = '', role = ''] } = parseArgs(args);
+    if (!description && !options.url) return usage('match <job-description-file-or-text> [company] [role] [--resume <file>] [--url <posting>]');
+    const posting = options.url ? await ATSScanner.check(options.url) : null;
+    const text = readTextArg(description) || posting?.job?.description || '';
+    if (!text.trim()) return fail(posting ? `Could not read the posting: ${posting.reason}` : 'The job description is empty.');
+    const report = JDMatcher.generateReport(await resumeFrom(options), text, company || posting?.job?.company || '', role || posting?.job?.title || '', posting);
+    console.log(`\n${report}`);
+    if (options.out) console.log(`Saved to ${writeOutput(path.resolve(options.out), report)}\n`);
+  },
+
+  async cv(args) {
+    const { options, positional: [file, formatArg] } = parseArgs(args, { flags: ['html', 'latex'] });
+    const format = options.latex || /^(latex|tex)$/i.test(formatArg || '') ? 'tex' : 'html';
+    const resume = await resumeFrom({ resume: file || options.resume }, { required: true });
+    if (!resume) return;
+    const content = format === 'tex' ? CVBuilder.generateLaTeX(resume) : CVBuilder.generateHTML(resume);
+    const out = options.out ? path.resolve(options.out) : exportsPath('resumes', `${slug(resume.header?.name, 'resume')}.${format}`);
+    console.log(`\n${c.green}Resume written to${c.reset} ${writeOutput(out, content)}`);
+    console.log(format === 'html' ? 'Open it in a browser and print to PDF.\n' : 'Compile it with pdflatex or Overleaf.\n');
+  },
+
+  async cover(args) {
+    const { options, positional: [companyName, jobTitle] } = parseArgs(args);
+    if (!companyName) return usage('cover <company> [role] [--jd <file>] [--resume <file>]');
+    const letter = CoverLetterBuilder.generateCoverLetter({ candidate: (await resumeFrom(options)) || {}, companyName, jobTitle, jobDescription: readTextArg(options.jd) });
+    title('Cover letter draft');
+    console.log(`${letter}\n\n${c.gray}Fill every [placeholder] before you send it.${c.reset}\n`);
+  },
+
+  interview(args) {
+    const { options, positional: [company = '', role = ''] } = parseArgs(args);
+    const track = company ? CompanyIntel.getProfile(company) : null;
+    const skills = options.jd ? JDMatcher.extractRequirements(readTextArg(options.jd)).skills : track?.requiredSkills || [];
+    title(`Interview preparation${company ? `: ${track?.name || company}` : ''}`);
+    if (track?.found) {
+      console.log(`${c.bold}Usual stages${c.reset}`);
+      track.interviewStages.forEach((stage, index) => console.log(`  ${index + 1}. ${stage}`));
+    } else if (company) {
+      console.log(`No interview guide for ${company} yet. Guides exist for: ${listCompanies().join(', ')}`);
+    }
+    console.log(`\n${c.bold}Questions to practise${c.reset}`);
+    InterviewCoach.generateSTARBank(skills, role).questions.forEach((item, index) => console.log(`\n  ${index + 1}. [${item.category}] ${item.question}\n     ${c.gray}Cover: ${item.listenFor}${c.reset}`));
+    console.log();
+  },
+
+  async outreach(args) {
+    const { options, positional: [recipientName, company, role] } = parseArgs(args);
+    if (!recipientName || !company) return usage('outreach <recipient-name> <company> [role] [--resume <file>]');
+    const note = OutreachGenerator.generateLinkedInNote({ recipientName, company, role, resume: await resumeFrom(options) });
+    title('LinkedIn note');
+    console.log(`${note}\n\n${note.length} of 300 characters\n`);
+  },
+
+  stats() {
+    const stats = PipelineAnalytics.analyzePipeline(ApplicationTracker.load(trackerFile()).entries);
+    title('Application statistics');
+    console.log(`  Tracked              ${stats.totalApplications}`);
+    console.log(`  Active               ${stats.activePipeline}`);
+    console.log(`  Reached an interview ${stats.interviewConversionRate}% of ${stats.submitted} submitted\n`);
+    for (const [stage, count] of Object.entries(stats.stageBreakdown)) console.log(`  ${stage.padEnd(14)} ${count}`);
+    console.log();
+  },
+
+  async upskill(args) {
+    const { options, positional } = parseArgs(args);
+    let skills = positional;
+    if (options.jd) {
+      const resume = await resumeFrom(options, { required: true });
+      if (!resume) return;
+      const match = JDMatcher.evaluateMatch(resume, readTextArg(options.jd));
+      skills = [...match.requiredGaps, ...match.gaps.filter((skill) => !match.requiredGaps.includes(skill))];
+      if (skills.length === 0) return console.log('\nYour resume already shows every skill the posting names.\n');
+    }
+    if (skills.length === 0) return usage('upskill <skill> [more skills] | upskill --jd <file> [--resume <file>]');
+    const [first, second = first] = skills;
+    title(`30-day plan: ${skills.slice(0, 4).join(', ')}`);
+    [
+      [`Days 1 to 7`, `Work through the official ${first} getting-started guide and rebuild one example without looking.`],
+      [`Days 8 to 18`, `Build one small project that needs ${first}${second !== first ? ` and ${second}` : ''}. Write down each decision and why you made it.`],
+      [`Days 19 to 25`, 'Add tests, measure one thing (speed, cost or errors), improve it and record both numbers.'],
+      [`Days 26 to 30`, 'Publish the project, add one resume bullet with the measured result, and practise explaining it in two minutes.']
+    ].forEach(([when, what]) => console.log(`  ${c.bold}${when}${c.reset}  ${what}`));
+    if (skills.length > 2) console.log(`\n  Next month: ${skills.slice(2, 6).join(', ')}`);
+    console.log();
+  },
+
+  deep(args) {
+    const company = args.join(' ');
+    if (!company) return usage(`deep <company>\nCompanies: ${listCompanies().join(', ')}`);
+    const profile = CompanyIntel.getProfile(company);
+    if (!profile.found) return fail(`No profile for ${company}. Available: ${listCompanies().join(', ')}`);
+    title(profile.name);
+    const section = (name, items) => items.length && console.log(`${c.bold}${name}${c.reset}\n${items.map((item) => `  - ${item}`).join('\n')}\n`);
+    section('Interview stages', profile.interviewStages);
+    section('What they look for', profile.requiredSkills);
+    section('Resources', profile.resources);
+    section('Agents to use', profile.agents);
+  },
+
+  async dedup() {
+    const { DedupEngine } = await import('./dedup.js');
+    const tracker = ApplicationTracker.load(trackerFile());
+    const before = tracker.entries.length;
+    tracker.entries = DedupEngine.deduplicate(tracker.entries);
+    if (tracker.entries.length !== before) tracker.save(trackerFile());
+    console.log(`\n${before - tracker.entries.length} duplicates merged, ${tracker.entries.length} applications left.\n`);
+  },
+
+  async doctor() {
+    const { PipelineDoctor } = await import('./doctor.js');
+    const result = PipelineDoctor.runDiagnostics();
+    title('Pipeline check');
+    result.checks.forEach((check) => console.log(`  ${check.passed ? `${c.green}ok  ` : `${c.red}FAIL`}${c.reset} ${check.name}`));
+    console.log();
+    if (!result.passed) process.exitCode = 1;
+  },
+
+  async digest() {
+    const { ReportGenerator } = await import('./report-generator.js');
+    console.log(`\n${ReportGenerator.generateWeeklyDigest(ApplicationTracker.load(trackerFile()).entries)}`);
+  },
+
+  help() {
+    const rows = [
+      ['Track applications', [['tracker', 'List applications'], ['add', 'Add or update an application'], ['status', 'Change a status'], ['due', 'Applications waiting for a follow-up'], ['followup', 'Draft a follow-up email'], ['stats', 'Funnel numbers'], ['digest', 'Weekly summary with to-dos'], ['dedup', 'Merge duplicates']]],
+      ['Find jobs', [['search', 'Search public job boards, ranked by your resume'], ['scan', 'List open roles on a company career page'], ['check', 'Check that a posting is still open'], ['match', 'Compare your resume with a posting'], ['deep', 'Company interview profile']]],
+      ['Prepare', [['cv', 'Resume as HTML or LaTeX (--latex)'], ['cover', 'Cover letter draft from your resume'], ['outreach', 'LinkedIn note under 300 characters'], ['interview', 'Interview stages and practice questions'], ['upskill', '30-day plan for missing skills'], ['doctor', 'Check the local setup']]]
+    ];
+    console.log(`\n${c.bold}Usage:${c.reset} career-agents pipeline <command> [options]`);
+    for (const [group, commands] of rows) {
+      console.log(`\n${c.bold}${group}${c.reset}`);
+      commands.forEach(([name, text]) => console.log(`  ${c.green}${name.padEnd(10)}${c.reset} ${text}`));
+    }
+    console.log('\nSave your resume once with: career-agents resume save <file>\n');
+  }
+};
+COMMANDS.list = COMMANDS.tracker;
+
+export async function runCareerPipelineCLI(subcommand, args = []) {
+  const name = !subcommand || ['help', '--help', '-h'].includes(subcommand) ? 'help' : subcommand;
+  if (!Object.hasOwn(COMMANDS, name)) {
+    fail(`Unknown pipeline command: ${name}`);
+    COMMANDS.help();
+    return;
+  }
+  try {
+    await COMMANDS[name](args);
+  } catch (err) {
+    fail(err.message);
+  }
 }
 
 export default { runCareerPipelineCLI };

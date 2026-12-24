@@ -1,45 +1,43 @@
 {
   "name": "career-agents",
-  "version": "18.2.0",
-  "description": "The Open Source Career Agents Platform",
+  "version": "19.0.0",
+  "description": "Open source job search toolkit: resume checks, live job search, interview practice and 167 specialist agents, as a CLI, an MCP server and a library.",
   "main": "scripts/sdk.js",
   "type": "module",
   "bin": {
     "career-agents": "scripts/cli.js"
   },
   "exports": {
-    ".": "./scripts/sdk.js"
+    ".": {
+      "types": "./scripts/sdk.d.ts",
+      "default": "./scripts/sdk.js"
+    },
+    "./package.json": "./package.json"
   },
   "scripts": {
-    "test": "node ./scripts/cli.js validate && node ./scripts/test-data-dir.js && node ./scripts/test-package-data.js && node ./scripts/test-package-mcp.js",
-    "build": "node --check scripts/cli.js && node --check mcp/server.js && node --check packages/core/executor.js && node --check services/readiness.js",
-    "prepack": "npm run build",
-    "prepublishOnly": "npm test",
-    "clean": "node scripts/clean-dev.js",
-    "dev": "node scripts/dev.js",
-    "doctor": "node scripts/doctor.js",
-    "pipeline": "node ./scripts/cli.js pipeline",
-    "ops": "node ./scripts/cli.js ops",
-    "repair": "node scripts/repair.js",
-    "verify": "node scripts/verify.js"
+    "generate": "python scripts/generate-data.py && node scripts/generate-docs.js",
+    "validate": "python scripts/validate.py",
+    "test": "node --test tests/*.test.js",
+    "mcp": "node scripts/cli.js mcp",
+    "prepublishOnly": "npm test"
   },
   "engines": {
-    "node": ">=18"
+    "node": ">=22"
   },
-  "preferGlobal": true,
   "keywords": [
     "career",
     "resume",
     "ats",
     "interview",
     "job-search",
-    "career-coach",
-    "career-agents",
+    "cover-letter",
     "mcp",
-    "career-intelligence-platform",
-    "ai-agents"
+    "mcp-server",
+    "ai-agents",
+    "claude",
+    "cli"
   ],
-  "homepage": "https://github.com/karthikrshet/Career-Agents#readme",
+  "homepage": "https://career-agents.vercel.app",
   "repository": {
     "type": "git",
     "url": "git+https://github.com/karthikrshet/Career-Agents.git"
@@ -98,12 +96,11 @@
     "LICENSE"
   ],
   "dependencies": {
-    "csv-parser": "^3.2.1",
     "docx": "^9.7.1",
-    "exceljs": "^4.4.0",
-    "mammoth": "^1.12.0",
+    "jszip": "^3.10.1",
+    "mammoth": "^1.13.1",
     "pdf-lib": "^1.17.1",
-    "pdf-parse": "^1.1.1",
-    "sharp": "^0.35.3"
-  }
+    "unpdf": "^3.1.0"
+  },
+  "types": "scripts/sdk.d.ts"
 }

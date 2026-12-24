@@ -4,20 +4,12 @@ import readline from 'readline';
 import { fileURLToPath } from 'url';
 import { validateResume } from './validator.js';
 import { generateResumeMarkdown, generateResumeText } from './generator.js';
+import { saveResume } from './file-parser.js';
+import { c, exportsPath, fail, slug, writeOutput } from '../core/output.js';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
-const root = path.resolve(__dirname, '..');
-
-const c = {
-  reset: '\x1b[0m',
-  bold: '\x1b[1m',
-  green: '\x1b[32m',
-  cyan: '\x1b[36m',
-  yellow: '\x1b[33m',
-  red: '\x1b[31m',
-  gray: '\x1b[90m'
-};
+const root = path.resolve(__dirname, '../..');
 
 export async function runInteractiveBuilder(templateId = null) {
   let initialData = {
@@ -39,8 +31,10 @@ export async function runInteractiveBuilder(templateId = null) {
       if (t) {
         const tFile = path.join(root, 'templates', t.slug, 'template.json');
         if (fs.existsSync(tFile)) {
-          initialData = JSON.parse(fs.readFileSync(tFile, 'utf8'));
-          console.log(`${c.green}Loaded template data for: ${t.name}${c.reset}`);
+          // Keep the template's structure, not its sample person.
+          const template = JSON.parse(fs.readFileSync(tFile, 'utf8'));
+          initialData.skills = template.skills || [];
+          console.log(`${c.green}Using the skills list from: ${t.name}${c.reset}`);
         }
       }
     }
@@ -59,24 +53,24 @@ export async function runInteractiveBuilder(templateId = null) {
   try {
     // 1. Header
     const name = await question(`Enter full name [${initialData.header.name}]: `);
-    initialData.header.name = name.trim() || initialData.header.name || "John Doe";
+    initialData.header.name = name.trim() || initialData.header.name ;
 
     const phone = await question(`Enter phone number [${initialData.header.phone}]: `);
-    initialData.header.phone = phone.trim() || initialData.header.phone || "+1-555-0100";
+    initialData.header.phone = phone.trim() || initialData.header.phone ;
 
     const email = await question(`Enter email address [${initialData.header.email}]: `);
-    initialData.header.email = email.trim() || initialData.header.email || "john.doe@example.com";
+    initialData.header.email = email.trim() || initialData.header.email ;
 
     const linkedin = await question(`Enter LinkedIn URL [${initialData.header.linkedin}]: `);
-    initialData.header.linkedin = linkedin.trim() || initialData.header.linkedin || "linkedin.com/in/johndoe";
+    initialData.header.linkedin = linkedin.trim() || initialData.header.linkedin ;
 
     const github = await question(`Enter GitHub URL [${initialData.header.github}]: `);
-    initialData.header.github = github.trim() || initialData.header.github || "github.com/johndoe";
+    initialData.header.github = github.trim() || initialData.header.github ;
 
     // 2. Summary
     console.log(`\nSummary current value: "${initialData.summary}"`);
     const summary = await question(`Enter professional summary (or press Enter to keep current): `);
-    initialData.summary = summary.trim() || initialData.summary || "Results-driven Software Engineer with hands-on experience in cloud infrastructure and api design.";
+    initialData.summary = summary.trim() || initialData.summary;
 
     // 3. Experience Loop (if empty, populate at least one)
     if (initialData.experience.length === 0) {
@@ -86,13 +80,7 @@ export async function runInteractiveBuilder(templateId = null) {
       const duration = await question(`Enter duration (e.g. 2023 - Present): `);
       const bulletsStr = await question(`Enter achievements (semicolon-separated): `);
       const bullets = bulletsStr.split(';').map(x => x.trim()).filter(Boolean);
-      initialData.experience.push({
-        role: role || "Software Engineer",
-        company: company || "Globex Corp",
-        location: "Remote",
-        duration: duration || "2023 - Present",
-        bullets: bullets.length > 0 ? bullets : ["Designed and shipped scalable backend systems.", "Optimized database performance by 20%."]
-      });
+      if (role || company) initialData.experience.push({ role, company, location: '', duration, bullets });
     }
 
     // 4. Skills
@@ -108,12 +96,7 @@ export async function runInteractiveBuilder(templateId = null) {
       const degree = await question(`Enter degree (e.g. B.S. Computer Science): `);
       const institution = await question(`Enter university: `);
       const duration = await question(`Enter duration (e.g. 2018 - 2022): `);
-      initialData.education.push({
-        degree: degree || "B.S. in Computer Science",
-        institution: institution || "State University",
-        location: "City, State",
-        duration: duration || "2018 - 2022"
-      });
+      if (degree || institution) initialData.education.push({ degree, institution, location: '', duration });
     }
 
     rl.close();
@@ -123,33 +106,22 @@ export async function runInteractiveBuilder(templateId = null) {
     if (!check.valid) {
       console.error(`\n${c.red}Validation Errors detected:${c.reset}`);
       check.errors.forEach(e => console.error(`  - ${e}`));
+      process.exitCode = 1;
       return;
     }
 
-    // Write Output
-    const outDir = path.join(root, 'exports', 'resumes');
-    fs.mkdirSync(outDir, { recursive: true });
-
-    const slugName = initialData.header.name.toLowerCase().replace(/\s+/g, '-');
-    
-    // Write JSON
-    fs.writeFileSync(path.join(outDir, `${slugName}.json`), JSON.stringify(initialData, null, 2), 'utf8');
-
-    // Write MD
-    const md = generateResumeMarkdown(initialData);
-    fs.writeFileSync(path.join(outDir, `${slugName}.md`), md, 'utf8');
-
-    // Write TXT
-    const txt = generateResumeText(initialData);
-    fs.writeFileSync(path.join(outDir, `${slugName}.txt`), txt, 'utf8');
-
-    console.log(`\n${c.green}[Success] Resume files built successfully!${c.reset}`);
-    console.log(`=> JSON: ${c.bold}${path.join(outDir, `${slugName}.json`)}${c.reset}`);
-    console.log(`=> MD:   ${c.bold}${path.join(outDir, `${slugName}.md`)}${c.reset}`);
-    console.log(`=> TXT:  ${c.bold}${path.join(outDir, `${slugName}.txt`)}${c.reset}`);
-
+    const fileName = slug(initialData.header.name, 'resume');
+    const files = [
+      [`${fileName}.json`, JSON.stringify(initialData, null, 2)],
+      [`${fileName}.md`, generateResumeMarkdown(initialData)],
+      [`${fileName}.txt`, generateResumeText(initialData)]
+    ].map(([file, content]) => writeOutput(exportsPath('resumes', file), content));
+    saveResume(initialData);
+    console.log(`\n${c.green}Resume saved.${c.reset} Other commands will use it from now on.`);
+    files.forEach((file) => console.log(`  ${file}`));
   } catch (err) {
-    console.error(`${c.red}Builder run failed: ${err.message}${c.reset}`);
+    fail(`The builder stopped: ${err.message}`);
+  } finally {
     rl.close();
   }
 }

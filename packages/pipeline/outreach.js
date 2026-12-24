@@ -1,47 +1,43 @@
-/**
- * Career-Agents Pipeline · Recruiter & Hiring Manager Outreach
- * Copyright (c) 2026 Karthik Rajesh Shet · MIT License
- */
+/** Career-Agents Pipeline · short messages to recruiters and hiring managers. */
+import { normalizeResume } from '../resume/parse.js';
+import { pickHighlights } from './cover-letter.js';
+
+export const LINKEDIN_NOTE_LIMIT = 300;
 
 export class OutreachGenerator {
   /**
-   * Generate concise, high-converting LinkedIn networking messages (strictly under 300 characters).
+   * LinkedIn cuts connection notes at 300 characters, so optional parts are dropped until it fits.
+   * @param {{ candidateName?: string, recipientName?: string, company?: string, role?: string, resume?: object|null, strengths?: string[] }} [input]
    */
-  static generateLinkedInNote({ candidateName = 'Engineer', recipientName = '', company = 'Target Company', role = 'Software Engineer' } = {}) {
-    const greeting = recipientName && recipientName.trim() ? `Hi ${recipientName.trim()},` : `Hi,`;
-    let note = `${greeting} I noticed your work building ${company}'s engineering team. With hands-on experience in distributed systems and cloud architecture, I recently applied for the ${role} role and would love to connect. Best, ${candidateName}`;
-
-    if (note.length > 299) {
-      // Compress intelligently
-      note = `${greeting} I noticed your work at ${company}. Having applied for the ${role} position with a strong background in scalable systems, I'd love to connect. Best, ${candidateName}`;
-    }
-
-    if (note.length > 299) {
-      note = note.slice(0, 285) + `... Best, ${candidateName}`;
-    }
-
-    return note;
+  static generateLinkedInNote({ candidateName = '', recipientName = '', company = '', role = '', resume = null, strengths = [] } = {}) {
+    const data = resume ? normalizeResume(resume) : null;
+    const name = candidateName || data?.header.name || '[Your name]';
+    const skills = (strengths.length ? strengths : data?.skills || []).slice(0, 3).join(', ');
+    const hello = recipientName.trim() ? `Hi ${recipientName.trim()}, ` : 'Hi, ';
+    const base = `I applied for the ${role || '[role]'} role at ${company || '[company]'}.`;
+    const about = skills ? ` I work with ${skills}.` : ' [One line on your most relevant work.]';
+    const ask = ' Are you the right person to ask about it?';
+    const options = [`${hello}${base}${about}${ask} ${name}`, `${hello}${base}${ask} ${name}`, `${hello}${base} ${name}`];
+    return options.find((text) => text.length <= LINKEDIN_NOTE_LIMIT) || `${options[2].slice(0, LINKEDIN_NOTE_LIMIT - 1)}…`;
   }
 
-  /**
-   * Generate formal follow-up emails for active applications.
-   */
-  static generateFollowUpEmail({ candidateName = 'Candidate', company = 'Company', role = 'Software Engineer', appliedDate = 'recently' } = {}) {
-    return `Subject: Following up on ${role} application - ${candidateName}
+  /** @param {{ candidateName?: string, company?: string, role?: string, appliedDate?: string, resume?: object|null }} [input] */
+  static generateFollowUpEmail({ candidateName = '', company = '', role = '', appliedDate = '', resume = null } = {}) {
+    const data = resume ? normalizeResume(resume) : null;
+    const name = candidateName || data?.header.name || '[Your name]';
+    const highlight = data ? pickHighlights(data, '', 1)[0]?.bullet : '';
+    return `Subject: ${role || '[role]'} application, ${name}
 
-Dear Hiring Team at ${company},
+Hello,
 
-I hope this note finds you well.
+I applied for the ${role || '[role]'} role at ${company || '[company]'}${appliedDate ? ` on ${appliedDate}` : ''} and I am still interested.
 
-I am writing to briefly follow up on my application for the ${role} position submitted ${appliedDate}. I remain very enthusiastic about ${company}'s engineering mission and would welcome the opportunity to discuss how my technical background can support your roadmap.
+${highlight ? `One result that may be relevant: ${highlight.replace(/[.\s]+$/, '')}.` : '[One recent result that fits the role.]'}
 
-Please let me know if there are any additional materials or details I can provide.
+Is there anything else you need from me, and do you know when the next step will be decided?
 
-Thank you again for your time and consideration.
-
-Best regards,
-
-${candidateName}
+Thank you,
+${name}
 `;
   }
 }

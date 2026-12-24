@@ -1,186 +1,100 @@
-/**
- * Career-Agents Pipeline · ATS CV & Document Builder
- * Copyright (c) 2026 Karthik Rajesh Shet · MIT License
- */
+/** Career-Agents Pipeline · resume documents as HTML and LaTeX. */
+import { normalizeResume } from '../resume/parse.js';
+
+const HTML_ESCAPES = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' };
+export const escapeHtml = (value) => String(value ?? '').replace(/[&<>"']/g, (char) => HTML_ESCAPES[char]);
+
+const LATEX_ESCAPES = { '\\': '\\textbackslash{}', '{': '\\{', '}': '\\}', $: '\\$', '&': '\\&', '#': '\\#', _: '\\_', '%': '\\%', '~': '\\textasciitilde{}', '^': '\\textasciicircum{}', '<': '\\textless{}', '>': '\\textgreater{}', '₹': 'INR ', '€': 'EUR ', '£': '\\pounds{}', '–': '--', '—': '---', '“': '``', '”': "''", '‘': '`', '’': "'", '•': '\\textbullet{}' };
+export const escapeLatex = (value) => String(value ?? '').replace(/[\\{}$&#_%~^<>₹€£–—“”‘’•]/g, (char) => LATEX_ESCAPES[char]);
+
+/** Accepts the resume JSON format and the older flat profile format (name, title, dates). */
+function toResume(profile) {
+  const source = profile || {};
+  const resume = normalizeResume({
+    ...source,
+    header: source.header || source.basics || source,
+    experience: (source.experience || source.work || []).map((job) => ({ ...job, role: job.role || job.title || job.position, duration: job.duration || job.dates })),
+    education: (source.education || []).map((item) => ({ ...item, duration: item.duration || item.dates })),
+    projects: (source.projects || []).map((project) => ({ ...project, tech_stack: project.tech_stack || project.technologies, bullets: project.bullets || (project.description ? [project.description] : []) }))
+  });
+  return { ...resume, title: source.title || source.header?.title || '', location: source.location || source.header?.location || '' };
+}
+
+const linkHref = (value) => {
+  const url = /^https?:\/\//i.test(value) ? value : `https://${value}`;
+  try {
+    return new URL(url).href;
+  } catch {
+    return '';
+  }
+};
 
 export class CVBuilder {
-  /**
-   * Compile candidate profile data into an ATS-friendly, clean HTML resume.
-   */
-  static generateHTML(profile, options = {}) {
-    const p = profile || {};
-    const name = p.name || 'Candidate Name';
-    const title = p.title || 'Software Engineer';
-    const email = p.email || '';
-    const phone = p.phone || '';
-    const location = p.location || '';
-    const linkedin = p.linkedin || '';
-    const github = p.github || '';
-    const summary = p.summary || '';
-    const skills = Array.isArray(p.skills) ? p.skills : [];
-    const experience = Array.isArray(p.experience) ? p.experience : [];
-    const education = Array.isArray(p.education) ? p.education : [];
-    const projects = Array.isArray(p.projects) ? p.projects : [];
+  static generateHTML(profile) {
+    const resume = toResume(profile);
+    const h = escapeHtml;
+    const link = (value) => (value ? `<a href="${h(linkHref(value))}">${h(value.replace(/^https?:\/\/(www\.)?/, '').replace(/\/$/, ''))}</a>` : '');
+    const contact = [h(resume.location), resume.header.email && `<a href="mailto:${h(resume.header.email)}">${h(resume.header.email)}</a>`, h(resume.header.phone), link(resume.header.linkedin), link(resume.header.github), link(resume.header.website)].filter(Boolean);
+    const section = (title, body) => (body ? `\n  <section>\n    <h2>${title}</h2>\n${body}\n  </section>` : '');
+    const bulletList = (bullets) => (bullets.length ? `\n      <ul>\n${bullets.map((item) => `        <li>${h(item)}</li>`).join('\n')}\n      </ul>` : '');
+    const entry = (title, right, sub, bullets) => `    <div class="item">
+      <div class="row"><strong>${h(title)}</strong><span>${h(right)}</span></div>${sub ? `\n      <div class="sub">${h(sub)}</div>` : ''}${bulletList(bullets)}
+    </div>`;
 
     return `<!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8">
-  <title>${name} - Resume</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>${h(resume.header.name || 'Resume')}</title>
   <style>
-    body {
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-      color: #111827;
-      line-height: 1.5;
-      margin: 0;
-      padding: 32px;
-      max-width: 800px;
-      margin-left: auto;
-      margin-right: auto;
-    }
-    h1 { font-size: 26px; margin: 0 0 4px 0; color: #111827; font-weight: 700; }
-    h2 { font-size: 15px; text-transform: uppercase; letter-spacing: 0.05em; border-bottom: 1.5px solid #111827; padding-bottom: 3px; margin: 20px 0 10px 0; color: #111827; }
-    .subtitle { font-size: 16px; color: #4b5563; margin-bottom: 8px; font-weight: 500; }
-    .contact-bar { font-size: 13px; color: #4b5563; margin-bottom: 16px; }
-    .contact-bar span { margin-right: 12px; }
-    .summary { font-size: 13.5px; margin-bottom: 16px; color: #374151; }
-    .item { margin-bottom: 14px; }
-    .item-header { display: flex; justify-content: space-between; font-weight: 600; font-size: 14px; color: #111827; }
-    .item-sub { display: flex; justify-content: space-between; font-size: 13px; color: #4b5563; font-style: italic; margin-bottom: 4px; }
-    ul { margin: 4px 0 8px 18px; padding: 0; font-size: 13px; color: #374151; }
-    li { margin-bottom: 3px; }
-    .skills-grid { font-size: 13px; color: #374151; }
+    @page { size: A4; margin: 14mm 15mm; }
+    body { font: 10.5pt/1.45 Arial, Helvetica, sans-serif; color: #111; max-width: 800px; margin: 0 auto; padding: 24px; }
+    h1 { font-size: 20pt; margin: 0; }
+    h2 { font-size: 11.5pt; text-transform: uppercase; letter-spacing: .04em; border-bottom: 1px solid #111; margin: 16px 0 8px; padding-bottom: 2px; }
+    .contact { margin-top: 4px; }
+    .item { margin-bottom: 10px; break-inside: avoid; }
+    .row { display: flex; justify-content: space-between; gap: 16px; }
+    .sub { font-style: italic; }
+    ul { margin: 4px 0 0 18px; padding: 0; }
+    a { color: inherit; text-decoration: none; }
+    @media print { body { padding: 0; } }
   </style>
 </head>
 <body>
   <header>
-    <h1>${name}</h1>
-    <div class="subtitle">${title}</div>
-    <div class="contact-bar">
-      ${location ? `<span>📍 ${location}</span>` : ''}
-      ${email ? `<span>✉️ ${email}</span>` : ''}
-      ${phone ? `<span>📞 ${phone}</span>` : ''}
-      ${linkedin ? `<span>🔗 ${linkedin}</span>` : ''}
-      ${github ? `<span>💻 ${github}</span>` : ''}
-    </div>
-  </header>
-
-  ${summary ? `
-  <section>
-    <h2>Professional Summary</h2>
-    <div class="summary">${summary}</div>
-  </section>` : ''}
-
-  ${skills.length ? `
-  <section>
-    <h2>Core Competencies & Technical Skills</h2>
-    <div class="skills-grid">${skills.join(' • ')}</div>
-  </section>` : ''}
-
-  ${experience.length ? `
-  <section>
-    <h2>Professional Experience</h2>
-    ${experience.map(exp => `
-      <div class="item">
-        <div class="item-header">
-          <span>${exp.title || 'Role'}</span>
-          <span>${exp.dates || ''}</span>
-        </div>
-        <div class="item-sub">
-          <span>${exp.company || 'Company'}</span>
-          <span>${exp.location || ''}</span>
-        </div>
-        ${exp.bullets && exp.bullets.length ? `
-          <ul>
-            ${exp.bullets.map(b => `<li>${b}</li>`).join('')}
-          </ul>
-        ` : ''}
-      </div>
-    `).join('')}
-  </section>` : ''}
-
-  ${projects.length ? `
-  <section>
-    <h2>Featured Projects</h2>
-    ${projects.map(proj => `
-      <div class="item">
-        <div class="item-header">
-          <span>${proj.name || 'Project'}</span>
-          <span>${proj.technologies ? proj.technologies.join(', ') : ''}</span>
-        </div>
-        <ul>
-          ${(proj.bullets || [proj.description || '']).map(b => `<li>${b}</li>`).join('')}
-        </ul>
-      </div>
-    `).join('')}
-  </section>` : ''}
-
-  ${education.length ? `
-  <section>
-    <h2>Education</h2>
-    ${education.map(edu => `
-      <div class="item">
-        <div class="item-header">
-          <span>${edu.degree || 'Degree'}</span>
-          <span>${edu.dates || ''}</span>
-        </div>
-        <div class="item-sub">
-          <span>${edu.institution || 'University'}</span>
-          <span>${edu.location || ''}</span>
-        </div>
-      </div>
-    `).join('')}
-  </section>` : ''}
+    <h1>${h(resume.header.name || '[Your name]')}</h1>${resume.title ? `\n    <div>${h(resume.title)}</div>` : ''}
+    <div class="contact">${contact.join(' | ')}</div>
+  </header>${section('Summary', resume.summary && `    <p>${h(resume.summary)}</p>`)}${section('Skills', resume.skills.length ? `    <p>${resume.skills.map(h).join(', ')}</p>` : '')}${section('Experience', resume.experience.map((job) => entry(job.role || job.company, job.duration, [job.role ? job.company : '', job.location].filter(Boolean).join(', '), job.bullets)).join('\n'))}${section('Projects', resume.projects.map((project) => entry(project.name, '', project.tech_stack, project.bullets)).join('\n'))}${section('Education', resume.education.map((item) => entry(item.degree || item.institution, item.duration, [item.degree ? item.institution : '', item.location, item.gpa && `GPA ${item.gpa}`].filter(Boolean).join(', '), [])).join('\n'))}${section('Certifications', resume.certifications.length ? `    <ul>\n${resume.certifications.map((item) => `      <li>${h(item)}</li>`).join('\n')}\n    </ul>` : '')}${section('Achievements', resume.achievements.length ? `    <ul>\n${resume.achievements.map((item) => `      <li>${h(item)}</li>`).join('\n')}\n    </ul>` : '')}
 </body>
-</html>`;
+</html>
+`;
   }
 
-  /**
-   * Compile candidate profile data into an Overleaf/LaTeX compatible format.
-   */
   static generateLaTeX(profile) {
-    const p = profile || {};
-    const name = p.name || 'Candidate Name';
-    const email = p.email || '';
-    const phone = p.phone || '';
-    const linkedin = p.linkedin || '';
-    const github = p.github || '';
+    const resume = toResume(profile);
+    const t = escapeLatex;
+    const items = (bullets) => (bullets.length ? `\n\\begin{itemize}\n${bullets.map((item) => `  \\item ${t(item)}`).join('\n')}\n\\end{itemize}` : '');
+    const section = (title, body) => (body ? `\n\\section*{${title}}\n${body}\n` : '');
+    const entry = (title, right, sub, bullets) => `\\textbf{${t(title)}} \\hfill ${t(right)}${sub ? ` \\\\\n\\textit{${t(sub)}}` : ''}${items(bullets)}\\par\\vspace{4pt}`;
+    const contact = [resume.location, resume.header.email, resume.header.phone, resume.header.linkedin, resume.header.github, resume.header.website].filter(Boolean).map(t).join(' $|$ ');
 
-    return `% Career-Agents ATS LaTeX Template
-% Copyright (c) 2026 Karthik Rajesh Shet · MIT License
-\\documentclass[letterpaper,10pt]{article}
+    return `\\documentclass[a4paper,10pt]{article}
+\\usepackage[T1]{fontenc}
+\\usepackage[utf8]{inputenc}
 \\usepackage[margin=0.75in]{geometry}
-\\usepackage{hyperref}
 \\usepackage{enumitem}
-
+\\usepackage[hidelinks]{hyperref}
 \\pagestyle{empty}
-\\setlist{nosep}
-
+\\setlength{\\parindent}{0pt}
+\\setlist{nosep,leftmargin=1.4em}
 \\begin{document}
 
 \\begin{center}
-    {\\LARGE \\textbf{${name}}} \\\\[4pt]
-    ${[email, phone, linkedin, github].filter(Boolean).join(' $|$ ')}
+{\\LARGE \\textbf{${t(resume.header.name || '[Your name]')}}} \\\\[4pt]
+${contact}
 \\end{center}
-
-\\section*{Technical Skills}
-\\textbf{Core Competencies:} ${(p.skills || []).join(', ')}
-
-\\section*{Experience}
-${(p.experience || []).map(exp => `
-\\textbf{${exp.title || 'Role'}} \\hfill ${exp.dates || ''} \\\\
-\\textit{${exp.company || 'Company'}} \\hfill ${exp.location || ''}
-\\begin{itemize}
-${(exp.bullets || []).map(b => `    \\item ${b}`).join('\n')}
-\\end{itemize}
-`).join('\n')}
-
-\\section*{Education}
-${(p.education || []).map(edu => `
-\\textbf{${edu.institution || 'Institution'}} \\hfill ${edu.dates || ''} \\\\
-${edu.degree || 'Degree'}
-`).join('\n')}
-
+${section('Summary', t(resume.summary))}${section('Skills', resume.skills.map(t).join(', '))}${section('Experience', resume.experience.map((job) => entry(job.role || job.company, job.duration, [job.role ? job.company : '', job.location].filter(Boolean).join(', '), job.bullets)).join('\n\n'))}${section('Projects', resume.projects.map((project) => entry(project.name, '', project.tech_stack, project.bullets)).join('\n\n'))}${section('Education', resume.education.map((item) => entry(item.degree || item.institution, item.duration, [item.degree ? item.institution : '', item.gpa && `GPA ${item.gpa}`].filter(Boolean).join(', '), [])).join('\n\n'))}${section('Certifications', items(resume.certifications).trim())}${section('Achievements', items(resume.achievements).trim())}
 \\end{document}
 `;
   }

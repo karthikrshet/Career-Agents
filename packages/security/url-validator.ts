@@ -1,248 +1,135 @@
 // packages/security/url-validator.ts
-import { URL } from "url";
-import net from "net";
-import dns from "dns";
+import net from "node:net";
+import dns from "node:dns";
 import { ValidationError } from "./errors";
-import { validateProviderHost } from "./providers";
+import { isOperatorHost, validateProviderHost } from "./providers";
 
-// List of cloud metadata IP addresses
-const CLOUD_METADATA_IPS = [
-  "169.254.169.254", // AWS, OpenStack, GCP, etc.
-  "168.63.129.16",   // Azure Metadata
-  "100.100.100.200", // Alibaba Cloud
-];
+// Address ranges that must never be reachable from a request made on a visitor's behalf.
+const BLOCKED_RANGES = new net.BlockList();
+for (const [address, prefix] of [
+  ["0.0.0.0", 8], // "this" network
+  ["10.0.0.0", 8], // private
+  ["100.64.0.0", 10], // carrier-grade NAT, includes Alibaba metadata
+  ["127.0.0.0", 8], // loopback
+  ["169.254.0.0", 16], // link-local, includes AWS/GCP/Azure metadata
+  ["172.16.0.0", 12], // private
+  ["192.0.0.0", 24], // IETF protocol assignments
+  ["192.0.2.0", 24], // documentation
+  ["192.168.0.0", 16], // private
+  ["198.18.0.0", 15], // benchmarking
+  ["198.51.100.0", 24], // documentation
+  ["203.0.113.0", 24], // documentation
+  ["224.0.0.0", 4], // multicast
+  ["240.0.0.0", 4], // reserved and broadcast
+] as const) {
+  BLOCKED_RANGES.addSubnet(address, prefix, "ipv4");
+}
+BLOCKED_RANGES.addAddress("168.63.129.16", "ipv4"); // Azure platform endpoint
+for (const [address, prefix] of [
+  ["::", 128], // unspecified
+  ["::1", 128], // loopback
+  ["64:ff9b::", 96], // NAT64
+  ["100::", 64], // discard
+  ["2001:db8::", 32], // documentation
+  ["2002::", 16], // 6to4
+  ["fc00::", 7], // unique local
+  ["fe80::", 10], // link-local
+  ["ff00::", 8], // multicast
+] as const) {
+  BLOCKED_RANGES.addSubnet(address, prefix, "ipv6");
+}
 
-// Strict allowlist for outgoing fetch requests
-export const STRICT_ALLOWLIST = new Set([
-  "api.groq.com",
-  "api.openai.com",
-  "api.anthropic.com",
-  "generativelanguage.googleapis.com",
-  "openrouter.ai",
-  "api.deepseek.com",
-  "api.cohere.com",
-  "api.cohere.ai",
-  "api.mistral.ai",
-  "api.fireworks.ai",
-  "api.perplexity.ai",
-  "api.x.ai",
-  "api.ai21.com",
-  "api.together.xyz",
-  "api.github.com",
-  "emkc.org",
-  "remoteok.com",
-  "boards-api.greenhouse.io",
-  "api.lever.co",
-  "hacker-news.firebaseio.com",
-  "html.duckduckgo.com",
-  "github.com",
-  "raw.githubusercontent.com"
-]);
+/** Reads the IPv4 address out of an IPv4-mapped IPv6 address such as ::ffff:7f00:1. */
+function mappedIPv4(ip: string): string | null {
+  const dotted = ip.match(/^::ffff:(\d+\.\d+\.\d+\.\d+)$/i);
+  if (dotted) return dotted[1];
+  const hex = ip.match(/^::ffff:([0-9a-f]{1,4}):([0-9a-f]{1,4})$/i);
+  if (!hex) return null;
+  const high = parseInt(hex[1], 16);
+  const low = parseInt(hex[2], 16);
+  return [high >> 8, high & 255, low >> 8, low & 255].join(".");
+}
 
-// Helper to check if an IP is private/loopback/metadata
-export function isPrivateIp(ip: string): boolean {
-  if (typeof window !== "undefined") return false;
-  if (net.isIPv4(ip)) {
-    const parts = ip.split(".").map((p) => parseInt(p, 10));
-    if (parts.length !== 4 || parts.some(isNaN)) return true;
-
-    // Loopback: 127.0.0.0/8
-    if (parts[0] === 127) return true;
-
-    // Class A Private: 10.0.0.0/8
-    if (parts[0] === 10) return true;
-
-    // Class B Private: 172.16.0.0/12
-    if (parts[0] === 172 && parts[1] >= 16 && parts[1] <= 31) return true;
-
-    // Class C Private: 192.168.0.0/16
-    if (parts[0] === 192 && parts[1] === 168) return true;
-
-    // Link-local: 169.254.0.0/16
-    if (parts[0] === 169 && parts[1] === 254) return true;
-
-    // Any / Broadcast / Test-net
-    if (parts[0] === 0 || parts[0] === 255) return true;
-
-    // Specific Metadata IPs
-    if (CLOUD_METADATA_IPS.includes(ip)) return true;
-
-    return false;
-  }
-
-  if (net.isIPv6(ip)) {
-    const normalized = ip.toLowerCase().trim();
-    
-    // Loopback: ::1
-    if (normalized === "::1" || normalized === "0:0:0:0:0:0:0:1") return true;
-
-    // Unique Local Address: fc00::/7
-    if (normalized.startsWith("fc") || normalized.startsWith("fd")) return true;
-
-    // Link-local: fe80::/10
-    if (
-      normalized.startsWith("fe80") ||
-      normalized.startsWith("fe9") ||
-      normalized.startsWith("fea") ||
-      normalized.startsWith("feb")
-    ) {
-      return true;
-    }
-
-    return false;
-  }
-
-  return false;
+/** True for any address that is not a public unicast address. */
+export function isPrivateIp(rawIp: string): boolean {
+  const ip = rawIp.replace(/^\[|\]$/g, "").split("%")[0];
+  const family = net.isIP(ip);
+  if (family === 0) return true;
+  if (family === 4) return BLOCKED_RANGES.check(ip, "ipv4");
+  const mapped = mappedIPv4(ip);
+  return mapped ? BLOCKED_RANGES.check(mapped, "ipv4") : BLOCKED_RANGES.check(ip, "ipv6");
 }
 
 /**
- * Validates a URL structurally.
- * Throws a ValidationError if invalid.
+ * Checks a URL before it is requested.
+ *
+ * With `allowedProvider`, the host must belong to that provider. Without it, any public
+ * HTTPS host is accepted and the address is checked again when the connection is made.
  */
 export function validateExternalUrl(urlStr: string, allowedProvider?: string): URL {
-  if (!urlStr) {
-    throw new ValidationError("Empty URL provided");
-  }
+  if (!urlStr) throw new ValidationError("No URL was provided.");
 
   let url: URL;
   try {
     url = new URL(urlStr);
-  } catch (err) {
-    throw new ValidationError("Malformed URL structure");
+  } catch {
+    throw new ValidationError("That is not a valid URL.");
   }
 
-  // Reject URLs containing credentials
   if (url.username || url.password) {
-    throw new ValidationError("URLs containing credentials are not allowed");
+    throw new ValidationError("URLs containing credentials are not allowed.");
   }
 
   const hostname = url.hostname.toLowerCase();
-  const protocol = url.protocol.toLowerCase();
 
-  // Protocol validation
-  const isLocalProvider =
-    allowedProvider === "ollama" || allowedProvider === "lmstudio";
-
-  if (isLocalProvider) {
-    if (protocol !== "http:" && protocol !== "https:") {
-      throw new ValidationError(`Invalid local provider protocol: ${protocol}`);
-    }
-  } else {
-    if (protocol !== "https:") {
-      throw new ValidationError(`Only HTTPS protocol is allowed. Got: ${protocol}`);
-    }
-  }
-
-  // Check forbidden protocols explicitly
-  const forbiddenProtocols = ["ftp:", "file:", "gopher:", "ws:", "wss:"];
-  if (forbiddenProtocols.includes(protocol)) {
-    throw new ValidationError(`Protocol ${protocol} is explicitly rejected`);
-  }
-
-  // Check metadata domains/hostnames
-  if (hostname === "metadata.google.internal" || hostname.endsWith(".internal")) {
-    throw new ValidationError("Internal metadata domains are rejected");
-  }
-
-  // Port checks
-  if (url.port) {
-    const portNum = parseInt(url.port, 10);
-    if (isLocalProvider) {
-      // Allow local development ports
-      const allowedPorts = [1234, 11434, 12345];
-      if (!allowedPorts.includes(portNum) && (portNum < 1024 || portNum > 65535)) {
-        throw new ValidationError(`Unauthorized port for local provider: ${portNum}`);
-      }
-    } else {
-      // Standard HTTPS port is 443. Reject any non-standard ports
-      if (portNum !== 443) {
-        throw new ValidationError(`Non-standard port rejected: ${portNum}`);
-      }
-    }
-  }
-
-  // If a provider constraint is specified, check against our allowlist
   if (allowedProvider) {
-    const isValid = validateProviderHost(hostname, allowedProvider);
-    if (!isValid) {
-      throw new ValidationError(
-        `Hostname '${hostname}' is not authorized for provider '${allowedProvider}'`
-      );
+    if (!validateProviderHost(hostname, allowedProvider)) {
+      throw new ValidationError(`Host '${hostname}' is not allowed for provider '${allowedProvider}'.`);
     }
-  } else {
-    // If no provider context is supplied (general URL fetching, e.g. parse-file/url),
-    // strictly reject loopback/private IPs from hostname directly
-    if (
-      hostname === "localhost" ||
-      hostname === "127.0.0.1" ||
-      hostname === "0.0.0.0" ||
-      hostname === "::1" ||
-      (typeof window === "undefined" && net.isIP(hostname) && isPrivateIp(hostname))
-    ) {
-      throw new ValidationError("Localhost and private IP hostnames are rejected");
+    const plainHttpAllowed = isOperatorHost(allowedProvider);
+    if (url.protocol !== "https:" && !(plainHttpAllowed && url.protocol === "http:")) {
+      throw new ValidationError("Only HTTPS URLs are allowed.");
     }
+    if (!plainHttpAllowed && url.port && url.port !== "443") {
+      throw new ValidationError("Only the standard HTTPS port is allowed.");
+    }
+    return url;
   }
 
-  // General strict allowlist validation
-  if (!isLocalProvider) {
-    if (!STRICT_ALLOWLIST.has(hostname)) {
-      throw new ValidationError(`Hostname '${hostname}' is not in the strict allowlist`);
-    }
-  }
+  if (url.protocol !== "https:") throw new ValidationError("Only HTTPS URLs are allowed.");
+  if (url.port && url.port !== "443") throw new ValidationError("Only the standard HTTPS port is allowed.");
 
+  const bareHost = hostname.replace(/^\[|\]$/g, "");
+  const isAddress = net.isIP(bareHost) !== 0;
+  if (isAddress && isPrivateIp(bareHost)) {
+    throw new ValidationError("Private and local addresses are not allowed.");
+  }
+  if (!isAddress && (!hostname.includes(".") || /\.(internal|local|localhost|lan|home|corp|intranet)$/.test(hostname))) {
+    throw new ValidationError("Private and local hosts are not allowed.");
+  }
   return url;
 }
 
 /**
- * Resolves a hostname via DNS and checks all returned IPs.
- * Throws a ValidationError if hostname resolves to private IP.
+ * DNS lookup that refuses names resolving to a non-public address. It is passed to the
+ * socket itself, so the address that was checked is the address that is connected to.
  */
-export async function resolveAndValidateHost(
+export function publicOnlyLookup(
   hostname: string,
-  isLocalProviderAllowed: boolean
-): Promise<void> {
-  if (typeof window !== "undefined") return;
-  // If it's already an IP address, validate it directly
-  if (net.isIP(hostname)) {
-    const isPrivate = isPrivateIp(hostname);
-    if (isPrivate && !isLocalProviderAllowed) {
-      throw new ValidationError("Hostname resolved to a private IP address");
+  options: dns.LookupOptions,
+  callback: (err: NodeJS.ErrnoException | null, address: string | dns.LookupAddress[], family?: number) => void
+): void {
+  dns.lookup(hostname, { ...options, all: true }, (err, addresses) => {
+    if (err) {
+      callback(err, "", 0);
+      return;
     }
-    return;
-  }
-
-  try {
-    const addresses = await dns.promises.lookup(hostname, { all: true });
-    for (const addr of addresses) {
-      const isPrivate = isPrivateIp(addr.address);
-      if (isPrivate && !isLocalProviderAllowed) {
-        throw new ValidationError(
-          `DNS Rebinding Protection: Hostname '${hostname}' resolved to private IP: ${addr.address}`
-        );
-      }
+    const blocked = addresses.length === 0 || addresses.some((entry) => isPrivateIp(entry.address));
+    if (blocked) {
+      callback(new ValidationError(`'${hostname}' does not resolve to a public address.`), "", 0);
+      return;
     }
-  } catch (err) {
-    if (err instanceof ValidationError) throw err;
-  }
-}
-
-export async function resolveAndGetSafeIp(
-  hostname: string,
-  isLocalProviderAllowed: boolean
-): Promise<string> {
-  if (typeof window !== "undefined") return hostname;
-  if (net.isIP(hostname)) {
-    const isPrivate = isPrivateIp(hostname);
-    if (isPrivate && !isLocalProviderAllowed) {
-      throw new ValidationError("Private IP addresses are not allowed");
-    }
-    return hostname;
-  }
-  const lookup = await dns.promises.lookup(hostname, { all: false });
-  const ip = lookup.address;
-  const isPrivate = isPrivateIp(ip);
-  if (isPrivate && !isLocalProviderAllowed) {
-    throw new ValidationError(`Hostname resolved to a private IP: ${ip}`);
-  }
-  return ip;
+    if (options.all) callback(null, addresses);
+    else callback(null, addresses[0].address, addresses[0].family);
+  });
 }

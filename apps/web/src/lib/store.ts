@@ -1,469 +1,216 @@
 "use client";
 
 import { create } from "zustand";
-import { persist } from "zustand/middleware";
-import type {
-  CareerMetrics, UserProfile, ResumeAnalysis, GitHubAnalysis,
-  LinkedInAnalysis, InterviewSession, JobApplication, CopilotSession, CopilotFolder,
-  ActivityEntry, AppSettings, AIProviderConfig, CompanyTrack, PrepModule
-} from "@/types";
-import { calculateCareerScore, generateId } from "@/lib/utils";
+import { createJSONStorage, persist, type StateStorage } from "zustand/middleware";
+import type { Activity, AiPreferences, Application, Chat, ChatMessage, GithubReport, Interview, LinkedinReport, Profile, SavedResume, Status } from "./types";
+import { STATUSES } from "./types";
+import { newId } from "./utils";
 
-const DEFAULT_AI_CONFIG: AIProviderConfig = {
-  provider: "groq",
-  model: "llama3-70b-8192",
-  temperature: 0.7,
-  maxTokens: 4096,
-  streaming: true,
-};
+export type Theme = "dark" | "light" | "system";
 
-const DEFAULT_SETTINGS: AppSettings = {
-  aiProvider: DEFAULT_AI_CONFIG,
-  theme: "dark",
-  language: "en",
-  notifications: true,
-  telemetry: false,
-  autoFallback: true,
-  retryCount: 3,
-  retryDelayMs: 1000,
-  providerOrder: ["groq", "gemini", "openai", "claude"],
-  githubToken: "",
-  linkedinKeywordScanner: true,
-};
-
-const DEFAULT_METRICS: CareerMetrics = {
-  careerScore: 0,
-  resumeScore: 0,
-  githubScore: 0,
-  linkedinScore: 0,
-  interviewScore: 0,
-  applicationScore: 0,
-  lastUpdated: new Date().toISOString(),
-};
-
-interface CareerAgentsStore {
-  // Profile
-  profile: UserProfile | null;
-  setProfile: (profile: UserProfile) => void;
-
-  // Metrics
-  metrics: CareerMetrics;
-  updateResumeScore: (score: number) => void;
-  updateGithubScore: (score: number) => void;
-  updateLinkedinScore: (score: number) => void;
-  updateInterviewScore: (score: number) => void;
-
-  // Resume
-  resumeAnalysis: ResumeAnalysis | null;
-  setResumeAnalysis: (analysis: ResumeAnalysis) => void;
-
-  // GitBranch
-  GitHubAnalysis: GitHubAnalysis | null;
-  setGitHubAnalysis: (analysis: GitHubAnalysis) => void;
-
-  // Link2
-  linkedinAnalysis: LinkedInAnalysis | null;
-  setLinkedinAnalysis: (analysis: LinkedInAnalysis) => void;
-
-  // Interview
-  interviewSessions: InterviewSession[];
-  currentSession: InterviewSession | null;
-  addInterviewSession: (session: InterviewSession) => void;
-  setCurrentSession: (session: InterviewSession | null) => void;
-  updateSessionScorecard: (sessionId: string, session: Partial<InterviewSession>) => void;
-
-  // Job Tracker
-  jobApplications: JobApplication[];
-  addJobApplication: (job: JobApplication) => void;
-  updateJobApplication: (id: string, updates: Partial<JobApplication>) => void;
-  deleteJobApplication: (id: string) => void;
-  updateApplicationScore: (score: number) => void;
-
-  // Company Prep
-  companyProgress: Record<string, Record<string, boolean>>;
-  togglePrepModule: (companyId: string, moduleId: string) => void;
-
-  // Copilot
-  copilotSessions: CopilotSession[];
-  currentCopilotSession: CopilotSession | null;
-  copilotFolders: CopilotFolder[];
-  startCopilotSession: () => void;
-  appendCopilotMessage: (role: "user" | "assistant", content: string) => void;
-  createCopilotFolder: (name: string, color?: string) => void;
-  deleteCopilotFolder: (id: string) => void;
-  renameCopilotFolder: (id: string, name: string) => void;
-  updateSessionFolder: (sessionId: string, folderId?: string) => void;
-  toggleSessionPin: (sessionId: string) => void;
-  toggleSessionFavorite: (sessionId: string) => void;
-  toggleSessionArchive: (sessionId: string) => void;
-  deleteCopilotSession: (id: string) => void;
-  renameCopilotSession: (id: string, title: string) => void;
-  duplicateCopilotSession: (id: string) => void;
-  setCopilotSessions: (sessions: CopilotSession[]) => void;
-
-  // Activity Feed
-  activityFeed: ActivityEntry[];
-  addActivity: (entry: Omit<ActivityEntry, "id" | "timestamp">) => void;
-
-  // Settings
-  settings: AppSettings;
-  updateSettings: (updates: Partial<AppSettings>) => void;
-  updateAIProvider: (config: Partial<AIProviderConfig>) => void;
-
-  // Plugins
-  installedPlugins: Record<string, boolean>;
-  enabledPlugins: Record<string, boolean>;
-  installPlugin: (id: string) => void;
-  uninstallPlugin: (id: string) => void;
-  enablePlugin: (id: string) => void;
-  disablePlugin: (id: string) => void;
-  updatePlugin: (id: string) => void;
+interface Data {
+  profile: Profile;
+  resume: SavedResume | null;
+  github: GithubReport | null;
+  linkedin: LinkedinReport | null;
+  interviews: Interview[];
+  applications: Application[];
+  /** Ids deleted here while signed in, until the server knows. */
+  deletedApplications: string[];
+  chats: Chat[];
+  prep: Record<string, string[]>;
+  solved: Record<string, { language: string; at: string }>;
+  code: Record<string, string>;
+  activity: Activity[];
+  ai: AiPreferences;
+  theme: Theme;
+  analytics: boolean;
 }
 
-export const useStore = create<CareerAgentsStore>()(
+interface Actions {
+  setProfile: (values: Partial<Profile>) => void;
+  setResume: (resume: SavedResume | null) => void;
+  setGithub: (report: GithubReport) => void;
+  setLinkedin: (report: LinkedinReport) => void;
+  addInterview: (interview: Interview) => void;
+  saveApplication: (values: Partial<Application> & { company: string; role: string }) => Application;
+  updateApplication: (id: string, values: Partial<Application>) => void;
+  deleteApplication: (id: string) => void;
+  setApplications: (applications: Application[], stillDeleted?: string[]) => void;
+  saveChat: (chat: Chat) => void;
+  updateMessages: (chatId: string, change: (messages: ChatMessage[]) => ChatMessage[]) => void;
+  deleteChat: (id: string) => void;
+  togglePrep: (company: string, step: string) => void;
+  markSolved: (slug: string, language: string) => void;
+  saveCode: (key: string, code: string) => void;
+  setAi: (values: Partial<AiPreferences>) => void;
+  setTheme: (theme: Theme) => void;
+  setAnalytics: (on: boolean) => void;
+  restore: (data: Partial<Data>) => void;
+  reset: () => void;
+}
+
+export type Store = Data & Actions;
+
+const EMPTY: Data = {
+  profile: { name: "", targetRole: "", targetCompany: "", githubUsername: "", linkedinUrl: "" },
+  resume: null,
+  github: null,
+  linkedin: null,
+  interviews: [],
+  applications: [],
+  deletedApplications: [],
+  chats: [],
+  prep: {},
+  solved: {},
+  code: {},
+  activity: [],
+  ai: { provider: "", keys: {}, baseUrls: {}, models: {}, temperature: 0.7, maxTokens: 4096, fallback: true },
+  theme: "dark",
+  analytics: false,
+};
+
+const log = (activity: Activity[], title: string, detail: string, href: string): Activity[] => [{ id: newId(), title, detail, href, at: new Date().toISOString() }, ...activity].slice(0, 50);
+
+type Json = Record<string, unknown>;
+const object = (value: unknown): Json => (value && typeof value === "object" && !Array.isArray(value) ? (value as Json) : {});
+const list = (value: unknown): Json[] => (Array.isArray(value) ? value.map(object) : []);
+const text = (value: unknown) => (typeof value === "string" ? value : "");
+
+export function toApplication(item: Json): Application {
+  const status = STATUSES.find((name) => name === item.status) ?? "Applied";
+  const applied = text(item.appliedDate);
+  return {
+    id: text(item.id) || newId(), company: text(item.company), role: text(item.role), status, location: text(item.location), salary: text(item.salary), recruiter: text(item.recruiter),
+    notes: text(item.notes), url: text(item.url), tags: Array.isArray(item.tags) ? item.tags.filter((tag): tag is string => typeof tag === "string") : [],
+    appliedDate: applied.slice(0, 10), lastUpdated: text(item.lastUpdated) || applied || new Date().toISOString(),
+  };
+}
+
+/** Carries over data saved by versions before 19. Scores from then were partly made up, so they are not kept. */
+export function migrateState(saved: unknown, version: number): Partial<Data> {
+  const old = object(saved);
+  if (version >= 1) return old as Partial<Data>;
+  const settings = object(old.settings);
+  const provider = object(settings.aiProvider);
+  const profile = object(old.profile);
+  const keys: Record<string, string> = {};
+  for (const [name, value] of Object.entries(object(settings.keys))) {
+    const key = Array.isArray(value) ? value.find((item) => typeof item === "string" && item.trim()) : value;
+    if (typeof key === "string" && key.trim()) keys[name] = key.trim();
+  }
+  if (text(provider.apiKey) && text(provider.provider)) keys[text(provider.provider)] ??= text(provider.apiKey);
+  return {
+    profile: { name: text(profile.name), targetRole: text(profile.targetRole), targetCompany: text(profile.targetCompany), githubUsername: text(profile.githubUsername), linkedinUrl: text(profile.linkedinUrl) },
+    applications: list(old.jobApplications).map(toApplication).filter((item) => item.company && item.role),
+    chats: list(old.copilotSessions).map((chat) => ({
+      id: text(chat.id) || newId(), title: text(chat.title) || "Chat", agentId: "", pinned: Boolean(chat.pinned), updatedAt: text(chat.updatedAt) || new Date().toISOString(),
+      messages: list(chat.messages).filter((item) => item.role === "user" || item.role === "assistant").map((item) => ({ id: text(item.id) || newId(), role: item.role as "user" | "assistant", content: text(item.content) })),
+    })).filter((chat) => chat.messages.some((message) => message.role === "user")),
+    prep: Object.fromEntries(Object.entries(object(old.companyProgress)).map(([company, steps]) => [company, Object.entries(object(steps)).filter(([, done]) => done === true).map(([id]) => id)])),
+    ai: { ...EMPTY.ai, keys },
+    theme: settings.theme === "light" || settings.theme === "system" ? settings.theme : "dark",
+  };
+}
+
+/** Reads a backup file. Unknown and damaged parts are left out, so a bad file cannot break the app. */
+export function readBackup(saved: unknown): Partial<Data> {
+  const old = object(saved);
+  const fits = (value: unknown, empty: unknown) => (Array.isArray(empty) ? Array.isArray(value) : empty === null ? object(value) === value : typeof value === typeof empty && Array.isArray(value) === false && value !== null);
+  const data = Object.fromEntries(Object.entries(EMPTY).filter(([name, empty]) => fits(old[name], empty)).map(([name]) => [name, old[name]])) as Partial<Data>;
+  if (data.applications) data.applications = list(data.applications).map(toApplication).filter((item) => item.company && item.role);
+  if (data.profile) data.profile = { ...EMPTY.profile, ...Object.fromEntries(Object.entries(data.profile).filter(([name, value]) => name in EMPTY.profile && typeof value === "string")) };
+  return data;
+}
+
+/** Private windows and full disks make localStorage throw. The app keeps working without saving. */
+const safeStorage: StateStorage = {
+  getItem: (name) => {
+    try {
+      return localStorage.getItem(name);
+    } catch {
+      return null;
+    }
+  },
+  setItem: (name, value) => {
+    try {
+      localStorage.setItem(name, value);
+    } catch {
+      window.dispatchEvent(new CustomEvent("career-agents:storage-full"));
+    }
+  },
+  removeItem: (name) => {
+    try {
+      localStorage.removeItem(name);
+    } catch {
+      // Nothing was stored.
+    }
+  },
+};
+
+export const useStore = create<Store>()(
   persist(
     (set, get) => ({
-      // Profile
-      profile: null,
-      setProfile: (profile) => set({ profile }),
-
-      // Metrics
-      metrics: DEFAULT_METRICS,
-
-      updateResumeScore: (score) =>
-        set((state) => {
-          const m = { ...state.metrics, resumeScore: score, lastUpdated: new Date().toISOString() };
-          m.careerScore = calculateCareerScore(m.resumeScore, m.githubScore, m.linkedinScore, m.interviewScore, m.applicationScore);
-          return { metrics: m };
-        }),
-
-      updateGithubScore: (score) =>
-        set((state) => {
-          const m = { ...state.metrics, githubScore: score, lastUpdated: new Date().toISOString() };
-          m.careerScore = calculateCareerScore(m.resumeScore, m.githubScore, m.linkedinScore, m.interviewScore, m.applicationScore);
-          return { metrics: m };
-        }),
-
-      updateLinkedinScore: (score) =>
-        set((state) => {
-          const m = { ...state.metrics, linkedinScore: score, lastUpdated: new Date().toISOString() };
-          m.careerScore = calculateCareerScore(m.resumeScore, m.githubScore, m.linkedinScore, m.interviewScore, m.applicationScore);
-          return { metrics: m };
-        }),
-
-      updateInterviewScore: (score) =>
-        set((state) => {
-          const m = { ...state.metrics, interviewScore: score, lastUpdated: new Date().toISOString() };
-          m.careerScore = calculateCareerScore(m.resumeScore, m.githubScore, m.linkedinScore, m.interviewScore, m.applicationScore);
-          return { metrics: m };
-        }),
-
-      // Resume
-      resumeAnalysis: null,
-      setResumeAnalysis: (analysis) => {
-        set({ resumeAnalysis: analysis });
-        if (!analysis || analysis.overallScore == null) {
-          get().updateResumeScore(0);
-        } else {
-          get().updateResumeScore(analysis.overallScore);
-          const roleLabel = analysis.targetRoleName || "General ATS Audit";
-          get().addActivity({
-            type: "resume",
-            title: "Resume Analyzed",
-            description: `${analysis.fileName || "Resume"} scored ${analysis.overallScore}% for ${roleLabel}`,
-            score: analysis.overallScore,
-          });
-        }
-      },
-
-      // GitBranch
-      GitHubAnalysis: null,
-      setGitHubAnalysis: (analysis) => {
-        set({ GitHubAnalysis: analysis });
-        if (!analysis || analysis.portfolioScore == null) {
-          get().updateGithubScore(0);
-        } else {
-          get().updateGithubScore(analysis.portfolioScore);
-          get().addActivity({
-            type: "GitBranch",
-            title: "GitBranch Profile Analyzed",
-            description: `@${analysis.username} scored ${analysis.portfolioScore}%`,
-            score: analysis.portfolioScore,
-          });
-        }
-      },
-
-      // Link2
-      linkedinAnalysis: null,
-      setLinkedinAnalysis: (analysis) => {
-        set({ linkedinAnalysis: analysis });
-        if (!analysis || analysis.overallScore == null) {
-          get().updateLinkedinScore(0);
-        } else {
-          get().updateLinkedinScore(analysis.overallScore);
-          get().addActivity({
-            type: "Link2",
-            title: "Link2 Profile Optimized",
-            description: `Profile scored ${analysis.overallScore}% visibility`,
-            score: analysis.overallScore,
-          });
-        }
-      },
-
-      // Interview
-      interviewSessions: [],
-      currentSession: null,
-      addInterviewSession: (session) =>
-        set((state) => ({ interviewSessions: [session, ...state.interviewSessions] })),
-      setCurrentSession: (session) => set({ currentSession: session }),
-      updateSessionScorecard: (sessionId, updates) =>
-        set((state) => {
-          const sessions = state.interviewSessions.map((s) =>
-            s.id === sessionId ? { ...s, ...updates } : s
-          );
-          if (updates && updates.scorecard && updates.scorecard.overallScore != null) {
-            get().updateInterviewScore(updates.scorecard.overallScore);
-            get().addActivity({
-              type: "interview",
-              title: "Interview Session Completed",
-              description: `${state.currentSession?.company || "General"} ${state.currentSession?.mode || "Prep"} — ${updates.scorecard.overallScore}/100`,
-              score: updates.scorecard.overallScore,
-            });
-          }
-          return { interviewSessions: sessions, currentSession: null };
-        }),
-
-      // Job Tracker
-      jobApplications: [],
-      addJobApplication: (job) => {
-        set((state) => {
-          const apps = [job, ...state.jobApplications];
-          const score = Math.min(100, Math.round((apps.length / 10) * 100));
-          get().updateApplicationScore(score);
-          return { jobApplications: apps };
-        });
-        get().addActivity({
-          type: "job",
-          title: "Application Added",
-          description: `${job.role} at ${job.company}`,
-        });
-      },
-      updateJobApplication: (id, updates) =>
+      ...EMPTY,
+      setProfile: (values) => set((state) => ({ profile: { ...state.profile, ...values } })),
+      setResume: (resume) => set((state) => ({ resume, activity: resume ? log(state.activity, "Resume checked", `${resume.fileName}: ${resume.report.overallScore} of 100`, "/resume") : state.activity })),
+      setGithub: (github) => set((state) => ({ github, activity: log(state.activity, "GitHub profile checked", `@${github.profile.username}: ${github.rating.score} of 100`, "/github") })),
+      setLinkedin: (linkedin) => set((state) => ({ linkedin, activity: log(state.activity, "LinkedIn profile checked", `${linkedin.report.score} of 100`, "/linkedin") })),
+      addInterview: (interview) =>
         set((state) => ({
-          jobApplications: state.jobApplications.map((j) => (j.id === id ? { ...j, ...updates, lastUpdated: new Date().toISOString() } : j)),
+          interviews: [interview, ...state.interviews].slice(0, 50),
+          activity: log(state.activity, "Interview practised", `${interview.role || "General"}${interview.company ? ` at ${interview.company}` : ""}: ${interview.summary?.score ?? 0} of 100`, "/interview"),
         })),
-      deleteJobApplication: (id) =>
-        set((state) => ({ jobApplications: state.jobApplications.filter((j) => j.id !== id) })),
-
-      // Company Prep
-      companyProgress: {},
-      togglePrepModule: (companyId, moduleId) =>
-        set((state) => ({
-          companyProgress: {
-            ...state.companyProgress,
-            [companyId]: {
-              ...(state.companyProgress[companyId] || {}),
-              [moduleId]: !(state.companyProgress[companyId]?.[moduleId]),
-            },
-          },
-        })),
-
-      // App score helper (defined inline to avoid TS declaration tricks)
-      updateApplicationScore: (score: number) =>
-        set((state) => {
-          const m = { ...state.metrics, applicationScore: score, lastUpdated: new Date().toISOString() };
-          m.careerScore = calculateCareerScore(m.resumeScore, m.githubScore, m.linkedinScore, m.interviewScore, m.applicationScore);
-          return { metrics: m };
-        }),
-
-      // Copilot
-      copilotSessions: [],
-      currentCopilotSession: null,
-      copilotFolders: [],
-      startCopilotSession: () => {
-        const session: CopilotSession = {
-          id: generateId(),
-          title: "New Conversation",
-          messages: [{
-            id: generateId(),
-            role: "assistant",
-            content: "Hello! I am Career Copilot, your AI-powered career assistant. I have access to your profile, resume analysis, GitHub data, and more. How can I help you today?\n\nQuick actions:\n- Type **analyze my resume** to get AI feedback\n- Type **prepare me for Google** to generate a study plan\n- Type **review my GitHub** to get portfolio tips",
-            timestamp: new Date().toISOString(),
-          }],
-          createdAt: new Date().toISOString(),
-          updatedAt: new Date().toISOString(),
-          pinned: false,
-          archived: false,
-          favorite: false,
+      saveApplication: (values) => {
+        const application: Application = {
+          status: "Wishlist", location: "", salary: "", recruiter: "", notes: "", url: "", tags: [], appliedDate: new Date().toISOString().slice(0, 10), ...values, id: values.id || newId(), lastUpdated: new Date().toISOString(),
         };
-        set((state) => ({
-          currentCopilotSession: session,
-          copilotSessions: [session, ...state.copilotSessions],
-        }));
+        set((state) => ({ applications: [application, ...state.applications.filter((item) => item.id !== application.id)], activity: log(state.activity, "Application added", `${application.role} at ${application.company}`, "/tracker") }));
+        return application;
       },
-      appendCopilotMessage: (role, content) =>
+      updateApplication: (id, values) =>
         set((state) => {
-          if (!state.currentCopilotSession) return {};
-          const msg = { id: generateId(), role, content, timestamp: new Date().toISOString() };
-          const updated = {
-            ...state.currentCopilotSession,
-            messages: [...state.currentCopilotSession.messages, msg],
-            updatedAt: new Date().toISOString(),
-          };
+          const before = state.applications.find((item) => item.id === id);
           return {
-            currentCopilotSession: updated,
-            copilotSessions: state.copilotSessions.map((s) => (s.id === updated.id ? updated : s)),
+            applications: state.applications.map((item) => (item.id === id ? { ...item, ...values, lastUpdated: new Date().toISOString() } : item)),
+            activity: before && values.status && values.status !== before.status ? log(state.activity, `Moved to ${values.status}`, `${before.role} at ${before.company}`, "/tracker") : state.activity,
           };
         }),
-      createCopilotFolder: (name, color) =>
-        set((state) => ({
-          copilotFolders: [...state.copilotFolders, { id: generateId(), name, color, createdAt: new Date().toISOString() }],
-        })),
-      deleteCopilotFolder: (id) =>
-        set((state) => ({
-          copilotFolders: state.copilotFolders.filter((f) => f.id !== id),
-          copilotSessions: state.copilotSessions.map((s) => (s.folderId === id ? { ...s, folderId: undefined } : s)),
-        })),
-      renameCopilotFolder: (id, name) =>
-        set((state) => ({
-          copilotFolders: state.copilotFolders.map((f) => (f.id === id ? { ...f, name } : f)),
-        })),
-      updateSessionFolder: (sessionId, folderId) =>
+      deleteApplication: (id) => set((state) => ({ applications: state.applications.filter((item) => item.id !== id), deletedApplications: [...state.deletedApplications, id].slice(-200) })),
+      setApplications: (applications, stillDeleted = []) => set({ applications, deletedApplications: stillDeleted }),
+      saveChat: (chat) => set((state) => ({ chats: [chat, ...state.chats.filter((item) => item.id !== chat.id)].slice(0, 100) })),
+      updateMessages: (chatId, change) => set((state) => ({ chats: state.chats.map((chat) => (chat.id === chatId ? { ...chat, messages: change(chat.messages), updatedAt: new Date().toISOString() } : chat)) })),
+      deleteChat: (id) => set((state) => ({ chats: state.chats.filter((chat) => chat.id !== id) })),
+      togglePrep: (company, step) =>
         set((state) => {
-          const updatedSessions = state.copilotSessions.map((s) => (s.id === sessionId ? { ...s, folderId } : s));
-          const current = state.currentCopilotSession && state.currentCopilotSession.id === sessionId
-            ? { ...state.currentCopilotSession, folderId }
-            : state.currentCopilotSession;
-          return { copilotSessions: updatedSessions, currentCopilotSession: current };
+          const done = state.prep[company] ?? [];
+          return { prep: { ...state.prep, [company]: done.includes(step) ? done.filter((item) => item !== step) : [...done, step] } };
         }),
-      toggleSessionPin: (sessionId) =>
-        set((state) => {
-          const updatedSessions = state.copilotSessions.map((s) => (s.id === sessionId ? { ...s, pinned: !s.pinned } : s));
-          const current = state.currentCopilotSession && state.currentCopilotSession.id === sessionId
-            ? { ...state.currentCopilotSession, pinned: !state.currentCopilotSession.pinned }
-            : state.currentCopilotSession;
-          return { copilotSessions: updatedSessions, currentCopilotSession: current };
-        }),
-      toggleSessionFavorite: (sessionId) =>
-        set((state) => {
-          const updatedSessions = state.copilotSessions.map((s) => (s.id === sessionId ? { ...s, favorite: !s.favorite } : s));
-          const current = state.currentCopilotSession && state.currentCopilotSession.id === sessionId
-            ? { ...state.currentCopilotSession, favorite: !state.currentCopilotSession.favorite }
-            : state.currentCopilotSession;
-          return { copilotSessions: updatedSessions, currentCopilotSession: current };
-        }),
-      toggleSessionArchive: (sessionId) =>
-        set((state) => {
-          const updatedSessions = state.copilotSessions.map((s) => (s.id === sessionId ? { ...s, archived: !s.archived } : s));
-          const current = state.currentCopilotSession && state.currentCopilotSession.id === sessionId
-            ? { ...state.currentCopilotSession, archived: !state.currentCopilotSession.archived }
-            : state.currentCopilotSession;
-          return { copilotSessions: updatedSessions, currentCopilotSession: current };
-        }),
-      deleteCopilotSession: (id) =>
-        set((state) => {
-          const updatedSessions = state.copilotSessions.filter((s) => s.id !== id);
-          const current = state.currentCopilotSession && state.currentCopilotSession.id === id ? null : state.currentCopilotSession;
-          return { copilotSessions: updatedSessions, currentCopilotSession: current };
-        }),
-      renameCopilotSession: (id, title) =>
-        set((state) => {
-          const updatedSessions = state.copilotSessions.map((s) => (s.id === id ? { ...s, title } : s));
-          const current = state.currentCopilotSession && state.currentCopilotSession.id === id ? { ...state.currentCopilotSession, title } : state.currentCopilotSession;
-          return { copilotSessions: updatedSessions, currentCopilotSession: current };
-        }),
-      duplicateCopilotSession: (id) =>
-        set((state) => {
-          const session = state.copilotSessions.find((s) => s.id === id);
-          if (!session) return {};
-          const duplicated = {
-            ...session,
-            id: generateId(),
-            title: `${session.title} (Copy)`,
-            createdAt: new Date().toISOString(),
-            updatedAt: new Date().toISOString(),
-            pinned: false,
-            favorite: false,
-            archived: false,
-          };
-          return {
-            copilotSessions: [duplicated, ...state.copilotSessions],
-            currentCopilotSession: duplicated,
-          };
-        }),
-      setCopilotSessions: (sessions) =>
-        set(() => ({ copilotSessions: sessions })),
-
-      // Activity
-      activityFeed: [],
-      addActivity: (entry) =>
-        set((state) => ({
-          activityFeed: [
-            { ...entry, id: generateId(), timestamp: new Date().toISOString() },
-            ...state.activityFeed.slice(0, 49),
-          ],
-        })),
-
-      // Settings
-      settings: DEFAULT_SETTINGS,
-      updateSettings: (updates) =>
-        set((state) => ({ settings: { ...state.settings, ...updates } })),
-      updateAIProvider: (config) =>
-        set((state) => ({
-          settings: {
-            ...state.settings,
-            aiProvider: { ...state.settings.aiProvider, ...config },
-          },
-        })),
-
-      // Plugins Default State & Actions
-      installedPlugins: {},
-      enabledPlugins: {},
-      installPlugin: (id) =>
-        set((state) => ({
-          installedPlugins: { ...state.installedPlugins, [id]: true }
-        })),
-      uninstallPlugin: (id) =>
-        set((state) => {
-          const installed = { ...state.installedPlugins };
-          const enabled = { ...state.enabledPlugins };
-          delete installed[id];
-          delete enabled[id];
-          return { installedPlugins: installed, enabledPlugins: enabled };
-        }),
-      enablePlugin: (id) =>
-        set((state) => ({
-          enabledPlugins: { ...state.enabledPlugins, [id]: true }
-        })),
-      disablePlugin: (id) =>
-        set((state) => ({
-          enabledPlugins: { ...state.enabledPlugins, [id]: false }
-        })),
-      updatePlugin: (id) =>
-        set((state) => {
-          return {};
-        }),
+      markSolved: (slug, language) => set((state) => (state.solved[slug] ? {} : { solved: { ...state.solved, [slug]: { language, at: new Date().toISOString() } }, activity: log(state.activity, "Problem solved", slug.replace(/-/g, " "), `/playground?problem=${slug}`) })),
+      saveCode: (key, code) => set((state) => ({ code: { ...state.code, [key]: code } })),
+      setAi: (values) => set((state) => ({ ai: { ...state.ai, ...values } })),
+      setTheme: (theme) => set({ theme }),
+      setAnalytics: (analytics) => set({ analytics }),
+      restore: (data) => set({ ...EMPTY, ...data, ai: { ...EMPTY.ai, ...data.ai, keys: { ...get().ai.keys } } }),
+      reset: () => set(EMPTY),
     }),
     {
       name: "career-agents-store",
-      partialize: (state) => ({
-        profile: state.profile,
-        metrics: state.metrics,
-        resumeAnalysis: state.resumeAnalysis,
-        GitHubAnalysis: state.GitHubAnalysis,
-        linkedinAnalysis: state.linkedinAnalysis,
-        interviewSessions: state.interviewSessions,
-        jobApplications: state.jobApplications,
-        companyProgress: state.companyProgress,
-        copilotSessions: state.copilotSessions,
-        copilotFolders: state.copilotFolders,
-        activityFeed: state.activityFeed,
-        settings: state.settings,
-        installedPlugins: state.installedPlugins,
-        enabledPlugins: state.enabledPlugins,
-      }),
+      version: 1,
+      storage: createJSONStorage(() => safeStorage),
+      migrate: (saved, version) => ({ ...EMPTY, ...migrateState(saved, version) }) as Store,
+      merge: (saved, current) => ({ ...current, ...(saved as Partial<Data>), ai: { ...current.ai, ...(saved as Partial<Data> | undefined)?.ai } }),
+      // Rendering the saved state on the server is not possible, so pages wait for it (see useReady).
+      skipHydration: true,
     }
   )
 );
 
+/** Everything except API keys, for a backup file. */
+export function exportData(): Partial<Data> {
+  const state = useStore.getState();
+  const data = Object.fromEntries((Object.keys(EMPTY) as (keyof Data)[]).map((key) => [key, state[key]])) as unknown as Data;
+  return { ...data, ai: { ...data.ai, keys: {} } };
+}
 
+export const ACTIVE_STATUSES: Status[] = ["Applied", "OA", "Phone Screen", "Onsite", "Offer"];

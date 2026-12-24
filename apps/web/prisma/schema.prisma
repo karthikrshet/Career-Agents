@@ -7,7 +7,6 @@ generator client {
 
 datasource db {
   provider = "postgresql"
-  url      = env("DATABASE_URL")
 }
 
 model User {
@@ -22,6 +21,8 @@ model User {
   targetCompany   String?
   plan            String   @default("free")
   role            String   @default("USER")
+  /// Raised when the password changes. Sessions with an older number stop working.
+  sessionVersion  Int      @default(0)
   createdAt       DateTime @default(now())
   updatedAt       DateTime @updatedAt
 
@@ -38,6 +39,8 @@ model User {
   accounts        Account[]
   sessions        Session[]
   orgMemberships  OrganizationMember[]
+  password        PasswordCredential?
+  apiTokens       ApiToken[]
 
   @@map("users")
 }
@@ -73,6 +76,7 @@ model ResumeAnalysis {
   analyzedAt       DateTime @default(now())
   user             User     @relation(fields: [userId], references: [id], onDelete: Cascade)
 
+  @@index([userId, analyzedAt])
   @@map("resume_analyses")
 }
 
@@ -85,6 +89,7 @@ model GitHubAnalysis {
   analyzedAt       DateTime @default(now())
   user             User     @relation(fields: [userId], references: [id], onDelete: Cascade)
 
+  @@index([userId, analyzedAt])
   @@map("github_analyses")
 }
 
@@ -103,6 +108,7 @@ model InterviewSession {
   completedAt DateTime?
   user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
 
+  @@index([userId, startedAt])
   @@map("interview_sessions")
 }
 
@@ -123,6 +129,7 @@ model JobApplication {
   updatedAt   DateTime @updatedAt
   user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
 
+  @@index([userId, updatedAt])
   @@map("job_applications")
 }
 
@@ -135,6 +142,7 @@ model CopilotSession {
   updatedAt DateTime @updatedAt
   user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
 
+  @@index([userId, updatedAt])
   @@map("copilot_sessions")
 }
 
@@ -142,7 +150,7 @@ model UserSettings {
   id           String   @id @default(cuid())
   userId       String   @unique
   aiProvider   String   @default("groq")
-  aiModel      String   @default("llama3-70b-8192")
+  aiModel      String   @default("")
   temperature  Float    @default(0.7)
   theme        String   @default("dark")
   notifications Boolean @default(true)
@@ -160,6 +168,7 @@ model AnalyticsEvent {
   properties  Json?
   timestamp   DateTime @default(now())
 
+  @@index([eventName, timestamp])
   @@map("analytics_events")
 }
 
@@ -272,4 +281,30 @@ model OrganizationInvitation {
 
   @@unique([orgId, email])
   @@map("organization_invitations")
+}
+
+/// Kept apart from users so that a password hash is never returned with a profile.
+model PasswordCredential {
+  userId    String   @id @map("user_id")
+  hash      String
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("password_credentials")
+}
+
+/// Access for the browser extension. Only a hash of the token is stored.
+model ApiToken {
+  id         String    @id @default(cuid())
+  userId     String    @map("user_id")
+  name       String
+  tokenHash  String    @unique @map("token_hash")
+  createdAt  DateTime  @default(now()) @map("created_at")
+  lastUsedAt DateTime? @map("last_used_at")
+  expiresAt  DateTime  @map("expires_at")
+  user       User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@map("api_tokens")
 }

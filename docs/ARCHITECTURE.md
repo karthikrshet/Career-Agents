@@ -1,67 +1,46 @@
-# Career Agents Platform Architecture
+# Architecture
 
-This document defines the architectural specifications for the **Career-Agents Desktop Application** and the underlying **Career Operating System (Career Agents)** framework.
-
----
-
-## 🏗️ System Architecture
-
-The Career Agents Platform is divided into a three-tier architecture that bridges local editor runtimes, the local desktop container, and the community marketplace.
+One set of plain JavaScript packages does the work. The website, the command line program, the MCP server and the browser extension all call the same functions, so a resume gets the same score everywhere.
 
 ```mermaid
 graph TD
-    A["Career Agents Desktop (Electron/Tauri)"] --> B["Local Agent Engine"]
-    B --> C["Registry Manager (agent-registry.json)"]
-    B --> D["Integrations Driver (convert.py)"]
-    A --> E["Community Marketplace Client"]
-    D --> F["Claude Code / Cursor / Gemini CLI"]
+  A[Agents: Markdown files] --> R[Registries: JSON]
+  R --> P[packages/*]
+  P --> C[scripts/cli.js]
+  P --> M[mcp/server.js]
+  P --> W[apps/web]
+  P --> E[apps/chrome-extension]
+  P --> V[vscode-extension]
 ```
 
-### 1. Presentation Layer (Desktop Application)
-- **Runtime Container:** Built using Tauri (Rust + Webview) to ensure a lightweight (under 15MB) package footprint with low memory utilization.
-- **Frontend Stack:** HTML5 + Vanilla CSS + ES6 Modules. Features a responsive, glassmorphic dark mode layout styled to highlight agent rosters and workflows.
-- **Key Modules:**
-  - **Agent Browser:** Interactive card grid with live filtering by division, difficulty, and job role.
-  - **Workflow Explorer:** Visual node graph displaying agent communication chains and step-by-step deliverable status.
-  - **Career Roadmap Viewer:** Chronological timelines showing progression milestones from student/fresher to senior developer.
+## Folders
 
-### 2. Execution Layer (Local Agent Engine)
-- **Registry Manager:** Reads and writes to `agent-registry.json` and `divisions.json` to keep local metrics synchronized.
-- **Integrations Driver:** Interfaces with the repository's installer (`install.sh`, `install.ps1`) and converter (`convert.sh`, `convert.py`) modules.
-- **Configuration Hooks:** Generates environment variables and files (e.g. `.cursorrules`, Claude Code agent manifests) in target workspaces.
+| Folder | What is in it |
+| --- | --- |
+| `career`, `resume`, `interview`, and other divisions | The agents. One Markdown file each. |
+| `*-registry.json`, `divisions.json`, `companies.json`, `career-paths.json` | What exists. Written by hand. |
+| `career-agents.json`, `search-index.json`, `llms.txt` and the `*-map.json` files | Made from the above by `scripts/generate-data.py`. |
+| `packages/core` | Registry, search, skills lexicon, calling an agent, installing it in a project. |
+| `packages/resume` | Reading, scoring and matching resumes. |
+| `packages/jobs` | Job boards and company career pages. |
+| `packages/pipeline` | The application tracker and drafts of the command line program. |
+| `packages/ai-core`, `packages/ai-router` | AI providers: request formats, fallback, streaming. |
+| `packages/security` | Safe outgoing requests, rate limits, escaping, log cleaning. |
+| `packages/documents` | PDF, DOCX and XLSX, reading and writing. |
+| `mcp` | The MCP server: protocol, input checks and tools. |
+| `apps/web` | The website. Next.js, with PostgreSQL only for accounts. |
 
-### 3. Distribution Layer (Marketplace)
-- **Marketplace API:** Remote REST endpoint that fetches verified community agent configurations and submits new templates.
-- **Package Manager:** Handles downloading, version check, and automatic installation of community-contributed agents.
+## Rules the code follows
 
----
+- **Pure where possible.** Scoring, matching and parsing take text and return data. They run in a browser, on a server and in a test without changes.
+- **Nothing is made up.** A check returns what it found in the input or at a live source. A missing fact is empty, `null` or a `[placeholder]`. A failed request is an error, never a sample answer.
+- **AI is optional.** Every feature that uses AI says so, and the rest works without it.
+- **Text from outside is data.** Resumes, job postings and pages are marked as untrusted in AI prompts, and escaped in HTML, LaTeX, CSV and Markdown.
 
-## 🛠️ Key Platform Features
+## Website
 
-### 1. Agent Browser & Search Engine
-- **Full-Text Sourcing:** Matches queries against agent IDs, names, tag arrays, and descriptions.
-- **Multi-Dimensional Filters:**
-  - **Division:** Filter by career, resume, interview, networking, company-interviews, engineering, startup, or projects.
-  - **Skill Set:** Specific domains (e.g. React, MERN, Cloud, ATS Optimization).
-  - **Career Stage:** Entry-Level, Associate, Mid-Career, Senior, Lead.
-  - **Difficulty:** Introductory, Intermediate, Advanced.
-
-### 2. One-Click Installation
-- Instantly maps agent markdown structures into third-party target configurations:
-  - **Claude Code:** Creates a JSON manifest under the local projects folder.
-  - **Cursor:** Automatically injects the formatted system prompt into `.cursorrules` or `.cursor/rules/`.
-  - **Gemini CLI:** Appends the manifest path directly to the execution pipeline.
-
-### 3. Career Roadmaps & Workflow Pipelines
-- Chains multiple agents together into an operational pipeline.
-- Example: The Freshers Placement Pipeline:
-  ```mermaid
-  sequenceDiagram
-      placement-coach ->> resume-keyword-optimizer: Build draft resume
-      resume-keyword-optimizer ->> resume-formatting-specialist: Format and optimize ATS
-      resume-formatting-specialist ->> linkedin-outreach-specialist: Settle messaging draft
-      linkedin-outreach-specialist ->> mock-interviewer: Rehearse behavioral loops
-  ```
-
-### 4. Marketplace Integration
-- Unified portal inside the desktop container to submit custom agents, browse community ratings, and download updates.
+- Data lives in the visitor's browser (`src/lib/store.ts`). With an account, applications are also kept in PostgreSQL, and the newer change wins.
+- Every API route goes through `route()` in `src/server/route.ts`: rate limit, origin check, sign-in, input schema, and errors without internals.
+- `secureFetch()` in `packages/security` checks each address and each redirect against private networks before it connects.
+- AI keys from the browser are used for one request. They are not stored or logged.
+- JavaScript, TypeScript and Python in coding practice run in a Web Worker in the visitor's browser. Other languages need a Judge0 or Piston server.

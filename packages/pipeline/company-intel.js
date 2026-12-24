@@ -1,49 +1,35 @@
-/**
- * Career-Agents Pipeline · Company Intelligence & Hiring Bar Analyzer
- * Copyright (c) 2026 Karthik Rajesh Shet · MIT License
- */
-
+/** Career-Agents Pipeline · company profiles from companies/*.json. */
 import fs from 'fs';
 import path from 'path';
 import { fileURLToPath } from 'url';
 
-const __filename = fileURLToPath(import.meta.url);
-const __dirname = path.dirname(__filename);
-const root = path.resolve(__dirname, '../..');
+const companiesDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../companies');
+const clean = (value) => String(value || '').toLowerCase().replace(/[^a-z0-9]/g, '');
+
+export function listCompanies() {
+  return fs.readdirSync(companiesDir).filter((file) => file.endsWith('.json')).map((file) => file.slice(0, -5)).sort();
+}
+
+/** Finds a company by id or name. Only files listed in companies/ can be read. */
+export function readCompany(company) {
+  const wanted = clean(company);
+  if (!wanted) return null;
+  const id = listCompanies().find((name) => clean(name) === wanted);
+  return id ? JSON.parse(fs.readFileSync(path.join(companiesDir, `${id}.json`), 'utf8')) : null;
+}
 
 export class CompanyIntel {
-  /**
-   * Load detailed company profile and technical interview requirements.
-   */
-  static getProfile(companySlug) {
-    const slug = companySlug.toLowerCase().replace(/[^a-z0-9]/g, '');
-    const jsonPath = path.join(root, 'companies', `${slug}.json`);
-
-    if (fs.existsSync(jsonPath)) {
-      try {
-        const raw = JSON.parse(fs.readFileSync(jsonPath, 'utf8'));
-        return {
-          found: true,
-          slug,
-          name: raw.name || companySlug,
-          tier: raw.tier || 'Tier 1',
-          requiredSkills: raw.skills || raw.required_skills || [],
-          interviewStages: raw.interview_process || raw.interview_stages || ['Screen', 'Technical Round 1', 'System Design', 'Behavioral Loop'],
-          culture: raw.culture || 'High engineering standards, autonomy, and cross-functional ownership.'
-        };
-      } catch {
-        // fallback
-      }
-    }
-
+  static getProfile(company) {
+    const data = readCompany(company);
     return {
-      found: false,
-      slug,
-      name: companySlug,
-      tier: 'Standard Tech',
-      requiredSkills: ['Data Structures & Algorithms', 'System Architecture', 'Clean Code'],
-      interviewStages: ['Recruiter Screen', 'Technical Screen', 'Onsite Loop (DSA + System Design + Behavioral)'],
-      culture: 'Engineering excellence and collaborative delivery.'
+      found: Boolean(data),
+      slug: data?.id || clean(company),
+      name: data?.name || String(company || ''),
+      requiredSkills: data?.skills || [],
+      interviewStages: data?.interview_process || [],
+      agents: data?.agents || [],
+      resources: data?.resources || [],
+      workflow: data?.preparation_workflow || ''
     };
   }
 }

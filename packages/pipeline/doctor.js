@@ -6,6 +6,7 @@
 import fs from 'fs';
 import path from 'path';
 import { fileURLToPath } from 'url';
+import { ApplicationTracker } from './tracker.js';
 import { resolveDataPath } from '../core/data-dir.js';
 
 const __filename = fileURLToPath(import.meta.url);
@@ -30,10 +31,19 @@ export class PipelineDoctor {
 
     // Check 2: Pipeline tracker
     const trackerPath = resolveDataPath('pipeline-tracker.md');
+    let trackerProblem = '';
+    let count = 0;
+    try {
+      count = ApplicationTracker.load(trackerPath).entries.length;
+      fs.mkdirSync(path.dirname(trackerPath), { recursive: true });
+      fs.accessSync(path.dirname(trackerPath), fs.constants.W_OK);
+    } catch (err) {
+      trackerProblem = err.message;
+      results.passed = false;
+    }
     results.checks.push({
-      name: 'Application Tracker (pipeline-tracker.md)',
-      passed: true,
-      exists: fs.existsSync(trackerPath)
+      name: `Application tracker, ${trackerProblem || `${count} saved`} (${trackerPath})`,
+      passed: !trackerProblem
     });
 
     // Check 3: Mode prompts
@@ -41,20 +51,6 @@ export class PipelineDoctor {
     const modesExist = fs.existsSync(modesDir);
     results.checks.push({ name: 'Modes Directory (modes/)', passed: modesExist });
     if (!modesExist) results.passed = false;
-
-    // Check 4: Skills directories
-    const skillPaths = [
-      path.join(root, '.agents/skills/career-pipeline/SKILL.md'),
-      path.join(root, '.cursor/skills/career-pipeline/SKILL.md'),
-      path.join(root, '.claude/skills/career-pipeline/SKILL.md'),
-      path.join(root, '.codex/skills/career-pipeline/SKILL.md')
-    ];
-    for (const sp of skillPaths) {
-      const rel = path.relative(root, sp);
-      const exists = fs.existsSync(sp);
-      results.checks.push({ name: `Skill: ${rel}`, passed: exists });
-      if (!exists) results.passed = false;
-    }
 
     return results;
   }

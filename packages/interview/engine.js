@@ -3,6 +3,8 @@ import fs from 'fs';
 import path from 'path';
 import readline from 'readline';
 import { fileURLToPath } from 'url';
+import { averageInterviewScore, evaluateInterviewAnswer } from './evaluate.js';
+import { c, scoreColor } from '../core/output.js';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -43,7 +45,8 @@ export function loadCompanyInterviewQuestions(company = 'google', mode = 'behavi
 
         if (inRelevantSection && (line.startsWith('- **') || line.startsWith('1. **') || line.startsWith('2. **') || line.startsWith('3. **') || line.startsWith('4. **'))) {
           const clean = line.replace(/^[-0-9.* ]+/, '').trim();
-          if (clean.length > 20) {
+          // The guides also hold rules for the coach. Only questions are asked.
+          if (clean.length > 20 && clean.endsWith('?')) {
             questions.push(clean);
           }
         }
@@ -57,10 +60,10 @@ export function loadCompanyInterviewQuestions(company = 'google', mode = 'behavi
     return questions.slice(0, 4);
   }
 
-  // Live dynamic fallback questions based on role and company
+  // General questions for a company without a guide.
   if (mode === 'technical') {
     return [
-      `Explain how you would architect a high-throughput, low-latency distributed caching layer for ${company}'s core services.`,
+      `Explain how you would architect a high-throughput, low-latency distributed caching layer.`,
       `How do you evaluate time and space complexity trade-offs between a balanced BST and a hash map under heavy concurrent writes?`,
       `Describe your approach to detecting and resolving database connection pool exhaustion in a production microservice.`,
     ];
@@ -73,57 +76,11 @@ export function loadCompanyInterviewQuestions(company = 'google', mode = 'behavi
   ];
 }
 
-/**
- * Score one mock interview answer by its depth, quantified impact and action verbs.
- */
-export function evaluateInterviewAnswer(answer) {
-  const wordCount = answer.split(/\s+/).filter(Boolean).length;
-  const hasMetrics = /\b\d+(?:%|\s*percent|x|\s*billion|\s*million|\s*k)?\b/gi.test(answer);
-  const hasStarVerbs = /\b(architected|spearheaded|engineered|optimized|reduced|delivered|led|built)\b/gi.test(answer);
-
-  let score = 40;
-  if (wordCount >= 30) score += 25;
-  else if (wordCount >= 15) score += 15;
-
-  if (hasMetrics) score += 20;
-  if (hasStarVerbs) score += 15;
-
-  score = Math.min(100, score);
-
-  const feedback = [];
-  if (wordCount < 20) {
-    feedback.push('Answer is brief. Expand with Situation, Task, Action, Result context.');
-  } else {
-    feedback.push('Good explanation depth and communication clarity.');
-  }
-  if (!hasMetrics) {
-    feedback.push('Add quantified metrics (%, $, latency numbers) to prove impact.');
-  }
-
-  return { score, feedback };
-}
-
-/**
- * Overall interview score: the rounded average of the answer scores (0 without answers).
- */
-export function averageInterviewScore(evaluations) {
-  return Math.round(evaluations.reduce((sum, ev) => sum + ev.score, 0) / (evaluations.length || 1));
-}
-
 export async function runMockInterview(company = 'google', mode = 'behavioral') {
-  const c = {
-    reset: '\x1b[0m',
-    bold: '\x1b[1m',
-    green: '\x1b[32m',
-    cyan: '\x1b[36m',
-    yellow: '\x1b[33m',
-    red: '\x1b[31m',
-    gray: '\x1b[90m'
-  };
 
   const pool = loadCompanyInterviewQuestions(company, mode);
 
-  console.log(`\n${c.bold}=== CAREER-OS INTERACTIVE COACHING SESSION ===${c.reset}`);
+  console.log(`\n${c.bold}Mock interview${c.reset}`);
   console.log(`Company  : ${c.bold}${company.toUpperCase()}${c.reset}`);
   console.log(`Mode     : ${c.cyan}${mode.toUpperCase()}${c.reset}`);
   console.log(`Questions: ${pool.length}\n`);
@@ -152,19 +109,19 @@ export async function runMockInterview(company = 'google', mode = 'behavioral') 
 
   rl.close();
 
-  console.log(`${c.bold}=== SESSION RESULTS SCORECARD ===${c.reset}`);
+  console.log(`${c.bold}Results${c.reset}`);
   const evaluations = answers.map(ans => ({ question: ans.question, ...evaluateInterviewAnswer(ans.answer) }));
   const avgScore = averageInterviewScore(evaluations);
-  const finalColor = avgScore >= 80 ? c.green : avgScore >= 60 ? c.yellow : c.red;
+  const finalColor = scoreColor(avgScore);
 
-  console.log(`Overall Readiness: ${finalColor}${avgScore} / 100${c.reset}`);
+  console.log(`Answer structure: ${finalColor}${avgScore} / 100${c.reset}`);
   evaluations.forEach((ev, i) => {
     console.log(`  • Q${i+1} : Score: ${ev.score}% | Feedback: ${ev.feedback.join(' | ')}`);
   });
   console.log('');
 
-  try {
-    const { updateLocalProfileScore } = await import('../dashboard/profile-manager.js');
-    updateLocalProfileScore('interview_score', avgScore);
-  } catch (e) {}
+  const { updateLocalProfileScore } = await import('../dashboard/profile-manager.js');
+  updateLocalProfileScore('interview_score', avgScore);
 }
+
+export { averageInterviewScore, evaluateInterviewAnswer };

@@ -1,104 +1,52 @@
 // packages/security/safe-logger.ts
 
-/**
- * Normalizes log inputs to prevent log injection and log forging.
- * Strips out carriage returns (CR), line feeds (LF), tabs, ANSI escape sequences,
- * and Unicode control characters.
- */
+const SECRET_KEY_NAME = /pass(word|wd|phrase)?$|secret|api[-_]?key|authorization|cookie|jwt|token|bearer|credential|private[-_]?key/i;
+
+const SECRET_VALUES: [RegExp, string][] = [
+  [/\b(sk|gsk|xai|pplx|fw|rk|pk)[-_][A-Za-z0-9_-]{12,}/g, "[REDACTED]"],
+  [/\bAIza[A-Za-z0-9_-]{20,}/g, "[REDACTED]"],
+  [/\bgh[pousr]_[A-Za-z0-9]{20,}/g, "[REDACTED]"],
+  [/\bgithub_pat_[A-Za-z0-9_]{20,}/g, "[REDACTED]"],
+  [/\beyJ[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+/g, "[REDACTED]"],
+  [/(bearer\s+)[A-Za-z0-9._~+/=-]+/gi, "$1[REDACTED]"],
+  [/([?&](?:key|api_key|token)=)[^&\s]+/gi, "$1[REDACTED]"],
+  [/(postgres(?:ql)?:\/\/[^:\s]+:)[^@\s]+@/gi, "$1[REDACTED]@"],
+];
+
+/** Keeps a value on one line so it cannot forge extra log entries. */
 export function sanitizeLogContent(content: string): string {
-  if (typeof content !== "string") return "";
-  
   return content
-    // Strip ANSI escape sequences (e.g. terminal colors)
     .replace(/[\u001b\u009b][[()#;?]*(?:[0-9]{1,4}(?:;[0-9]{0,4})*)?[0-9A-ORZcf-nqry=><]/g, "")
-    // Strip carriage returns and line feeds to block log injection
-    .replace(/[\r\n]+/g, " ")
-    // Replace tabs with spaces
-    .replace(/\t/g, " ")
-    // Strip Unicode control characters and formatting characters
-    .replace(/[\x00-\x1F\x7F-\x9F\u200B-\u200D\uFEFF]/g, "")
-    // Trim extra spaces
-    .replace(/\s+/g, " ")
+    .replace(/[\u0000-\u001F\u007F-\u009F\u200B-\u200F\uFEFF]+/g, " ")
+    .replace(/ {2,}/g, " ")
     .trim();
 }
 
-/**
- * Scans strings and objects to redact credentials (passwords, cookies, JWTs, API keys).
- */
-export function redactSensitiveData(input: any): any {
+/** Replaces credentials in strings, and values stored under credential-like keys. */
+export function redactSensitiveData(input: unknown, depth = 0): unknown {
   if (typeof input === "string") {
-    return input
-      .replace(/(bearer\s+)[a-zA-Z0-9_\-\.]+/ig, "$1[REDACTED]")
-      .replace(/(api[-_]?key\s*[:=]\s*)['"]?[a-zA-Z0-9_\-\.]+['"]?/ig, "$1[REDACTED]")
-      .replace(/(password\s*[:=]\s*)['"]?[^'"]+['"]?/ig, "$1[REDACTED]")
-      .replace(/(secret\s*[:=]\s*)['"]?[a-zA-Z0-9_\-\.]+['"]?/ig, "$1[REDACTED]")
-      .replace(/(jwt\s*[:=]\s*)['"]?[a-zA-Z0-9_\-\.]+/ig, "$1[REDACTED]");
+    return SECRET_VALUES.reduce((text, [pattern, replacement]) => text.replace(pattern, replacement), input);
   }
-  
-  if (Array.isArray(input)) {
-    return input.map(redactSensitiveData);
+  if (input === null || typeof input !== "object" || depth > 5) return input;
+  if (input instanceof Error) {
+    return { name: input.name, message: redactSensitiveData(input.message) };
   }
-  
-  if (input !== null && typeof input === "object") {
-    const redacted: Record<string, any> = {};
-    const sensitiveKeys = [
-      "password", "passwd", "secret", "apikey", "api_key", "authorization", 
-      "cookie", "jwt", "token", "bearer", "sessionid", "session_id", "sk_", "key"
-    ];
-    
-    for (const [key, val] of Object.entries(input)) {
-      const lowerKey = key.toLowerCase();
-      let isSensitive = false;
-      for (const sk of sensitiveKeys) {
-        if (lowerKey.includes(sk)) {
-          isSensitive = true;
-          break;
-        }
-      }
-      
-      if (isSensitive) {
-        redacted[key] = "[REDACTED]";
-      } else {
-        redacted[key] = redactSensitiveData(val);
-      }
-    }
-    return redacted;
-  }
-  
-  return input;
+  if (Array.isArray(input)) return input.map((item) => redactSensitiveData(item, depth + 1));
+  return Object.fromEntries(
+    Object.entries(input).map(([key, value]) => [
+      key,
+      SECRET_KEY_NAME.test(key) ? "[REDACTED]" : redactSensitiveData(value, depth + 1),
+    ])
+  );
+}
+
+function clean(value: unknown): unknown {
+  const redacted = redactSensitiveData(value);
+  return typeof redacted === "string" ? sanitizeLogContent(redacted) : redacted;
 }
 
 export const safeLogger = {
-  info(message: string, ...args: any[]) {
-    const cleanMsg = redactSensitiveData(sanitizeLogContent(message));
-    const cleanArgs = args.map(a => {
-      const redacted = redactSensitiveData(a);
-      return typeof redacted === "string" ? sanitizeLogContent(redacted) : redacted;
-    });
-    console.info(cleanMsg, ...cleanArgs);
-  },
-  warn(message: string, ...args: any[]) {
-    const cleanMsg = redactSensitiveData(sanitizeLogContent(message));
-    const cleanArgs = args.map(a => {
-      const redacted = redactSensitiveData(a);
-      return typeof redacted === "string" ? sanitizeLogContent(redacted) : redacted;
-    });
-    console.warn(cleanMsg, ...cleanArgs);
-  },
-  error(message: string, ...args: any[]) {
-    const cleanMsg = redactSensitiveData(sanitizeLogContent(message));
-    const cleanArgs = args.map(a => {
-      const redacted = redactSensitiveData(a);
-      return typeof redacted === "string" ? sanitizeLogContent(redacted) : redacted;
-    });
-    console.error(cleanMsg, ...cleanArgs);
-  },
-  log(message: string, ...args: any[]) {
-    const cleanMsg = redactSensitiveData(sanitizeLogContent(message));
-    const cleanArgs = args.map(a => {
-      const redacted = redactSensitiveData(a);
-      return typeof redacted === "string" ? sanitizeLogContent(redacted) : redacted;
-    });
-    console.log(cleanMsg, ...cleanArgs);
-  }
+  info: (message: string, ...args: unknown[]) => console.info(clean(message), ...args.map(clean)),
+  warn: (message: string, ...args: unknown[]) => console.warn(clean(message), ...args.map(clean)),
+  error: (message: string, ...args: unknown[]) => console.error(clean(message), ...args.map(clean)),
 };

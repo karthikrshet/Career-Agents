@@ -1,65 +1,83 @@
 // packages/security/providers.ts
+// Hosts the server may call. Everything here is fixed in code or set by the operator
+// through environment variables; request input never adds a host.
 
 export const PROVIDER_DOMAINS: Record<string, string[]> = {
   openai: ["api.openai.com"],
   anthropic: ["api.anthropic.com"],
-  claude: ["api.anthropic.com"],
   gemini: ["generativelanguage.googleapis.com"],
   groq: ["api.groq.com"],
   openrouter: ["openrouter.ai"],
   deepseek: ["api.deepseek.com"],
   together: ["api.together.xyz"],
   mistral: ["api.mistral.ai"],
-  cohere: ["api.cohere.ai"],
-  github: ["api.github.com"],
+  cohere: ["api.cohere.ai", "api.cohere.com"],
   fireworks: ["api.fireworks.ai"],
   perplexity: ["api.perplexity.ai"],
   xai: ["api.x.ai"],
   ai21: ["api.ai21.com"],
-  piston: ["emkc.org"],
+  github: ["api.github.com", "github.com"],
+  leetcode: ["leetcode.com"],
+  search: ["html.duckduckgo.com"],
+  jobs: [
+    "remotive.com",
+    "www.arbeitnow.com",
+    "remoteok.com",
+    "himalayas.app",
+    "boards-api.greenhouse.io",
+    "api.lever.co",
+    "api.ashbyhq.com",
+    "apply.workable.com",
+    "api.smartrecruiters.com",
+  ],
 };
 
-export const PROVIDER_ENDPOINTS = {
-  openai: "https://api.openai.com/v1/chat/completions",
-  anthropic: "https://api.anthropic.com/v1/messages",
-  claude: "https://api.anthropic.com/v1/messages",
-  gemini: "https://generativelanguage.googleapis.com/v1beta",
-  groq: "https://api.groq.com/openai/v1/chat/completions",
-  openrouter: "https://openrouter.ai/api/v1/chat/completions",
-  deepseek: "https://api.deepseek.com/chat/completions",
-  together: "https://api.together.xyz/v1/chat/completions",
-  mistral: "https://api.mistral.ai/v1/chat/completions",
-  cohere: "https://api.cohere.ai/v1/chat/completions",
-  ollama: "http://localhost:11434/v1/chat/completions",
-  lmstudio: "http://localhost:1234/v1/chat/completions",
-  fireworks: "https://api.fireworks.ai/inference/v1/chat/completions",
-  perplexity: "https://api.perplexity.ai/chat/completions",
-  xai: "https://api.x.ai/v1/chat/completions",
-  ai21: "https://api.ai21.com/studio/v1/chat/completions",
-};
+const ALIASES: Record<string, string> = { claude: "anthropic", grok: "xai" };
+
+/** Providers that run on the operator's own machine and may use http://localhost. */
+export const LOCAL_PROVIDERS = new Set(["ollama", "lmstudio"]);
+
+const LOCAL_HOSTS = new Set(["localhost", "127.0.0.1", "[::1]", "::1", "host.docker.internal"]);
+
+function hostFromEnv(name: string): string | null {
+  const value = process.env[name];
+  if (!value) return null;
+  try {
+    return new URL(value).hostname.toLowerCase();
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * Local AI servers are reachable only in development or when the operator opts in.
+ * On a hosted deployment "localhost" is the server itself, not the visitor's machine.
+ */
+export function localProvidersEnabled(): boolean {
+  if (process.env.ALLOW_LOCAL_PROVIDERS) return process.env.ALLOW_LOCAL_PROVIDERS === "true";
+  return process.env.NODE_ENV !== "production";
+}
 
 export function validateProviderHost(hostname: string, provider: string): boolean {
-  const normalizedProvider = provider.toLowerCase();
-  
-  if (normalizedProvider === "azure") {
-    // Matches resource.openai.azure.com
-    return hostname.endsWith(".openai.azure.com");
-  }
-  
-  if (normalizedProvider === "ollama" || normalizedProvider === "lmstudio") {
-    // Only allow local access
-    return hostname === "localhost" || hostname === "127.0.0.1" || hostname === "::1";
-  }
+  const host = hostname.toLowerCase();
+  const id = ALIASES[provider.toLowerCase()] || provider.toLowerCase();
 
-  if (normalizedProvider === "openai-compat" || normalizedProvider === "custom") {
-    // We allow any public host since SSRF rebinding check resolves host and checks for private IP subnets
-    return true;
+  if (id === "azure") {
+    return host.endsWith(".openai.azure.com") || host.endsWith(".services.ai.azure.com");
   }
-  
-  const allowed = PROVIDER_DOMAINS[normalizedProvider];
-  if (!allowed) {
-    return false;
+  if (LOCAL_PROVIDERS.has(id)) {
+    if (!localProvidersEnabled()) return false;
+    const configured = hostFromEnv(id === "ollama" ? "OLLAMA_BASE_URL" : "LMSTUDIO_BASE_URL");
+    return LOCAL_HOSTS.has(host) || (configured !== null && host === configured);
   }
-  
-  return allowed.includes(hostname);
+  // Code runners are self-hosted, so their host comes from the operator's environment.
+  if (id === "judge0") return host === hostFromEnv("JUDGE0_API_URL");
+  if (id === "piston") return host === hostFromEnv("PISTON_API_URL");
+
+  return PROVIDER_DOMAINS[id]?.includes(host) ?? false;
+}
+
+/** Runners an operator hosts privately may live on plain HTTP or a private address. */
+export function isOperatorHost(provider?: string): boolean {
+  return provider === "judge0" || provider === "piston" || (!!provider && LOCAL_PROVIDERS.has(provider));
 }

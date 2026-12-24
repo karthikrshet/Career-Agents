@@ -5,6 +5,52 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [19.0.0] - 2026-12-24
+
+A rebuild of the whole project. Results now come from your input or a live source, never from sample data.
+
+### Changed
+
+- **Website:** rebuilt on Next.js 16 and React 19. It works without an account or any setting. Data from version 18 is carried over, except scores, because some of them were made up.
+- **Resume checks:** one scorer for the website, the command line, the MCP server and the browser extension. Rewrites point out every number that was not in the original.
+- **MCP server:** 36 tools with checked input, 167 prompts, and files written only inside its own folder. The old tool names still work.
+- **Command line:** rewritten. `resume save` keeps your resume, so the other commands do not ask for it again.
+- **Browser extension:** rewritten. It reads a page only when you click the icon, and no longer asks for access to every website.
+- **VS Code extension:** works offline, for nine assistants, and adds the MCP server to Copilot.
+- **Library:** `import from 'career-agents'` has types and works offline.
+- Node.js 22 or newer is needed.
+
+### Added
+
+- Live job search on Remotive, Arbeitnow, RemoteOK and Himalayas, and on company pages at Greenhouse, Lever, Ashby, Workable and SmartRecruiters.
+- A check whether a posting is still open.
+- 20 coding problems with tests that run in the browser, in JavaScript, TypeScript and Python.
+- `career-agents use <agent> <tool>` for Claude Code, Cursor, Copilot, Codex, Gemini CLI, Windsurf, OpenCode, Qwen Code and Aider.
+- Accounts with password reset, export and deletion, and tokens for the browser extension.
+- Backups of everything saved in the browser.
+- Light theme, search with Ctrl K, and pages that work on a phone.
+- Tests for all parts, including a real browser, and a Docker setup.
+
+### Fixed
+
+- Eleven agents had descriptions that were cut off.
+- PDF resumes came out with words joined and lines in the wrong order.
+- The app icons were empty squares.
+
+### Security
+
+- Requests to other sites cannot reach private networks, also not through redirects or DNS changes.
+- One person's applications can no longer be read or changed by another.
+- A new password signs out every other device.
+- Text from resumes and job postings is escaped in HTML, LaTeX, CSV and Excel files.
+- AI keys do not appear in errors or logs. An old service worker that kept copies of API answers removes itself.
+- Packages with known vulnerabilities are gone.
+
+### Removed
+
+- Pages and features that showed invented data: testimonials, success stories, careers, enterprise and pricing pages, the demo cockpit, telemetry, and simulated AI answers.
+- Duplicate and outdated documents. They are in the git history.
+
 ## [18.2.0] - 2026-09-29
 
 ### Fixed

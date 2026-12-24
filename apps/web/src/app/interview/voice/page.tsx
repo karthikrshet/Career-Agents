@@ -1,19 +1,9 @@
-"use client";
+import type { Metadata } from "next";
+import { InterviewRunner } from "@/components/interview/runner";
+import { Page } from "@/components/app/page";
 
-import React from "react";
-import { Topbar } from "@/components/layout/topbar";
-import { VoiceInterviewShell } from "@/components/interview/voice/VoiceInterviewShell";
+export const metadata: Metadata = { title: "Voice interview" };
 
 export default function VoiceInterviewPage() {
-  return (
-    <div className="flex flex-col w-full min-h-screen bg-[#03060f] text-slate-100 font-sans">
-      <Topbar
-        title="AI Voice Agent Lab v1.0"
-        subtitle="Practice real-time spoken technical, DSA, and behavioral mock interviews with 167 specialized AI interviewers"
-      />
-      <div className="flex-1 p-3 sm:p-5 w-full">
-        <VoiceInterviewShell />
-      </div>
-    </div>
-  );
+  return <Page title="Voice interview" description="Questions are read out and you answer by speaking. Your browser turns speech into text, and may use its maker's online service to do it."><InterviewRunner voice /></Page>;
 }

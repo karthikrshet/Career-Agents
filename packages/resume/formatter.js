@@ -21,16 +21,3 @@ export function alignDate(duration) {
   // Convert standard date ranges (e.g. 2021-2023 to 2021 - 2023)
   return duration.replace(/\s*-\s*/, ' - ').trim();
 }
-
-export function formatHeader(header, format = 'pipe') {
-  if (!header) return '';
-  const { name, phone, email, linkedin, github } = header;
-  const parts = [];
-  if (phone) parts.push(phone);
-  if (email) parts.push(email);
-  if (linkedin) parts.push(linkedin);
-  if (github) parts.push(github);
-
-  const delimiter = format === 'pipe' ? ' | ' : ' • ';
-  return `# ${name}\n${parts.join(delimiter)}`;
-}

@@ -1,42 +1,36 @@
 {
   "name": "career-agents-vscode",
-  "displayName": "Career-Agents Integration",
-  "description": "Exposes Career-Agents search, run, and terminal prompt injection directly inside VS Code, Cursor, and Windsurf.",
-  "version": "0.1.0",
+  "displayName": "Career Agents",
+  "description": "Add job search, resume and interview specialists to Copilot, Claude Code, Cursor and other coding assistants in this project.",
+  "version": "19.0.0",
   "publisher": "kartikrshet",
-  "engines": {
-    "vscode": "^1.75.0"
-  },
-  "categories": [
-    "Other"
-  ],
-  "activationEvents": [
-    "onCommand:career-agents.search",
-    "onCommand:career-agents.inject"
-  ],
-  "main": "./out/extension.js",
+  "license": "MIT",
+  "private": true,
+  "icon": "icon.png",
+  "repository": { "type": "git", "url": "https://github.com/karthikrshet/Career-Agents.git", "directory": "vscode-extension" },
+  "engines": { "vscode": "^1.101.0" },
+  "categories": ["AI", "Chat"],
+  "keywords": ["resume", "interview", "career", "agents", "mcp"],
+  "main": "./dist/extension.js",
+  "files": ["dist", "icon.png", "README.md", "LICENSE"],
+  "activationEvents": [],
   "contributes": {
     "commands": [
-      {
-        "command": "career-agents.search",
-        "title": "Career-Agents: Search AI Catalog",
-        "category": "Career Agents"
-      },
-      {
-        "command": "career-agents.inject",
-        "title": "Career-Agents: Inject Agent prompt into Workspace Rules",
-        "category": "Career Agents"
-      }
+      { "command": "careerAgents.open", "title": "Open an Agent", "category": "Career Agents" },
+      { "command": "careerAgents.add", "title": "Add an Agent to This Project", "category": "Career Agents" }
     ],
-    "configuration": {
-      "title": "Career-Agents Settings",
-      "properties": {
-        "careerAgents.apiUrl": {
-          "type": "string",
-          "default": "https://career-agents.dev",
-          "description": "Target server URL for fetching AI agents catalog."
-        }
-      }
-    }
+    "mcpServerDefinitionProviders": [{ "id": "careerAgents.mcp", "label": "Career Agents" }]
+  },
+  "scripts": {
+    "build": "node build.js",
+    "type-check": "tsc --noEmit",
+    "package": "npm run build && vsce package --no-dependencies"
+  },
+  "devDependencies": {
+    "@types/node": "^22.0.0",
+    "@types/vscode": "1.101.0",
+    "@vscode/vsce": "^3.9.2",
+    "esbuild": "^0.28.2",
+    "typescript": "^5.4.5"
   }
 }

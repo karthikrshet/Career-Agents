@@ -1,33 +1,55 @@
-/**
- * Career-Agents Pipeline · Strategic 3-Paragraph Cover Letter Generator
- * Copyright (c) 2026 Karthik Rajesh Shet · MIT License
- */
+/** Career-Agents Pipeline · cover letter drafts built from the candidate's own resume. */
+import { skillSet } from '../core/skills.js';
+import { hasNumber, matchResumeToJob, normalizeResume } from '../resume/analyze.js';
+
+const joinList = (items) => (items.length < 2 ? items.join('') : `${items.slice(0, -1).join(', ')} and ${items.at(-1)}`);
+
+/** The resume bullets that say most about this job. Numbers and shared skills rank higher. */
+export function pickHighlights(resume, jobDescription = '', count = 2) {
+  const wanted = jobDescription ? skillSet(jobDescription) : new Set();
+  return [...resume.experience.map((job) => ({ place: job.company, bullets: job.bullets })), ...resume.projects.map((project) => ({ place: project.name, bullets: project.bullets }))]
+    .flatMap(({ place, bullets }) => bullets.map((bullet) => ({
+      place,
+      bullet,
+      score: [...skillSet(bullet)].filter((skill) => wanted.has(skill)).length * 2 + (hasNumber(bullet) ? 3 : 0)
+    })))
+    .filter((item) => item.score > 0)
+    .sort((a, b) => b.score - a.score)
+    .slice(0, count);
+}
 
 export class CoverLetterBuilder {
-  /**
-   * Generate an ATS-aligned, strategic 3-paragraph executive cover letter tailored to a role.
-   */
-  static generateCoverLetter({ candidate = {}, jobTitle = 'Software Engineer', companyName = 'Target Company', highlights = [], targetFocus = '' }) {
-    const candidateName = candidate.name || 'Candidate Name';
-    const email = candidate.email || 'candidate@example.com';
-    const phone = candidate.phone || '';
-    const date = new Date().toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' });
+  /** Facts that are not in the resume are left as [placeholders]. */
+  static generateCoverLetter({ candidate = {}, jobTitle = '', companyName = '', jobDescription = '', highlights = [], whyCompany = '' } = {}) {
+    const resume = normalizeResume(candidate.header ? candidate : { ...candidate, header: candidate });
+    const name = resume.header.name || '[Your name]';
+    const title = jobTitle || '[job title]';
+    const company = companyName || '[company]';
+    const match = jobDescription ? matchResumeToJob(resume, jobDescription) : null;
+    const strengths = (match ? match.matched : resume.skills).slice(0, 4);
+    const current = resume.experience[0];
+    const background = current?.role ? `I am ${/^[aeiou]/i.test(current.role) ? 'an' : 'a'} ${current.role}${current.company ? ` at ${current.company}` : ''}` : 'I am [your current role]';
+    const evidence = highlights.length
+      ? highlights.map((item) => `- ${item}`)
+      : pickHighlights(resume, jobDescription, 3).map((item) => `- ${item.bullet.replace(/[.\s]+$/, '')}${item.place ? ` (${item.place})` : ''}`);
 
-    const focusText = targetFocus ? ` specifically around ${targetFocus},` : '';
-    const evidenceText = highlights.length > 0
-      ? ` In my recent work, I ${highlights.join('; additionally, I ')}.`
-      : ' Throughout my career, I have prioritized high-throughput system reliability, clean domain modeling, and cross-functional velocity.';
-
-    // Paragraph 1: Opening & Role Alignment
-    const p1 = `I am writing to express my strong interest in the ${jobTitle} role at ${companyName}. Having closely tracked ${companyName}'s engineering milestones, I am eager to bring my background in distributed systems and scalable infrastructure${focusText} to your engineering team.`;
-
-    // Paragraph 2: Core Technical Evidence & Proven Impact
-    const p2 = `My technical background centers on designing robust, production-grade systems that deliver measurable performance improvements and business impact.${evidenceText} My experience aligns directly with the architectural rigor and high engineering bar required for this position.`;
-
-    // Paragraph 3: Closing & Call-to-Action
-    const p3 = `What excites me most about ${companyName} is your commitment to technical innovation and operational excellence. I would welcome the opportunity to discuss how my technical expertise can accelerate your team's upcoming product roadmap. Thank you for your time and consideration.`;
-
-    return `${candidateName}\n${email}${phone ? ` • ${phone}` : ''}\n${date}\n\nDear Hiring Team at ${companyName},\n\n${p1}\n\n${p2}\n\n${p3}\n\nSincerely,\n${candidateName}`;
+    return [
+      name,
+      [resume.header.email, resume.header.phone, resume.header.linkedin || resume.header.website].filter(Boolean).join(' | ') || '[email] | [phone]',
+      '',
+      `Dear ${company} hiring team,`,
+      '',
+      `I am applying for the ${title} role. ${background}${strengths.length ? `, and I work with ${joinList(strengths)}` : ''}.`,
+      '',
+      'The work most relevant to this role:',
+      ...(evidence.length ? evidence : ['- [An achievement that matches the job, with a number]', '- [A second one]']),
+      '',
+      whyCompany || `[Why ${company}: one specific thing about its product, team or problem that you want to work on.]`,
+      '',
+      'I would be glad to talk through any of this. Thank you for reading.',
+      '',
+      name
+    ].join('\n');
   }
 }
 

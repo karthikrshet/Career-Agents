@@ -1,0 +1,8 @@
+blank_issues_enabled: true
+contact_links:
+  - name: A security problem
+    url: https://github.com/karthikrshet/Career-Agents/security/advisories/new
+    about: Please report it privately.
+  - name: How to use it
+    url: https://github.com/karthikrshet/Career-Agents/blob/main/docs/README.md
+    about: The documentation.

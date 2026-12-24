@@ -1,0 +1,11 @@
+.git
+.github
+**/node_modules
+**/.next
+**/dist
+**/.env
+**/.env.*
+!**/.env.example
+**/test-results
+docs
+exports

@@ -1,5 +1,8 @@
-import fs from 'fs';
-import path from 'path';
+/** Compares a resume with the keywords a company's engineering postings tend to use. */
+import { countMentions } from '../core/skills.js';
+import { resumeToText } from './parse.js';
+import { parseResumeFile } from './file-parser.js';
+import { c, fail, scoreColor } from '../core/output.js';
 
 const FAANG_RUBRICS = {
   google: {
@@ -84,92 +87,30 @@ const FAANG_RUBRICS = {
   }
 };
 
+export const FAANG_COMPANIES = Object.keys(FAANG_RUBRICS);
+
 export function evaluateFaangReadiness(resumeData, companyKey) {
-  const normKey = companyKey.toLowerCase();
-  const rubric = FAANG_RUBRICS[normKey];
-  if (!rubric) return null;
-
-  const resumeText = JSON.stringify(resumeData).toLowerCase();
-  const resumeSkills = (resumeData.skills || []).map(s => s.toLowerCase());
-
-  const matchedKeywords = [];
-  const missingKeywords = [];
-
-  rubric.keywords.forEach(kw => {
-    const escaped = kw.replace(/[-/\\^$*+?.()|[\]{}]/g, '\\$&');
-    const wordPattern = new RegExp(`(?<![A-Za-z0-9#+])${escaped}(?![A-Za-z0-9#+])`, 'i');
-    if (resumeSkills.includes(kw) || wordPattern.test(resumeText)) {
-      matchedKeywords.push(kw);
-    } else {
-      missingKeywords.push(kw);
-    }
-  });
-
-  // Calculate readiness score
-  const matchRatio = matchedKeywords.length / rubric.keywords.length;
-  const readinessScore = Math.min(100, Math.round(50 + (matchRatio * 50)));
-
+  const id = String(companyKey || '').toLowerCase().trim();
+  if (!Object.hasOwn(FAANG_RUBRICS, id)) return null;
+  const rubric = FAANG_RUBRICS[id];
+  const text = resumeToText(resumeData);
+  const matchedKeywords = rubric.keywords.filter((keyword) => countMentions(text, keyword) > 0);
   return {
     companyName: rubric.name,
-    readinessScore,
+    readinessScore: Math.round((matchedKeywords.length / rubric.keywords.length) * 100),
     matchedKeywords,
-    missingKeywords,
+    missingKeywords: rubric.keywords.filter((keyword) => !matchedKeywords.includes(keyword)),
     tips: rubric.tips
   };
 }
 
-export function runFaangCLI(filePath, companyKey) {
-  const c = {
-    reset: '\x1b[0m',
-    bold: '\x1b[1m',
-    green: '\x1b[32m',
-    cyan: '\x1b[36m',
-    yellow: '\x1b[33m',
-    red: '\x1b[31m',
-    gray: '\x1b[90m'
-  };
-
-  if (!filePath || !companyKey) {
-    console.error(`${c.red}Usage: career-agents resume faang <resume-json-path> <company-id>${c.reset}`);
-    console.error(`Supported companies: ${Object.keys(FAANG_RUBRICS).join(', ')}`);
-    return;
-  }
-
-  const resolved = path.resolve(filePath);
-  if (!fs.existsSync(resolved)) {
-    console.error(`${c.red}Resume file not found: ${filePath}${c.reset}`);
-    return;
-  }
-
-  const normCompany = companyKey.toLowerCase();
-  if (!FAANG_RUBRICS[normCompany]) {
-    console.error(`${c.red}Unsupported company '${companyKey}'. Available: ${Object.keys(FAANG_RUBRICS).join(', ')}${c.reset}`);
-    return;
-  }
-
-  try {
-    const resumeData = JSON.parse(fs.readFileSync(resolved, 'utf8'));
-    const evaluation = evaluateFaangReadiness(resumeData, normCompany);
-
-    if (!evaluation) {
-      console.error(`${c.red}Failed to run FAANG optimization audit.${c.reset}`);
-      return;
-    }
-
-    console.log(`\n${c.bold}=== FAANG LAUNCH READINESS AUDIT ===${c.reset}`);
-    console.log("Target Company: " + c.cyan + evaluation.companyName + c.reset + "\n");
-
-    const scoreColor = evaluation.readinessScore >= 85 ? c.green : evaluation.readinessScore >= 65 ? c.yellow : c.red;
-    console.log("  " + c.bold + "READINESS INDEX: " + scoreColor + evaluation.readinessScore + " / 100" + c.reset);
-    console.log(`  ----------------------------------`);
-    console.log("  • Matched Indicators: " + c.green + (evaluation.matchedKeywords.join(', ') || 'None') + c.reset);
-    console.log("  • Missing Indicators: " + c.red + (evaluation.missingKeywords.join(', ') || 'None') + c.reset + "\n");
-
-    console.log(`${c.bold}Suggested Interview Optimization Tips:${c.reset}`);
-    evaluation.tips.forEach(t => console.log(`  • ${t}`));
-    console.log('');
-
-  } catch (err) {
-    console.error(`${c.red}Error parsing resume or running FAANG audit: ${err.message}${c.reset}`);
-  }
+export async function runFaangCLI(file, company) {
+  if (!file || !company) return fail(`Usage: career-agents resume faang <resume-file> <company>\nCompanies: ${FAANG_COMPANIES.join(', ')}`);
+  const result = evaluateFaangReadiness(await parseResumeFile(file), company);
+  if (!result) return fail(`No profile for "${company}". Available: ${FAANG_COMPANIES.join(', ')}`);
+  console.log(`\n${c.bold}${result.companyName}: ${scoreColor(result.readinessScore)}${result.readinessScore}% of the usual keywords${c.reset}\n`);
+  console.log(`  Found:   ${result.matchedKeywords.join(', ') || 'none'}`);
+  console.log(`  Missing: ${result.missingKeywords.join(', ') || 'none'}\n`);
+  result.tips.forEach((tip) => console.log(`  - ${tip}`));
+  console.log();
 }

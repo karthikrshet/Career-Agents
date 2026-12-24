@@ -1606,9 +1606,29 @@
       "type": "agent"
     },
     {
+      "id": "skill-self-assessment",
+      "name": "Self Assessment",
+      "type": "skill"
+    },
+    {
+      "id": "skill-performance-reviews",
+      "name": "Performance Reviews",
+      "type": "skill"
+    },
+    {
+      "id": "skill-feedback",
+      "name": "Feedback",
+      "type": "skill"
+    },
+    {
       "id": "career-risk-assessor",
       "name": "Career Risk Assessor",
       "type": "agent"
+    },
+    {
+      "id": "skill-risk-assessment",
+      "name": "Risk Assessment",
+      "type": "skill"
     },
     {
       "id": "executive-presence-coach",
@@ -1616,9 +1636,34 @@
       "type": "agent"
     },
     {
+      "id": "skill-leadership",
+      "name": "Leadership",
+      "type": "skill"
+    },
+    {
+      "id": "skill-communication",
+      "name": "Communication",
+      "type": "skill"
+    },
+    {
+      "id": "skill-stakeholder-management",
+      "name": "Stakeholder Management",
+      "type": "skill"
+    },
+    {
       "id": "graduate-school-vs-industry-advisor",
       "name": "Graduate School vs. Industry Advisor",
       "type": "agent"
+    },
+    {
+      "id": "skill-education-planning",
+      "name": "Education Planning",
+      "type": "skill"
+    },
+    {
+      "id": "skill-decision-making",
+      "name": "Decision Making",
+      "type": "skill"
     },
     {
       "id": "international-job-search-coach",
@@ -1626,9 +1671,29 @@
       "type": "agent"
     },
     {
+      "id": "skill-international-job-search",
+      "name": "International Job Search",
+      "type": "skill"
+    },
+    {
+      "id": "skill-visa-planning",
+      "name": "Visa Planning",
+      "type": "skill"
+    },
+    {
+      "id": "skill-relocation",
+      "name": "Relocation",
+      "type": "skill"
+    },
+    {
       "id": "promotion-readiness-coach",
       "name": "Promotion Readiness Coach",
       "type": "agent"
+    },
+    {
+      "id": "skill-promotion",
+      "name": "Promotion",
+      "type": "skill"
     },
     {
       "id": "relocation-strategy-advisor",
@@ -1636,9 +1701,29 @@
       "type": "agent"
     },
     {
+      "id": "skill-compensation",
+      "name": "Compensation",
+      "type": "skill"
+    },
+    {
+      "id": "skill-cost-of-living",
+      "name": "Cost of Living",
+      "type": "skill"
+    },
+    {
       "id": "achievement-quantification-coach",
       "name": "Achievement Quantification Coach",
       "type": "agent"
+    },
+    {
+      "id": "skill-metrics",
+      "name": "Metrics",
+      "type": "skill"
+    },
+    {
+      "id": "skill-achievements",
+      "name": "Achievements",
+      "type": "skill"
     },
     {
       "id": "resume-bullet-generator",
@@ -1646,14 +1731,44 @@
       "type": "agent"
     },
     {
+      "id": "skill-ats",
+      "name": "ATS",
+      "type": "skill"
+    },
+    {
+      "id": "skill-action-verbs",
+      "name": "Action Verbs",
+      "type": "skill"
+    },
+    {
       "id": "resume-gap-strategist",
       "name": "Resume Gap Strategist",
       "type": "agent"
     },
     {
+      "id": "skill-career-breaks",
+      "name": "Career Breaks",
+      "type": "skill"
+    },
+    {
+      "id": "skill-career-narrative",
+      "name": "Career Narrative",
+      "type": "skill"
+    },
+    {
       "id": "technical-project-positioning-advisor",
       "name": "Technical Project Positioning Advisor",
       "type": "agent"
+    },
+    {
+      "id": "skill-portfolio",
+      "name": "Portfolio",
+      "type": "skill"
+    },
+    {
+      "id": "skill-technical-projects",
+      "name": "Technical Projects",
+      "type": "skill"
     },
     {
       "id": "voice-mock-interviewer",
@@ -9913,9 +10028,64 @@
       "relation": "belongs_to_division"
     },
     {
+      "source": "performance-review-advisor",
+      "target": "skill-self-assessment",
+      "relation": "requires_skill"
+    },
+    {
+      "source": "performance-review-advisor",
+      "target": "skill-performance-reviews",
+      "relation": "requires_skill"
+    },
+    {
+      "source": "performance-review-advisor",
+      "target": "skill-career-growth",
+      "relation": "requires_skill"
+    },
+    {
+      "source": "performance-review-advisor",
+      "target": "skill-feedback",
+      "relation": "requires_skill"
+    },
+    {
+      "source": "performance-review-advisor",
+      "target": "promotion-readiness-coach",
+      "relation": "related_to_agent"
+    },
+    {
+      "source": "performance-review-advisor",
+      "target": "career-accountability-coach",
+      "relation": "related_to_agent"
+    },
+    {
       "source": "career-risk-assessor",
       "target": "career",
       "relation": "belongs_to_division"
+    },
+    {
+      "source": "career-risk-assessor",
+      "target": "skill-career-strategy",
+      "relation": "requires_skill"
+    },
+    {
+      "source": "career-risk-assessor",
+      "target": "skill-risk-assessment",
+      "relation": "requires_skill"
+    },
+    {
+      "source": "career-risk-assessor",
+      "target": "skill-career-growth",
+      "relation": "requires_skill"
+    },
+    {
+      "source": "career-risk-assessor",
+      "target": "career-roadmap-strategist",
+      "relation": "related_to_agent"
+    },
+    {
+      "source": "career-risk-assessor",
+      "target": "career-transition-coach",
+      "relation": "related_to_agent"
     },
     {
       "source": "executive-presence-coach",
@@ -9923,9 +10093,59 @@
       "relation": "belongs_to_division"
     },
     {
+      "source": "executive-presence-coach",
+      "target": "skill-leadership",
+      "relation": "requires_skill"
+    },
+    {
+      "source": "executive-presence-coach",
+      "target": "skill-communication",
+      "relation": "requires_skill"
+    },
+    {
+      "source": "executive-presence-coach",
+      "target": "skill-stakeholder-management",
+      "relation": "requires_skill"
+    },
+    {
+      "source": "executive-presence-coach",
+      "target": "leadership-interview-coach",
+      "relation": "related_to_agent"
+    },
+    {
+      "source": "executive-presence-coach",
+      "target": "executive-job-search-coach",
+      "relation": "related_to_agent"
+    },
+    {
       "source": "graduate-school-vs-industry-advisor",
       "target": "career",
       "relation": "belongs_to_division"
+    },
+    {
+      "source": "graduate-school-vs-industry-advisor",
+      "target": "skill-career-strategy",
+      "relation": "requires_skill"
+    },
+    {
+      "source": "graduate-school-vs-industry-advisor",
+      "target": "skill-education-planning",
+      "relation": "requires_skill"
+    },
+    {
+      "source": "graduate-school-vs-industry-advisor",
+      "target": "skill-decision-making",
+      "relation": "requires_skill"
+    },
+    {
+      "source": "graduate-school-vs-industry-advisor",
+      "target": "graduate-career-advisor",
+      "relation": "related_to_agent"
+    },
+    {
+      "source": "graduate-school-vs-industry-advisor",
+      "target": "career-roadmap-strategist",
+      "relation": "related_to_agent"
     },
     {
       "source": "international-job-search-coach",
@@ -9933,9 +10153,59 @@
       "relation": "belongs_to_division"
     },
     {
+      "source": "international-job-search-coach",
+      "target": "skill-international-job-search",
+      "relation": "requires_skill"
+    },
+    {
+      "source": "international-job-search-coach",
+      "target": "skill-visa-planning",
+      "relation": "requires_skill"
+    },
+    {
+      "source": "international-job-search-coach",
+      "target": "skill-relocation",
+      "relation": "requires_skill"
+    },
+    {
+      "source": "international-job-search-coach",
+      "target": "relocation-strategy-advisor",
+      "relation": "related_to_agent"
+    },
+    {
+      "source": "international-job-search-coach",
+      "target": "remote-work-advisor",
+      "relation": "related_to_agent"
+    },
+    {
       "source": "promotion-readiness-coach",
       "target": "career",
       "relation": "belongs_to_division"
+    },
+    {
+      "source": "promotion-readiness-coach",
+      "target": "skill-promotion",
+      "relation": "requires_skill"
+    },
+    {
+      "source": "promotion-readiness-coach",
+      "target": "skill-career-growth",
+      "relation": "requires_skill"
+    },
+    {
+      "source": "promotion-readiness-coach",
+      "target": "skill-leadership",
+      "relation": "requires_skill"
+    },
+    {
+      "source": "promotion-readiness-coach",
+      "target": "performance-review-advisor",
+      "relation": "related_to_agent"
+    },
+    {
+      "source": "promotion-readiness-coach",
+      "target": "executive-presence-coach",
+      "relation": "related_to_agent"
     },
     {
       "source": "relocation-strategy-advisor",
@@ -9943,9 +10213,59 @@
       "relation": "belongs_to_division"
     },
     {
+      "source": "relocation-strategy-advisor",
+      "target": "skill-relocation",
+      "relation": "requires_skill"
+    },
+    {
+      "source": "relocation-strategy-advisor",
+      "target": "skill-compensation",
+      "relation": "requires_skill"
+    },
+    {
+      "source": "relocation-strategy-advisor",
+      "target": "skill-cost-of-living",
+      "relation": "requires_skill"
+    },
+    {
+      "source": "relocation-strategy-advisor",
+      "target": "international-job-search-coach",
+      "relation": "related_to_agent"
+    },
+    {
+      "source": "relocation-strategy-advisor",
+      "target": "offer-evaluation-advisor",
+      "relation": "related_to_agent"
+    },
+    {
       "source": "achievement-quantification-coach",
       "target": "resume",
       "relation": "belongs_to_division"
+    },
+    {
+      "source": "achievement-quantification-coach",
+      "target": "skill-resume-writing",
+      "relation": "requires_skill"
+    },
+    {
+      "source": "achievement-quantification-coach",
+      "target": "skill-metrics",
+      "relation": "requires_skill"
+    },
+    {
+      "source": "achievement-quantification-coach",
+      "target": "skill-achievements",
+      "relation": "requires_skill"
+    },
+    {
+      "source": "achievement-quantification-coach",
+      "target": "resume-achievement-writer",
+      "relation": "related_to_agent"
+    },
+    {
+      "source": "achievement-quantification-coach",
+      "target": "resume-bullet-generator",
+      "relation": "related_to_agent"
     },
     {
       "source": "resume-bullet-generator",
@@ -9953,14 +10273,89 @@
       "relation": "belongs_to_division"
     },
     {
+      "source": "resume-bullet-generator",
+      "target": "skill-resume-writing",
+      "relation": "requires_skill"
+    },
+    {
+      "source": "resume-bullet-generator",
+      "target": "skill-ats",
+      "relation": "requires_skill"
+    },
+    {
+      "source": "resume-bullet-generator",
+      "target": "skill-action-verbs",
+      "relation": "requires_skill"
+    },
+    {
+      "source": "resume-bullet-generator",
+      "target": "achievement-quantification-coach",
+      "relation": "related_to_agent"
+    },
+    {
+      "source": "resume-bullet-generator",
+      "target": "resume-achievement-writer",
+      "relation": "related_to_agent"
+    },
+    {
       "source": "resume-gap-strategist",
       "target": "resume",
       "relation": "belongs_to_division"
     },
     {
+      "source": "resume-gap-strategist",
+      "target": "skill-resume-writing",
+      "relation": "requires_skill"
+    },
+    {
+      "source": "resume-gap-strategist",
+      "target": "skill-career-breaks",
+      "relation": "requires_skill"
+    },
+    {
+      "source": "resume-gap-strategist",
+      "target": "skill-career-narrative",
+      "relation": "requires_skill"
+    },
+    {
+      "source": "resume-gap-strategist",
+      "target": "returnship-coach",
+      "relation": "related_to_agent"
+    },
+    {
+      "source": "resume-gap-strategist",
+      "target": "resume-strategist",
+      "relation": "related_to_agent"
+    },
+    {
       "source": "technical-project-positioning-advisor",
       "target": "resume",
       "relation": "belongs_to_division"
+    },
+    {
+      "source": "technical-project-positioning-advisor",
+      "target": "skill-portfolio",
+      "relation": "requires_skill"
+    },
+    {
+      "source": "technical-project-positioning-advisor",
+      "target": "skill-technical-projects",
+      "relation": "requires_skill"
+    },
+    {
+      "source": "technical-project-positioning-advisor",
+      "target": "skill-resume-writing",
+      "relation": "requires_skill"
+    },
+    {
+      "source": "technical-project-positioning-advisor",
+      "target": "portfolio-reviewer",
+      "relation": "related_to_agent"
+    },
+    {
+      "source": "technical-project-positioning-advisor",
+      "target": "resume-strategist",
+      "relation": "related_to_agent"
     },
     {
       "source": "voice-mock-interviewer",

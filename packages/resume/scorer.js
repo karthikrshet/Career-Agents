@@ -1,177 +1,39 @@
-import fs from 'fs';
+/** `career-agents resume score`. */
 import path from 'path';
+import { analyzeResume } from './analyze.js';
+import { parseResumeFile } from './file-parser.js';
+import { c, fail, scoreColor } from '../core/output.js';
 
-const ACTION_VERBS = [
-  'designed', 'shipped', 'built', 'implemented', 'optimized', 'led', 'architected',
-  'reduced', 'increased', 'developed', 'collaborated', 'scaled', 'managed',
-  'refactored', 'integrated', 'delivered', 'automated', 'triage', 'migrated'
-];
+const quarter = (score) => Math.round(score / 4);
 
-export function scoreResumeData(data) {
+export function scoreResumeData(data, options) {
   if (!data) return null;
-
-  const recommendations = [];
-  let scoreFormatting = 0;
-  let scoreKeywords = 0;
-  let scoreExperience = 0;
-  let scoreImpact = 0;
-
-  // 1. Formatting & Section Completeness (Max 25)
-  const coreSections = ['header', 'summary', 'experience', 'skills', 'education'];
-  coreSections.forEach(s => {
-    if (data[s]) {
-      scoreFormatting += 5;
-    } else {
-      recommendations.push(`Add a missing core section: "${s}"`);
-    }
-  });
-
-  if (data.header) {
-    const contactKeys = ['phone', 'email', 'linkedin', 'github'];
-    contactKeys.forEach(k => {
-      if (!data.header[k]) {
-        recommendations.push(`Include "${k}" in the header contact details`);
-      }
-    });
-  }
-
-  // 2. Keywords & Skills Density (Max 25)
-  const skillsCount = data.skills ? data.skills.length : 0;
-  if (skillsCount === 0) {
-    recommendations.push('List your technical skills to improve ATS indexing score');
-  } else if (skillsCount < 5) {
-    scoreKeywords = skillsCount * 4;
-    recommendations.push('Expand your skills profile; include more tools and languages relevant to your role');
-  } else {
-    scoreKeywords = Math.min(25, 12 + (skillsCount * 1.5));
-  }
-
-  // 3. Experience Detail & Depth (Max 25)
-  if (!data.experience || data.experience.length === 0) {
-    recommendations.push('Add work experience bullets detailing previous deliverables');
-  } else {
-    const jobsCount = data.experience.length;
-    let totalBullets = 0;
-    data.experience.forEach(job => {
-      totalBullets += job.bullets ? job.bullets.length : 0;
-    });
-
-    const avgBullets = totalBullets / jobsCount;
-    if (avgBullets < 3) {
-      scoreExperience = Math.min(25, jobsCount * 6 + avgBullets * 3);
-      recommendations.push('Write at least 3 detailed accomplishment bullets for each job role');
-    } else {
-      scoreExperience = Math.min(25, 15 + (avgBullets * 2.5));
-    }
-  }
-
-  // 4. Impact Statements & Quantifiable Metrics (Max 25)
-  let metricBulletsCount = 0;
-  let actionVerbCount = 0;
-  let totalBulletsChecked = 0;
-
-  const checkText = (text) => {
-    totalBulletsChecked++;
-    if (/\b\d+\b|%|\$/.test(text)) {
-      metricBulletsCount++;
-    }
-    const words = text.toLowerCase().split(/\s+/);
-    if (words.some(w => ACTION_VERBS.includes(w))) {
-      actionVerbCount++;
-    }
-  };
-
-  if (data.experience) {
-    data.experience.forEach(job => {
-      if (job.bullets) job.bullets.forEach(checkText);
-    });
-  }
-  if (data.projects) {
-    data.projects.forEach(proj => {
-      if (proj.bullets) proj.bullets.forEach(checkText);
-    });
-  }
-
-  if (totalBulletsChecked > 0) {
-    const metricRatio = metricBulletsCount / totalBulletsChecked;
-    const verbRatio = actionVerbCount / totalBulletsChecked;
-
-    scoreImpact += Math.round(metricRatio * 15);
-    scoreImpact += Math.round(verbRatio * 10);
-
-    if (metricRatio < 0.4) {
-      recommendations.push('Quantify your impact. Add metrics (%, $, numbers) to at least 40% of your experience bullets');
-    }
-    if (verbRatio < 0.6) {
-      recommendations.push('Use strong, action-oriented verbs (e.g. designed, shipped, automated) at the start of your bullets');
-    }
-  } else {
-    recommendations.push('Ensure achievements list strong action verbs and quantified metric outcomes');
-  }
-
-  const overallScore = scoreFormatting + scoreKeywords + scoreExperience + scoreImpact;
-
+  const report = analyzeResume(data, options);
+  const { categoryScores: scores } = report;
   return {
-    overallScore,
+    overallScore: report.overallScore,
     subscores: {
-      formatting: scoreFormatting,
-      keywords: scoreKeywords,
-      experience: scoreExperience,
-      impact: scoreImpact
+      formatting: quarter((scores.contact + scores.structure + scores.length) / 3),
+      keywords: quarter(scores.keywords),
+      experience: quarter(scores.writing),
+      impact: quarter(scores.impact)
     },
-    recommendations: recommendations.length > 0 ? recommendations : ['Excellent! Your resume complies with high-performance ATS indexing rules.']
+    categoryScores: scores,
+    recommendations: report.recommendations.map((item) => item.message)
   };
 }
 
-export function runScorerCLI(filePath) {
-  const c = {
-    reset: '\x1b[0m',
-    bold: '\x1b[1m',
-    green: '\x1b[32m',
-    cyan: '\x1b[36m',
-    yellow: '\x1b[33m',
-    red: '\x1b[31m',
-    gray: '\x1b[90m'
-  };
-
-  if (!filePath) {
-    console.error(`${c.red}Usage: career-agents resume score <resume-json-path>${c.reset}`);
-    return;
-  }
-
-  const resolved = path.resolve(filePath);
-  if (!fs.existsSync(resolved)) {
-    console.error(`${c.red}Resume file not found: ${filePath}${c.reset}`);
-    return;
-  }
-
-  let resumeData;
-  try {
-    resumeData = JSON.parse(fs.readFileSync(resolved, 'utf8'));
-  } catch (err) {
-    console.error(`${c.red}Failed to parse resume JSON: ${err.message}${c.reset}`);
-    return;
-  }
-
-  const result = scoreResumeData(resumeData);
-  if (!result) {
-    console.error(`${c.red}Failed to run ATS compliance audit.${c.reset}`);
-    return;
-  }
-
-  console.log(`\n${c.bold}=== ATS RESUME COMPLIANCE AUDIT ===${c.reset}`);
-  console.log(`File: ${c.cyan}${path.basename(resolved)}${c.reset}\n`);
-
-  const scoreColor = result.overallScore >= 85 ? c.green : result.overallScore >= 65 ? c.yellow : c.red;
-  console.log(`  ${c.bold}OVERALL ATS SCORE: ${scoreColor}${result.overallScore} / 100${c.reset}`);
-  console.log(`  ----------------------------------`);
-  console.log(`  • Formatting & Completeness : ${result.subscores.formatting} / 25`);
-  console.log(`  • Keywords & Skills Density : ${result.subscores.keywords} / 25`);
-  console.log(`  • Experience Depth          : ${result.subscores.experience} / 25`);
-  console.log(`  • Impact & Metrics          : ${result.subscores.impact} / 25\n`);
-
-  console.log(`${c.bold}Recommendations & Optimizations:${c.reset}`);
-  result.recommendations.forEach(rec => console.log(`  • ${rec}`));
-  console.log('');
+export async function runScorerCLI(file, options = {}) {
+  if (!file) return fail('Usage: career-agents resume score <file> [--role <role>]');
+  const result = scoreResumeData(await parseResumeFile(file), { targetRole: options.role });
+  console.log(`\n${c.bold}ATS RESUME COMPLIANCE AUDIT${c.reset}`);
+  console.log(`File: ${path.basename(file)}\n`);
+  console.log(`  OVERALL ATS SCORE: ${scoreColor(result.overallScore)}${result.overallScore} / 100${c.reset}\n`);
+  console.log(`  Formatting & Completeness  ${result.subscores.formatting} / 25`);
+  console.log(`  Keywords & Skills          ${result.subscores.keywords} / 25`);
+  console.log(`  Bullet Writing             ${result.subscores.experience} / 25`);
+  console.log(`  Measurable Results         ${result.subscores.impact} / 25\n`);
+  if (result.recommendations.length) console.log(`${c.bold}What to change${c.reset}`);
+  result.recommendations.forEach((item) => console.log(`  - ${item}`));
+  console.log(`\n${c.gray}The score follows this tool's own checks. Employers' systems differ.${c.reset}\n`);
 }
-

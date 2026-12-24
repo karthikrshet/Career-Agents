@@ -1,303 +1,50 @@
-# Career Agents — Deployment Guide
+# Run your own website
 
-Deploy Career Agents to production.
-
----
-
-## Deployment Options
-
-| Option | Complexity | Cost | Best For |
-|---|---|---|---|
-| [Vercel](#vercel) | Easy | Free → paid | Most users |
-| [Docker](#docker) | Medium | Self-hosted | Teams, private |
-| [Node Server](#node-server) | Medium | Self-hosted | VPS, bare metal |
-
----
-
-## Prerequisites for All Deployments
-
-Before deploying, ensure you have:
-
-1. **PostgreSQL database** (Neon, Supabase, Railway, or self-hosted)
-2. **NEXTAUTH_SECRET** (generate: `openssl rand -base64 32`)
-3. **OAuth credentials** (GitHub and/or Google)
-4. **AI provider keys** (at minimum, one for server-side fallback)
-
----
+The website is a Next.js app in `apps/web`. It works without any setting. Accounts, shared AI and more programming languages are optional.
 
 ## Vercel
 
-Vercel is the recommended deployment platform for Next.js applications.
+1. Import the repository, and set **Root Directory** to `apps/web`. Keep "Include source files outside of the Root Directory" on, because the app uses the shared packages.
+2. Add the settings you want from the table below.
+3. For accounts, create the tables once from your computer:
 
-### One-Click Deploy
+   ```bash
+   cd apps/web
+   npm install
+   DATABASE_URL="postgresql://..." npm run db:push
+   ```
 
-[![Deploy with Vercel](https://vercel.com/button)](https://vercel.com/new/clone?repository-url=https://github.com/karthikrshet/Career-Agents)
-
-### Manual Deploy
-
-**Step 1: Import the Repository**
-
-1. Go to [vercel.com/new](https://vercel.com/new)
-2. Import `karthikrshet/Career-Agents` from GitHub
-3. Set **Root Directory** to `apps/web`
-4. Framework: **Next.js** (auto-detected)
-
-**Step 2: Configure Environment Variables**
-
-In Vercel project settings → Environment Variables, add:
-
-```env
-# Required
-NEXTAUTH_SECRET=your-secret-here
-NEXTAUTH_URL=https://your-app.vercel.app
-
-# OAuth
-GITHUB_CLIENT_ID=...
-GITHUB_CLIENT_SECRET=...
-GOOGLE_CLIENT_ID=...
-GOOGLE_CLIENT_SECRET=...
-
-# Database
-DATABASE_URL=postgresql://...
-
-# AI Providers (server-side fallbacks)
-GROQ_API_KEY=gsk_...
-OPENAI_API_KEY=sk-...
-GEMINI_API_KEY=AIza...
-
-# Feature flags
-NEXT_PUBLIC_ENABLE_MCP=true
-NEXT_PUBLIC_ENABLE_MARKETPLACE=true
-NEXT_PUBLIC_ENABLE_REPORTS=true
-```
-
-**Step 3: Set Up Database**
-
-```bash
-# From apps/web/ locally, with your production DATABASE_URL
-npx prisma migrate deploy
-```
-
-**Step 4: Deploy**
-
-Click **Deploy**. Vercel will:
-1. Run `npm install`
-2. Run `next build` (from `apps/web/`)
-3. Deploy the serverless Next.js app
-
-**Step 5: Update OAuth Callbacks**
-
-Update your OAuth app callback URLs to use your Vercel deployment URL:
-- GitHub: `https://your-app.vercel.app/api/auth/callback/github`
-- Google: `https://your-app.vercel.app/api/auth/callback/google`
-
-Also update `NEXTAUTH_URL` to match your production URL.
-
-### Custom Domain on Vercel
-
-In Vercel project → Settings → Domains, add your custom domain and follow DNS configuration instructions.
-
----
+Run `npm run db:push` again after an update that changes `prisma/schema.prisma`.
 
 ## Docker
 
-### Dockerfile
-
-Create `apps/web/Dockerfile`:
-
-```dockerfile
-FROM node:20-alpine AS base
-
-WORKDIR /app
-
-# Install dependencies
-FROM base AS deps
-COPY package*.json ./
-RUN npm ci --only=production
-
-# Build
-FROM base AS builder
-COPY package*.json ./
-RUN npm ci
-COPY . .
-RUN npm run build
-
-# Run
-FROM base AS runner
-ENV NODE_ENV=production
-ENV PORT=3000
-
-COPY --from=deps /app/node_modules ./node_modules
-COPY --from=builder /app/.next ./.next
-COPY --from=builder /app/public ./public
-COPY --from=builder /app/package.json ./package.json
-
-EXPOSE 3000
-
-CMD ["npm", "start"]
-```
-
-### Build and Run
-
 ```bash
-cd apps/web
-
-# Build image
-docker build -t career-agents .
-
-# Run container
-docker run -p 3000:3000 \
-  -e NEXTAUTH_SECRET="your-secret" \
-  -e NEXTAUTH_URL="http://localhost:3000" \
-  -e DATABASE_URL="postgresql://..." \
-  -e GROQ_API_KEY="gsk_..." \
-  career-agents
+NEXTAUTH_SECRET=$(openssl rand -base64 32) POSTGRES_PASSWORD=$(openssl rand -hex 16) docker compose up --build
 ```
 
-### Docker Compose
+This starts the website, PostgreSQL, and a one-time step that creates the tables. For the website alone, use `docker build -t career-agents .` and `docker run -p 3000:3000 career-agents`.
 
-```yaml
-version: '3.8'
+## Settings
 
-services:
-  app:
-    build:
-      context: ./apps/web
-    ports:
-      - "3000:3000"
-    environment:
-      - NEXTAUTH_SECRET=${NEXTAUTH_SECRET}
-      - NEXTAUTH_URL=${NEXTAUTH_URL}
-      - DATABASE_URL=postgresql://postgres:${POSTGRES_PASSWORD}@db:5432/career_os
-      - GROQ_API_KEY=${GROQ_API_KEY}
-    depends_on:
-      - db
+| Variable | What it does |
+| --- | --- |
+| `NEXTAUTH_URL` | The address people open. Needed for accounts outside Vercel. |
+| `NEXTAUTH_SECRET`, `DATABASE_URL` | Turn accounts on. Both are needed. Make the secret with `openssl rand -base64 32`. |
+| `GITHUB_CLIENT_ID`, `GITHUB_CLIENT_SECRET` | "Continue with GitHub". The same pair exists for `GOOGLE`, `LINKEDIN` and `AZURE_AD`, which also needs `AZURE_AD_TENANT_ID`. |
+| `RESEND_API_KEY`, `EMAIL_FROM` | Password reset emails. |
+| `GROQ_API_KEY` or another key from [Settings](./CONFIGURATION.md) | Shared AI for visitors without a key. |
+| `AI_DAILY_LIMIT` | Requests per visitor and day on the shared key. The default is 150. |
+| `GITHUB_TOKEN` | Raises GitHub's limit for profile checks. It needs no permissions. |
+| `JUDGE0_API_URL`, `JUDGE0_API_KEY`, `JUDGE0_API_HOST` | Java, C++, Go and more in coding practice. |
+| `PISTON_API_URL`, `PISTON_API_KEY` | The same with a Piston server. |
+| `CONTACT_EMAIL` | Shown on the About, Privacy and Terms pages. Without it they link to GitHub. |
+| `TRUST_PROXY` | Set to `true` behind your own proxy that sets `X-Real-IP`, so each visitor gets their own limit. Vercel does not need it. |
+| `ALLOW_LOCAL_PROVIDERS` | Set to `true` to use Ollama or LM Studio from a server you run for yourself. |
 
-  db:
-    image: postgres:15-alpine
-    volumes:
-      - postgres_data:/var/lib/postgresql/data
-    environment:
-      - POSTGRES_DB=career_os
-      - POSTGRES_PASSWORD=${POSTGRES_PASSWORD}
+The callback address for sign-in providers is `<your address>/api/auth/callback/<github, google, linkedin or azure-ad>`.
 
-volumes:
-  postgres_data:
-```
+## Before you share the address
 
-Run:
-```bash
-docker compose up -d
-```
-
-### Initialize Database with Docker
-
-```bash
-docker compose exec app npx prisma db push
-```
-
----
-
-## Node Server
-
-For deployment on a VPS (DigitalOcean, Hetzner, Linode, AWS EC2):
-
-### Step 1: Server Setup
-
-```bash
-# Install Node.js 20
-curl -fsSL https://deb.nodesource.com/setup_20.x | sudo -E bash -
-sudo apt install -y nodejs
-
-# Install pm2 (process manager)
-npm install -g pm2
-```
-
-### Step 2: Clone and Build
-
-```bash
-git clone https://github.com/karthikrshet/Career-Agents.git
-cd Career-Agents/apps/web
-
-# Create production .env
-cp .env.example .env
-nano .env  # fill in production values
-
-# Install and build
-npm install
-npm run build
-```
-
-### Step 3: Database Setup
-
-```bash
-npx prisma migrate deploy
-```
-
-### Step 4: Start with PM2
-
-```bash
-# Start the app
-pm2 start npm --name "career-agents" -- start
-
-# Auto-start on server reboot
-pm2 startup
-pm2 save
-```
-
-### Step 5: Configure Nginx (Reverse Proxy)
-
-```nginx
-server {
-    listen 80;
-    server_name yourdomain.com;
-
-    location / {
-        proxy_pass http://localhost:3000;
-        proxy_http_version 1.1;
-        proxy_set_header Upgrade $http_upgrade;
-        proxy_set_header Connection 'upgrade';
-        proxy_set_header Host $host;
-        proxy_set_header X-Real-IP $remote_addr;
-        proxy_cache_bypass $http_upgrade;
-    }
-}
-```
-
-### Step 6: SSL with Certbot
-
-```bash
-sudo apt install certbot python3-certbot-nginx
-sudo certbot --nginx -d yourdomain.com
-```
-
----
-
-## Post-Deployment Checklist
-
-After deploying, verify:
-
-- [ ] App loads at the production URL
-- [ ] Sign-in with GitHub/Google works
-- [ ] AI provider settings can be saved
-- [ ] Resume upload and analysis works
-- [ ] GitHub analyzer returns real data
-- [ ] Interview session generates questions
-- [ ] Security headers are present (check with [securityheaders.com](https://securityheaders.com))
-- [ ] HTTPS is enforced
-- [ ] OAuth callback URLs match the production domain
-
----
-
-## Environment Variables Summary
-
-See the complete environment variable reference in [INSTALL.md](./INSTALL.md#3-environment-variables).
-
-**Critical for production:**
-```env
-NEXTAUTH_SECRET=<random 32-byte base64>
-NEXTAUTH_URL=https://your-production-domain.com
-DATABASE_URL=postgresql://...
-```
-
-**Never use development defaults in production.** Always generate new secrets.
+- Open `/api/system/health`. `"database": "ok"` means the database answers.
+- Limits are counted in memory, so each server instance counts on its own. For a busy site with a shared AI key, also set a spending limit at the AI provider.
+- The Privacy and Terms pages describe career-agents.vercel.app. Change them for your own site.

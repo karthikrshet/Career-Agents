@@ -1,13 +1,8 @@
-/**
- * Career-Agents Interview Intelligence · STAR Scenario Generator & Matrix Builder
- * Generates tailored Situation-Task-Action-Result scenarios for target engineering and PM roles.
- * Copyright (c) 2026 Karthik Rajesh Shet · MIT License
- */
+/** STAR story worksheets. The stories have to be the candidate's own, so these are prompts. */
+import { normalizeResume, resumeToText } from '../resume/parse.js';
+import { pickHighlights } from '../pipeline/cover-letter.js';
 
-import fs from 'fs';
-import path from 'path';
-
-const COMPANY_PRINCPLES = {
+const COMPANY_PRINCIPLES = {
   amazon: [
     { principle: 'Customer Obsession', focus: 'Working backwards from customer friction to architectural design' },
     { principle: 'Ownership', focus: 'Taking responsibility for cross-team legacy code debt and outages' },
@@ -31,38 +26,40 @@ const COMPANY_PRINCPLES = {
   ]
 };
 
-/**
- * Generate structured STAR scenario prep matrix for a given target company and role.
- */
-export function generateStarMatrix(companySlug = 'google', role = 'Software Engineer') {
-  const cleanCo = (companySlug || 'google').toLowerCase().replace(/[^a-z0-9]/g, '');
-  const principles = COMPANY_PRINCPLES[cleanCo] || COMPANY_PRINCPLES.google;
+const GENERAL = [
+  { principle: 'Ownership', focus: 'A problem you fixed although it was not your job' },
+  { principle: 'Disagreement', focus: 'A technical decision you argued against, and what was decided' },
+  { principle: 'Failure', focus: 'Something you shipped that broke, and the lasting change you made' },
+  { principle: 'Impact', focus: 'The work you are proudest of, and the number that shows why' }
+];
 
-  const scenarios = principles.map((item, idx) => {
-    return {
-      id: `star-${cleanCo}-${idx + 1}`,
-      principle: item.principle,
-      focusArea: item.focus,
-      situation: `During a high-throughput milestone deployment for ${role} workloads at ${companySlug.toUpperCase()}, production telemetry alerted on critical performance bottlenecks.`,
-      task: `Lead the technical resolution, establish metrics-driven SLO benchmarks, and prevent customer impact without causing system downtime.`,
-      action: `Executed deep query profiling, built distributed caching layers, decoupled asynchronous event processing pipelines, and established canary validation hooks.`,
-      result: `Reduced p99 latency by 45%, eliminated downtime risk, and established reusable architectural patterns adopted across 3 engineering teams.`
-    };
-  });
-
+/** One worksheet per principle. With a resume, each one starts from a matching bullet. */
+export function generateStarMatrix(company = '', role = '', resume = null) {
+  const id = String(company || '').toLowerCase().replace(/[^a-z0-9]/g, '');
+  const known = Object.hasOwn(COMPANY_PRINCIPLES, id);
+  const bullets = resume && resumeToText(resume).trim() ? pickHighlights(normalizeResume(resume), '', 6) : [];
+  const scenarios = (known ? COMPANY_PRINCIPLES[id] : GENERAL).map((item, index) => ({
+    id: `star-${id || 'general'}-${index + 1}`,
+    principle: item.principle,
+    focusArea: item.focus,
+    startFrom: bullets[index]?.bullet || null,
+    situation: 'Where were you, what was the system or team, and what was going wrong? Two sentences.',
+    task: 'What were you personally responsible for, and by when?',
+    action: 'What did you do first, what did you choose not to do, and why?',
+    result: 'What changed, by how much, and how was it measured?'
+  }));
   return {
-    company: companySlug,
+    company,
     role,
+    companySpecific: known,
     totalScenarios: scenarios.length,
     scenarios,
     prepChecklist: [
-      'Quantify results with exact percentage reductions, RPS metrics, or dollar savings.',
-      'Emphasize personal technical ownership ("I built", "I benchmarked") rather than passive team action.',
-      'Prepare a 2-minute elevator summary and a 5-minute deep-dive for each STAR story.'
+      'Use one real story per row, and say "I" for what you did yourself.',
+      'Give one number in every result. If you never measured it, say what you saw instead.',
+      'Practise a two-minute version, then be ready for ten minutes of questions on it.'
     ]
   };
 }
 
-export default {
-  generateStarMatrix
-};
+export default { generateStarMatrix };

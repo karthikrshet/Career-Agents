@@ -10,9 +10,9 @@ let resolved;
 
 export function resolvePython() {
   if (resolved === undefined) {
-    resolved = CANDIDATES.find((cmd) => {
-      const res = spawnSync(cmd, ['--version'], { encoding: 'utf8', shell: true });
-      return res.status === 0 && /^Python 3\./.test(`${res.stdout || ''}${res.stderr || ''}`.trim());
+    resolved = CANDIDATES.find((command) => {
+      const result = spawnSync(command, ['--version'], { encoding: 'utf8', timeout: 10_000 });
+      return result.status === 0 && /^Python 3\./.test(`${result.stdout || ''}${result.stderr || ''}`.trim());
     }) || null;
   }
   return resolved;

@@ -1,51 +1,28 @@
-"use client";
+import type { Metadata } from "next";
+import { Contact } from "@/components/layout/contact";
+import { Article } from "@/components/layout/site";
+import { EXTERNAL, REPO } from "@/lib/nav";
 
-import { ArrowLeft, FileText } from "lucide-react";
-import Link from "next/link";
+export const metadata: Metadata = { title: "Terms" };
 
 export default function TermsPage() {
   return (
-    <div className="min-h-screen bg-[#030712] text-slate-100 font-sans py-20 px-4 sm:px-6 lg:px-8 relative z-10">
-      <div className="max-w-4xl mx-auto space-y-10">
-        <Link
-          href="/"
-          className="inline-flex items-center gap-2 text-xs font-mono text-slate-400 hover:text-white transition-colors"
-        >
-          <ArrowLeft className="w-3.5 h-3.5" />
-          Back to landing
-        </Link>
-
-        <div className="space-y-2">
-          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/[0.04] border border-white/10 text-sky-400 text-xs font-mono font-medium">
-            <FileText className="w-3.5 h-3.5" /> Legal Terms
-          </div>
-          <h1 className="text-3xl sm:text-4xl font-extrabold text-white tracking-tight">Terms of Service</h1>
-          <p className="text-xs font-mono text-slate-500">Effective Date: August 15, 2026</p>
-        </div>
-
-        <div className="space-y-6 text-xs sm:text-sm text-slate-300 leading-relaxed font-normal p-6 sm:p-8 rounded-2xl bg-[#070b14] border border-white/10">
-          <section className="space-y-2">
-            <h2 className="text-sm sm:text-base font-bold text-white">1. MIT Open Source License</h2>
-            <p>
-              Career Agents is open-source software licensed under the MIT License. You are free to modify, distribute, fork, and use the codebase for personal, educational, and commercial purposes subject to standard license terms.
-            </p>
-          </section>
-
-          <section className="space-y-2">
-            <h2 className="text-sm sm:text-base font-bold text-white">2. Acceptable Use of Hosted Gateways</h2>
-            <p>
-              When utilizing our hosted demo gateways or shared testing servers, automated scraping, abusive concurrency floods, and unauthorized reverse-engineering are prohibited and subject to rate limits.
-            </p>
-          </section>
-
-          <section className="space-y-2">
-            <h2 className="text-sm sm:text-base font-bold text-white">3. Disclaimer of Warranties</h2>
-            <p>
-              The platform and AI agent outputs (e.g. ATS match scores, salary negotiation models, STAR coaching feedback) are provided for educational and career acceleration purposes without guaranteed interview or employment outcomes.
-            </p>
-          </section>
-        </div>
-      </div>
-    </div>
+    <Article title="Terms" intro="The short rules for using this site. Last changed on 24 December 2026.">
+      <h2>What you get</h2>
+      <p>The site is free. The code is under the <a href={`${REPO}/blob/main/LICENSE`} {...EXTERNAL}>MIT license</a>, so you can use, change and share it. Both come as they are, without a warranty. The site may change, have errors or be offline.</p>
+      <h2>What the results mean</h2>
+      <p>Scores and suggestions are help, not a promise. No score decides whether an employer invites you, and AI answers can be wrong. Check every fact before you send a resume, a letter or a message. This is not legal, tax or financial advice.</p>
+      <h2>What we ask of you</h2>
+      <ul>
+        <li>Send only true information about yourself to employers.</li>
+        <li>Use only text, files and keys that you are allowed to use.</li>
+        <li>Do not try to break the site, get around its limits or reach other people&apos;s data. If you find a weakness, <a href={`${REPO}/security/policy`} {...EXTERNAL}>tell us privately</a>.</li>
+      </ul>
+      <p>We may block use that harms the site or other people.</p>
+      <h2>Other sites and companies</h2>
+      <p>Job postings belong to the companies and boards that publish them. Company names are used only to say which interview a guide is about. No company listed here takes part in or supports this project.</p>
+      <h2>Contact</h2>
+      <p>Send <Contact />.</p>
+    </Article>
   );
 }

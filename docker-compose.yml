@@ -1,0 +1,34 @@
+# The web app with accounts. Start it with:
+#   NEXTAUTH_SECRET=$(openssl rand -base64 32) POSTGRES_PASSWORD=$(openssl rand -hex 16) docker compose up --build
+# Keep both values: put them in a file named .env next to this one.
+services:
+  web:
+    build: { context: ., target: run }
+    ports: ["3000:3000"]
+    environment:
+      NEXTAUTH_URL: ${NEXTAUTH_URL:-http://localhost:3000}
+      NEXTAUTH_SECRET: ${NEXTAUTH_SECRET:?Set NEXTAUTH_SECRET first}
+      DATABASE_URL: postgresql://career_agents:${POSTGRES_PASSWORD}@db:5432/career_agents
+      GROQ_API_KEY: ${GROQ_API_KEY:-}
+    depends_on:
+      migrate: { condition: service_completed_successfully }
+    restart: unless-stopped
+  migrate:
+    build: { context: ., target: migrate }
+    environment:
+      DATABASE_URL: postgresql://career_agents:${POSTGRES_PASSWORD}@db:5432/career_agents
+    depends_on:
+      db: { condition: service_healthy }
+  db:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_USER: career_agents
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD first}
+    volumes: ["data:/var/lib/postgresql/data"]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U career_agents"]
+      interval: 5s
+      retries: 10
+    restart: unless-stopped
+volumes:
+  data:

@@ -1,106 +1,56 @@
 // packages/security/rate-limiter.ts
-
+// In-memory token buckets. Each server instance keeps its own, which is enough to blunt
+// bursts; put a shared limiter in front for strict global quotas.
 
 interface TokenBucket {
   tokens: number;
-  lastRefill: number;
+  updatedAt: number;
+  windowMs: number;
 }
 
+const MAX_BUCKETS = 50_000;
 const buckets = new Map<string, TokenBucket>();
 
-/**
- * Clean up rate limit maps to prevent memory leaks over time.
- */
-setInterval(() => {
+const cleanup = setInterval(() => {
   const now = Date.now();
-  buckets.forEach((bucket, ip) => {
-    // If the bucket has not been accessed in over 5 minutes, delete it
-    if (now - bucket.lastRefill > 5 * 60 * 1000) {
-      buckets.delete(ip);
-    }
+  buckets.forEach((bucket, key) => {
+    if (now - bucket.updatedAt > bucket.windowMs * 2) buckets.delete(key);
   });
-}, 60 * 1000);
+}, 60_000);
+cleanup.unref?.();
 
-/**
- * Sliding Token Bucket rate-limiter.
- * Returns true if request is allowed, false if rate limited.
- */
-export function checkRateLimit(
-  ip: string,
-  limit: number = 60,
-  windowMs: number = 60000,
-  burst: number = 10
-): boolean {
+export interface RateLimitResult {
+  allowed: boolean;
+  remaining: number;
+  retryAfterSeconds: number;
+}
+
+/** Takes one token from the bucket for `key`, which refills to `limit` over `windowMs`. */
+export function takeToken(key: string, limit: number, windowMs = 60_000): RateLimitResult {
   const now = Date.now();
-  const maxCapacity = limit + burst;
+  const refillPerMs = limit / windowMs;
+  const bucket = buckets.get(key) ?? { tokens: limit, updatedAt: now, windowMs };
 
-  const bucket = buckets.get(ip) || {
-    tokens: maxCapacity,
-    lastRefill: now,
+  bucket.tokens = Math.min(limit, bucket.tokens + (now - bucket.updatedAt) * refillPerMs);
+  bucket.updatedAt = now;
+  bucket.windowMs = windowMs;
+
+  const allowed = bucket.tokens >= 1;
+  if (allowed) bucket.tokens -= 1;
+
+  if (!buckets.has(key) && buckets.size >= MAX_BUCKETS) {
+    const oldest = buckets.keys().next().value;
+    if (oldest !== undefined) buckets.delete(oldest);
+  }
+  buckets.set(key, bucket);
+
+  return {
+    allowed,
+    remaining: Math.floor(bucket.tokens),
+    retryAfterSeconds: allowed ? 0 : Math.max(1, Math.ceil((1 - bucket.tokens) / refillPerMs / 1000)),
   };
-
-  const elapsed = now - bucket.lastRefill;
-  // Refill token rate
-  const refill = (elapsed / windowMs) * limit;
-
-  bucket.tokens = Math.min(maxCapacity, bucket.tokens + refill);
-  bucket.lastRefill = now;
-
-  if (bucket.tokens >= 1) {
-    bucket.tokens -= 1;
-    buckets.set(ip, bucket);
-    return true;
-  }
-
-  buckets.set(ip, bucket);
-  return false;
 }
 
-interface RequestLimitOptions {
-  maxSize?: number;       // Max payload size in bytes (default: 5MB)
-  rateLimitCount?: number; // Refill count (default: 30)
-  rateLimitWindow?: number; // Window time in ms (default: 60000)
-  burstLimit?: number;    // Burst tokens (default: 5)
-  isUser?: boolean;       // If the requester is an authenticated user
-}
-
-/**
- * Enforces rate limiting and payload size limits on a Next.js request.
- * Returns a NextResponse if limits are exceeded, otherwise returns null.
- */
-export function enforceRequestLimits(
-  req: Request,
-  ip: string,
-  options: RequestLimitOptions = {}
-): Response | null {
-  const maxSize = options.maxSize ?? 5 * 1024 * 1024; // 5MB default
-  const isUser = options.isUser ?? false;
-  
-  // Generous request limits for unrestricted application usage
-  const limitCount = options.rateLimitCount ?? (isUser ? 300 : 300);
-  const limitWindow = options.rateLimitWindow ?? 60000;
-  const burstLimit = options.burstLimit ?? (isUser ? 100 : 100);
-
-  // 1. Enforce payload size limit using Content-Length header
-  const contentLengthStr = req.headers.get("content-length");
-  if (contentLengthStr) {
-    const contentLength = parseInt(contentLengthStr, 10);
-    if (!isNaN(contentLength) && contentLength > maxSize) {
-      return Response.json(
-        { error: "Payload too large", code: "PAYLOAD_TOO_LARGE" },
-        { status: 413 }
-      );
-    }
-  }
-
-  // 2. Enforce IP rate limiting
-  const allowed = checkRateLimit(ip, limitCount, limitWindow, burstLimit);
-  if (!allowed) {
-    return Response.json(
-      { error: "Too many requests", code: "RATE_LIMIT_EXCEEDED" },
-      { status: 429, headers: { "Retry-After": "60" } }
-    );
-  }
-
-  return null;
+export function resetRateLimits(): void {
+  buckets.clear();
 }
