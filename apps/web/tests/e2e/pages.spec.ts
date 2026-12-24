@@ -28,7 +28,13 @@ for (const theme of ["dark", "light"]) {
   });
 }
 
-test("old addresses still lead somewhere", async ({ page }) => {
-  for (const path of ["/careers", "/pricing", "/blog", "/workflows", "/templates", "/security", "/roadmap"]) expect((await page.goto(path))?.status(), path).toBe(200);
-  expect((await page.goto("/not-a-page"))?.status()).toBe(404);
+test("old addresses still lead somewhere", async ({ request }) => {
+  for (const path of ["/careers", "/pricing", "/blog", "/blog/a-post", "/workflows", "/templates", "/security", "/contact", "/changelog", "/roadmap"]) {
+    const { status, headers } = await request.get(path, { maxRedirects: 0 }).then((response) => ({ status: response.status(), headers: response.headers() }));
+    expect(status, path).toBe(307);
+    // Other sites are not asked, so the test does not depend on them.
+    const target = new URL(headers.location, "http://localhost:3100");
+    if (target.hostname === "localhost") expect((await request.get(target.pathname)).status(), `${path} to ${target.pathname}`).toBe(200);
+  }
+  expect((await request.get("/not-a-page")).status()).toBe(404);
 });

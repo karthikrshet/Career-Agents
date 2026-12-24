@@ -39,7 +39,7 @@ const list = (values: Record<string, string>) => Object.entries(values).map(([ke
 const moved: [string, string][] = [
   ["/home", "/"], ["/workflows", "/prephub"], ["/linkedin-ai", "/linkedin"], ["/credits", "/about"], ["/opensource", "/about"], ["/community", "/about"], ["/careers", "/about"], ["/contact", "/about"], ["/enterprise", "/about"], ["/pricing", "/"],
   ["/features", "/"], ["/demo", "/resume"], ["/templates", "/resume"], ["/guides", "/docs"], ["/help", "/docs"], ["/api/docs", "/docs"], ["/security", "/privacy"], ["/cookies", "/privacy"], ["/dpa", "/privacy"],
-  ["/changelog", "https://github.com/karthikrshet/Career-Agents/releases"], ["/roadmap", "https://github.com/karthikrshet/Career-Agents/blob/main/ROADMAP.md"], ["/blog", "/about"], ["/blog/:slug", "/about"],
+  ["/changelog", "https://github.com/karthikrshet/Career-Agents/releases"], ["/roadmap", "https://github.com/karthikrshet/Career-Agents/issues"], ["/blog", "/about"], ["/blog/:slug", "/about"],
 ];
 
 /** The agents' prompts are read when a request needs them, so the build has to be told about them. */

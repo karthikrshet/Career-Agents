@@ -5,6 +5,13 @@ updates:
     schedule: { interval: monthly }
     groups:
       small-updates: { update-types: [minor, patch] }
+    ignore:
+      # These have to match something else, so they are changed by hand:
+      # the Node.js version we run on, the oldest VS Code we support, and what Next.js accepts.
+      - { dependency-name: "@types/node", update-types: ["version-update:semver-major"] }
+      - { dependency-name: "@types/vscode" }
+      - { dependency-name: typescript, update-types: ["version-update:semver-major"] }
+      - { dependency-name: tailwindcss, update-types: ["version-update:semver-major"] }
   - package-ecosystem: github-actions
     directory: "/"
     schedule: { interval: monthly }

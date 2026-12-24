@@ -21,10 +21,10 @@ jobs:
       matrix:
         node: [22, 24]
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
         with: { python-version: "3.12" }
-      - uses: actions/setup-node@v5
+      - uses: actions/setup-node@v7
         with: { node-version: "${{ matrix.node }}", cache: npm }
       - run: npm ci
       - run: npm run validate
@@ -50,8 +50,8 @@ jobs:
     defaults:
       run: { working-directory: apps/web }
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v5
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
         with: { node-version: 22, cache: npm, cache-dependency-path: apps/web/package-lock.json }
       - run: npm ci
       - run: npm run lint
@@ -61,7 +61,7 @@ jobs:
       - run: npx playwright install --with-deps chromium
       - run: npm run db:push
       - run: npm run test:e2e
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         if: failure()
         with: { name: browser-tests, path: apps/web/playwright-report }
       - run: npm audit --omit=dev --audit-level=high
@@ -70,8 +70,8 @@ jobs:
     name: Browser and VS Code extensions
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v5
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
         with: { node-version: 22 }
       - name: Browser extension
         working-directory: apps/chrome-extension
@@ -84,7 +84,7 @@ jobs:
     name: Docker image
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - name: Build it and ask it for an agent
         run: |
           docker build -t career-agents .
