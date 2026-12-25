@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Career Agents: have your resume marked in red</title>
+    <meta name="description" content="Drop your resume and see it marked line by line, compared with a job posting. It runs in your browser, nothing is uploaded. Plus 167 AI agents for your job search.">
+    <meta property="og:title" content="Career Agents: have your resume marked in red">
+    <meta property="og:description" content="Free and open source. It runs in your browser, nothing is uploaded.">
+    <meta property="og:type" content="website">
+    <meta property="og:url" content="https://karthikrshet.github.io/Career-Agents/">
+    <meta property="og:image" content="https://karthikrshet.github.io/Career-Agents/preview.png">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data:; connect-src 'self'; base-uri 'none'; form-action 'none'">
+    <link rel="icon" href="logo.svg" type="image/svg+xml">
+    <link rel="stylesheet" href="app.css">
+    <script type="module" src="app.js"></script>
+  </head>
+  <body>
+    <header class="top">
+      <a class="brand" href="#check"><img src="logo.svg" alt="" width="28" height="28">Career Agents</a>
+      <nav>
+        <a href="#check">Resume check</a>
+        <a href="#agents">Agents</a>
+        <a href="#more">On your computer</a>
+        <a href="https://github.com/karthikrshet/Career-Agents">GitHub</a>
+      </nav>
+    </header>
+
+    <main>
+      <section id="check" class="check">
+        <div class="desk">
+          <h1>Have your resume marked in red</h1>
+          <p class="lead">A strict reader goes through it line by line. It happens in your browser, so nothing is uploaded, and there is no account.</p>
+
+          <div id="drop" class="drop">
+            <div class="buttons">
+              <input id="file" type="file" accept=".pdf,.docx,.txt,.md">
+              <label class="button main" for="file">Choose your resume</label>
+              <button id="paste" class="button" type="button">Paste the text</button>
+            </div>
+            <p class="small">PDF, Word or text. You can also drop the file here.</p>
+          </div>
+          <div id="pasted" class="field" hidden>
+            <label for="text">The text of your resume</label>
+            <textarea id="text" rows="8"></textarea>
+          </div>
+          <p id="problem" class="problem" role="alert" hidden></p>
+
+          <div class="field">
+            <label for="role">The job you want</label>
+            <select id="role"></select>
+          </div>
+          <details class="field" id="posting">
+            <summary>Compare it with a job posting</summary>
+            <label for="job">Paste the posting</label>
+            <textarea id="job" rows="6" placeholder="Requirements: 3+ years with Python and PostgreSQL…"></textarea>
+          </details>
+
+          <div id="notes" aria-live="polite"></div>
+        </div>
+        <div class="paper">
+          <p id="which" class="which"></p>
+          <article id="sheet" class="sheet" aria-label="The marked resume"></article>
+        </div>
+      </section>
+
+      <section id="agents" class="agents">
+        <h2><span id="count">167</span> agents to talk it through with</h2>
+        <p class="lead">Each one is a long, careful instruction. Copy it into ChatGPT, Claude or Gemini, and start asking.</p>
+        <div class="filters">
+          <div class="field"><label for="search">Search</label><input id="search" type="search" placeholder="salary, system design, returning to work…"></div>
+          <div class="field"><label for="area">Area</label><select id="area"><option value="">All areas</option></select></div>
+        </div>
+        <p id="found" class="small" aria-live="polite"></p>
+        <ul id="list" class="list"></ul>
+        <button id="all" class="button" type="button" hidden>Show all of them</button>
+      </section>
+
+      <section id="more" class="more">
+        <h2>More of it on your computer</h2>
+        <p class="lead">Live job openings, applications, cover letters and mock interviews need more than a web page. You need <a href="https://nodejs.org">Node.js</a> 22 or newer.</p>
+        <dl id="commands">
+          <dt>Search live jobs, and compare them with your resume</dt>
+          <dd><code>npx career-agents pipeline search "backend engineer" --remote</code></dd>
+          <dt>Use all of it inside Claude, Cursor and other AI apps</dt>
+          <dd><code>claude mcp add career-agents -- npx -y career-agents mcp</code></dd>
+          <dt>Run the whole website yourself</dt>
+          <dd><code>git clone https://github.com/karthikrshet/Career-Agents && cd Career-Agents/apps/web && npm install && npm run dev</code></dd>
+        </dl>
+      </section>
+    </main>
+
+    <dialog id="agent" aria-labelledby="agent-name">
+      <form method="dialog"><button class="button close">Close</button></form>
+      <h2 id="agent-name"></h2>
+      <p id="agent-about" class="lead"></p>
+      <p><button id="agent-copy" class="button main" type="button">Copy the instruction</button></p>
+      <pre id="agent-text" tabindex="0"></pre>
+    </dialog>
+
+    <footer>
+      <p>Open source under the <a href="https://github.com/karthikrshet/Career-Agents/blob/main/LICENSE">MIT license</a>, made by <a href="https://karthikshet.com">Karthik Rajesh Shet</a>. The rules behind the red pen are <a href="https://github.com/karthikrshet/Career-Agents/blob/main/packages/resume/analyze.js">in this file</a>. They count what is on the page, they do not know what a recruiter will think.</p>
+    </footer>
+    <noscript><p class="problem">This page needs JavaScript, because your resume is read on your own device.</p></noscript>
+  </body>
+</html>

@@ -102,5 +102,11 @@
     "pdf-lib": "^1.17.1",
     "unpdf": "^3.1.0"
   },
-  "types": "scripts/sdk.d.ts"
+  "types": "scripts/sdk.d.ts",
+  "devDependencies": {
+    "@fontsource-variable/caveat": "6.0.0",
+    "@fontsource-variable/schibsted-grotesk": "5.3.1",
+    "@fontsource-variable/source-serif-4": "5.3.2",
+    "esbuild": "0.28.2"
+  }
 }
