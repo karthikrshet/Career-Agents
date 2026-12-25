@@ -1,0 +1,26 @@
+Asha Example
+asha@example.com | +91 98765 43210 | github.com/asha-example
+
+Summary
+Backend engineer with three years in online shops, looking for a team that cares about reliable payments.
+
+Experience
+Backend Engineer, Example Shop, Jan 2024 - Present
+- Cut the response time of the checkout from 900 ms to 210 ms with Redis and better PostgreSQL indexes
+- Responsible for the payment service
+- Built the refund API in Python, used for 4,000 refunds a month
+- Worked on testing the order service
+
+Junior Developer, Sample Studio, Jun 2022 - Dec 2023
+- Helped with moving 12 client sites to Docker
+- We made an admin page
+
+Projects
+Queue Watcher
+- Built a small tool that shows how full 30 RabbitMQ queues are, with alerts in Slack
+
+Skills
+Python, FastAPI, PostgreSQL, Redis, Docker, Git, REST APIs
+
+Education
+BCA, Example University, 2019 - 2022
