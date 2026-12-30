@@ -31,6 +31,8 @@ career-agents pipeline match job.txt         # compare it with your resume
 
 Searches read Remotive, Arbeitnow, RemoteOK and Himalayas. Company pages can be on Greenhouse, Lever, Ashby, Workable or SmartRecruiters.
 
+For US postings, run `career-agents pipeline scan thejobsapi --query "engineer"`. This reads up to 100 matches from the free daily feed of 500 US jobs from The [Jobs API](https://thejobsapi.com/docs). The title is optional. The command needs no key and sends no resume. Regular searches do not call this feed.
+
 ## Keep track
 
 ```bash

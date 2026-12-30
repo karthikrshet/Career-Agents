@@ -3,7 +3,7 @@ import fs from 'fs';
 import path from 'path';
 import { ApplicationTracker, APPLICATION_STATUSES } from './tracker.js';
 import { ATSScanner } from './scanner.js';
-import { COMPANY_BOARDS, JOB_FEEDS } from '../jobs/boards.js';
+import { COMPANY_BOARDS, DEFAULT_FEEDS, JOB_FEEDS } from '../jobs/boards.js';
 import { JDMatcher } from './jd-matcher.js';
 import { CVBuilder } from './cv-builder.js';
 import { CoverLetterBuilder } from './cover-letter.js';
@@ -115,7 +115,7 @@ const COMMANDS = {
     const { options, positional: [board, source = 'greenhouse'] } = parseArgs(args);
     const names = Object.keys(COMPANY_BOARDS).join('|');
     if (!board) return usage(`scan <company-board> [${names}]\nExample: career-agents pipeline scan stripe greenhouse`);
-    const result = JOB_FEEDS[board] ? await ATSScanner.scan('', board) : await ATSScanner.scan(board, source);
+    const result = JOB_FEEDS[board] ? await ATSScanner.scan(options.query || '', board) : await ATSScanner.scan(board, source);
     if (!result.success) return fail(result.error);
     title(`${result.count} open roles on ${result.provider}`);
     printJobs(result.jobs, Number(options.limit) || 10);
@@ -131,7 +131,7 @@ const COMMANDS = {
       return { source, board };
     });
     const resume = await resumeFrom(options);
-    console.log(`Searching ${[...Object.values(JOB_FEEDS).map((feed) => feed.name), ...boards.map((item) => item.board)].join(', ')}...`);
+    console.log(`Searching ${[...DEFAULT_FEEDS.map((id) => JOB_FEEDS[id].name), ...boards.map((item) => item.board)].join(', ')}...`);
     const result = await ATSScanner.search({
       query, location: options.location || '', remote: Boolean(options.remote), maxAgeDays: Number(options.days) || 0, boards,
       resumeText: resume ? resumeToText(resume) : '', limit: 200

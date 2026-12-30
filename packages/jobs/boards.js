@@ -183,6 +183,20 @@ export const COMPANY_BOARDS = {
 
 /** Boards that list jobs from many companies. */
 export const JOB_FEEDS = {
+  thejobsapi: {
+    name: 'The Jobs API', optIn: true,
+    async list(query, options) {
+      const url = 'https://api.thejobsapi.com/v1/demo/jobs?limit=100' + (query ? `&title=${enc(query)}` : '');
+      const data = await getJson(url, { ...options, source: 'The Jobs API' });
+      return list(data?.jobs, 'The Jobs API').map((item) => job('thejobsapi', {
+        id: item.id, title: item.title, company: item.organization, url: item.url,
+        location: item.locations?.map((entry) => entry.label).filter(Boolean).join(', '),
+        remote: item.remote, postedAt: item.posted_at, updatedAt: item.updated_at,
+        employmentType: item.employment_types?.join(', '), description: item.description_text,
+        salary: salaryText(item.salary?.min, item.salary?.max, item.salary?.currency, item.salary?.period?.toLowerCase())
+      }));
+    }
+  },
   remotive: {
     name: 'Remotive', remoteOnly: true,
     async list(query, options) {
@@ -226,6 +240,8 @@ export const JOB_FEEDS = {
     }
   }
 };
+
+export const DEFAULT_FEEDS = Object.keys(JOB_FEEDS).filter((id) => !JOB_FEEDS[id].optIn);
 
 const ALIASES = { smart: 'smartrecruiters', remote_ok: 'remoteok' };
 
@@ -278,7 +294,7 @@ function relevance(item, queryWords) {
  */
 export async function searchJobs({ query = '', location = '', remote = false, feeds, boards = [], resumeText = '', maxAgeDays = 0, limit = 50, fetchImpl, timeoutMs } = {}) {
   // Boards without a search word mean "show me these companies", so the general feeds stay out.
-  const feedNames = feeds ?? (query.trim() || boards.length === 0 ? Object.keys(JOB_FEEDS) : []);
+  const feedNames = feeds ?? (query.trim() || boards.length === 0 ? DEFAULT_FEEDS : []);
   const requests = [...feedNames.map((source) => ({ source, value: query })), ...boards.map(({ source, board }) => ({ source, value: board }))];
   const results = await Promise.allSettled(requests.map(({ source, value }) => listJobs(source, value, { fetchImpl, timeoutMs })));
 
