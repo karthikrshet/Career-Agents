@@ -533,7 +533,6 @@ def build_readme(agents, divisions, workflows, companies, paths):
 
 <p align="center">
   <a href="https://karthikrshet.github.io/Career-Agents/"><strong>Have your resume marked</strong></a> ·
-  <a href="https://career-agents.vercel.app">Website</a> ·
   <a href="./docs/CLI.md">Command line</a> ·
   <a href="./docs/MCP.md">MCP server</a> ·
   <a href="./docs/README.md">Docs</a>
@@ -562,7 +561,7 @@ def build_readme(agents, divisions, workflows, companies, paths):
 
 **In your browser:** [karthikrshet.github.io/Career-Agents](https://karthikrshet.github.io/Career-Agents/) marks your resume line by line, compares it with a job posting, and lets you copy all agents. It has no server, so nothing is uploaded.
 
-**The full website**, with live jobs, applications and interviews: open [career-agents.vercel.app](https://career-agents.vercel.app). No account is needed. Your data stays in your browser.
+**The full website**, with live jobs, applications and interviews, runs on your own computer: `docker build -t career-agents .`, then `docker run -p 3000:3000 career-agents`, and open http://localhost:3000. No account is needed. Your data stays in your browser.
 
 **Command line**, with Node.js 22 or newer:
 
