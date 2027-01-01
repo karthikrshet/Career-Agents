@@ -34,8 +34,8 @@ After a 429, wait for the seconds in the `Retry-After` header.
 Public and read-only, from any website, up to 120 requests a minute.
 
 ```bash
-curl "https://career-agents.vercel.app/api/v1/agents?q=system+design&limit=5"
-curl "https://career-agents.vercel.app/api/v1/agents/rag-architect"
+curl "http://localhost:3000/api/v1/agents?q=system+design&limit=5"
+curl "http://localhost:3000/api/v1/agents/rag-architect"
 ```
 
 ### Applications
@@ -43,7 +43,7 @@ curl "https://career-agents.vercel.app/api/v1/agents/rag-architect"
 Create a token in the website's Settings, under Account. It can read your name and email address, and read and change your applications. It ends after 90 days, and you can delete it earlier.
 
 ```bash
-curl https://career-agents.vercel.app/api/jobs/applications \
+curl http://localhost:3000/api/jobs/applications \
   -H "Authorization: Bearer ca_..." \
   -H "Content-Type: application/json" \
   -d '{"company": "Example Co", "role": "Backend Engineer", "status": "Applied", "url": "https://example.com/jobs/1"}'
