@@ -56,3 +56,34 @@ test('recognises links of each board', () => {
 test('turns HTML into text', () => {
   assert.equal(htmlToText('<h2>Role</h2><ul><li>One</li><li>Two</li></ul><p>A &amp; B</p>'), 'Role\n\n- One\n- Two\nA & B');
 });
+
+test('the US feed is opt-in and keeps the employer link, dates and salary period', async () => {
+  const posting = {
+    id: 42, title: 'C++ Engineer', organization: 'Example', url: 'https://example.org/jobs/42',
+    posted_at: recent, locations: [{ label: 'Austin, TX' }, { label: 'Denver, CO' }], remote: false,
+    salary: { min: 40, max: 42, currency: 'USD', period: 'HOUR' }, description_text: 'C++ and SQL'
+  };
+  const calls = [];
+  const fetchImpl = async (url) => {
+    calls.push(String(url));
+    return Response.json({ jobs: [posting] });
+  };
+  await searchJobs({ query: 'C++', fetchImpl });
+  assert.ok(!calls.some((url) => url.includes('thejobsapi.com')));
+  calls.length = 0;
+  const [item] = await listJobs('thejobsapi', 'C++', { fetchImpl });
+  assert.deepEqual(calls, ['https://api.thejobsapi.com/v1/demo/jobs?limit=100&title=C%2B%2B']);
+  assert.equal(item.id, 'thejobsapi:42');
+  assert.equal(item.company, 'Example');
+  assert.equal(item.url, posting.url);
+  assert.equal(item.postedAt, recent);
+  assert.equal(item.location, 'Austin, TX, Denver, CO');
+  assert.equal(item.remote, false);
+  assert.equal(item.salary, 'USD 40 - 42 per hour');
+});
+
+test('the US feed distinguishes no matches from a missing jobs array', async () => {
+  const read = (data) => listJobs('thejobsapi', '', { fetchImpl: async () => Response.json(data) });
+  assert.deepEqual(await read({ jobs: [] }), []);
+  await assert.rejects(read({}), { code: 'BAD_RESPONSE' });
+});

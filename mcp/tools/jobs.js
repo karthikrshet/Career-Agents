@@ -1,5 +1,5 @@
 /** Job search, posting checks and the application tracker. */
-import { COMPANY_BOARDS, JOB_FEEDS, checkPosting, listJobs, parseJobUrl, searchJobs } from '../../packages/jobs/boards.js';
+import { COMPANY_BOARDS, DEFAULT_FEEDS, JOB_FEEDS, checkPosting, listJobs, parseJobUrl, searchJobs } from '../../packages/jobs/boards.js';
 import { parseJobDescription } from '../../packages/core/skills.js';
 import { resolveDataPath } from '../../packages/core/data-dir.js';
 import { ApplicationTracker, APPLICATION_STATUSES } from '../../packages/pipeline/tracker.js';
@@ -17,7 +17,7 @@ export const jobTools = [
   {
     name: 'search_jobs',
     title: 'Search open jobs',
-    description: `Search live job boards (${Object.values(JOB_FEEDS).map((feed) => feed.name).join(', ')}) and, if named, company career pages. Ranks by the saved resume when there is one.`,
+    description: `Search live job boards (${DEFAULT_FEEDS.map((id) => JOB_FEEDS[id].name).join(', ')}) and, if named, company career pages. Ranks by the saved resume when there is one.`,
     annotations: READS_WEB,
     inputSchema: schema({
       query: required('Keywords, for example "backend engineer go"'), location: text('City, country or region'), remote: { type: 'boolean', description: 'Only remote jobs' },
