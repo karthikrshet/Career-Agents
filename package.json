@@ -96,15 +96,15 @@
     "LICENSE"
   ],
   "dependencies": {
-    "docx": "^9.20.0",
+    "docx": "^9.22.0",
     "jszip": "^3.10.2",
     "mammoth": "^1.13.1",
     "pdf-lib": "^1.17.1",
-    "unpdf": "^3.1.0"
+    "unpdf": "^3.1.1"
   },
   "types": "scripts/sdk.d.ts",
   "devDependencies": {
-    "@fontsource-variable/caveat": "6.0.0",
+    "@fontsource-variable/caveat": "6.0.1",
     "@fontsource-variable/schibsted-grotesk": "5.3.1",
     "@fontsource-variable/source-serif-4": "5.3.2",
     "esbuild": "0.28.2"
