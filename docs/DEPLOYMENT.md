@@ -47,4 +47,4 @@ The callback address for sign-in providers is `<your address>/api/auth/callback/
 
 - Open `/api/system/health`. `"database": "ok"` means the database answers.
 - Limits are counted in memory, so each server instance counts on its own. For a busy site with a shared AI key, also set a spending limit at the AI provider.
-- The Privacy and Terms pages describe career-agents.vercel.app. Change them for your own site.
+- The Privacy and Terms pages describe the code as it is published. Change them for your own site.

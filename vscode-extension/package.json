@@ -2,7 +2,7 @@
   "name": "career-agents-vscode",
   "displayName": "Career Agents",
   "description": "Add job search, resume and interview specialists to Copilot, Claude Code, Cursor and other coding assistants in this project.",
-  "version": "19.0.0",
+  "version": "19.1.0",
   "publisher": "kartikrshet",
   "license": "MIT",
   "private": true,

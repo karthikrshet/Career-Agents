@@ -13,15 +13,31 @@ It works in Chrome, Edge, Brave and other browsers based on Chromium 116 or newe
 
 It is not in the Chrome Web Store yet.
 
+1. Download `career-agents-chrome-v19.1.0.zip` from the [latest release](https://github.com/karthikrshet/Career-Agents/releases/latest) and unpack it.
+2. Open `chrome://extensions` and turn on Developer mode.
+3. Choose "Load unpacked" and pick the unpacked folder.
+4. Open the extension's settings and add your resume.
+
+Or build it yourself:
+
 ```bash
 cd apps/chrome-extension
 npm install
 npm run build
 ```
 
-Open `chrome://extensions`, turn on Developer mode, choose "Load unpacked", and pick the `dist` folder. Then open the extension's settings and add your resume.
+Then load the `dist` folder in the same way.
 
-To connect your account, open the website's Settings, create a token under Account, and paste it in the extension's settings.
+Comparing a job with your resume, saving jobs and filling forms need nothing else.
+
+Drafts, PDF and Word files, and accounts use the Career Agents website, which runs on your own computer. Start it from the main folder of the repository, and leave it running:
+
+```bash
+docker build -t career-agents .
+docker run -p 3000:3000 career-agents
+```
+
+The extension looks for it at http://localhost:3000. If your copy runs somewhere else, change the address in the extension's settings. To connect an account, open the website's Settings, create a token under Account, and paste it there too.
 
 ## What it can see
 

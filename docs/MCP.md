@@ -4,6 +4,8 @@
 
 The server runs on your computer and gives your AI app 36 career tools and every agent as a prompt. It needs Node.js 22 or newer.
 
+npm may still give you version 18, which does not have everything that is described here. If `npx career-agents --version` starts with 18, write `github:karthikrshet/Career-Agents` in place of the package name `career-agents`.
+
 ## Connect your app
 
 ### Claude Code

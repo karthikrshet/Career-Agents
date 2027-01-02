@@ -72,7 +72,7 @@ function Options() {
           <h2>Account</h2>
           <p>Optional. On the site, open Settings, then Account, and create a token. Saved jobs then show up in your applications.</p>
           <label>Token<input type="password" autoComplete="off" value={settings.token} onChange={(event) => set({ token: event.target.value })} /></label>
-          <label>Site<input type="url" required value={settings.site} onChange={(event) => set({ site: event.target.value })} /></label>
+          <label>Site, which is your own computer unless you change it<input type="url" required value={settings.site} onChange={(event) => set({ site: event.target.value })} /></label>
         </section>
         <section>
           <h2>AI key</h2>

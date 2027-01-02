@@ -563,18 +563,18 @@ def build_readme(agents, divisions, workflows, companies, paths):
 
 **The full website**, with live jobs, applications and interviews, runs on your own computer: `docker build -t career-agents .`, then `docker run -p 3000:3000 career-agents`, and open http://localhost:3000. No account is needed. Your data stays in your browser.
 
-**Command line**, with Node.js 22 or newer:
+**Command line**, with Node.js 22 or newer and Git:
 
 ```bash
-npx career-agents resume save resume.pdf
-npx career-agents review resume.pdf
-npx career-agents pipeline search "backend engineer" --remote
+npx github:karthikrshet/Career-Agents resume save resume.pdf
+npx github:karthikrshet/Career-Agents review resume.pdf
+npx github:karthikrshet/Career-Agents pipeline search "backend engineer" --remote
 ```
 
 **In Claude, Cursor, VS Code and other AI apps**, as an MCP server with {tools} tools:
 
 ```bash
-claude mcp add career-agents -- npx -y career-agents mcp
+claude mcp add career-agents -- npx -y github:karthikrshet/Career-Agents mcp
 ```
 
 The [MCP guide](./docs/MCP.md) has the setup for other apps.
@@ -582,7 +582,7 @@ The [MCP guide](./docs/MCP.md) has the setup for other apps.
 **One agent in your coding assistant:**
 
 ```bash
-npx career-agents use rag-architect claude-code
+npx github:karthikrshet/Career-Agents use rag-architect claude-code
 ```
 
 **In your own code:**

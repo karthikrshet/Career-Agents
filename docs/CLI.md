@@ -7,6 +7,8 @@ npx career-agents help
 npm install -g career-agents
 ```
 
+npm may still give you version 18, which does not have everything that is described here. If `npx career-agents --version` starts with 18, write `github:karthikrshet/Career-Agents` in place of `career-agents`.
+
 ## Start with your resume
 
 Save it once, and the other commands use it. PDF, DOCX, TXT, Markdown, JSON and public https links work.

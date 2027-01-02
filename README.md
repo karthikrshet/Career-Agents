@@ -38,18 +38,18 @@
 
 **The full website**, with live jobs, applications and interviews, runs on your own computer: `docker build -t career-agents .`, then `docker run -p 3000:3000 career-agents`, and open http://localhost:3000. No account is needed. Your data stays in your browser.
 
-**Command line**, with Node.js 22 or newer:
+**Command line**, with Node.js 22 or newer and Git:
 
 ```bash
-npx career-agents resume save resume.pdf
-npx career-agents review resume.pdf
-npx career-agents pipeline search "backend engineer" --remote
+npx github:karthikrshet/Career-Agents resume save resume.pdf
+npx github:karthikrshet/Career-Agents review resume.pdf
+npx github:karthikrshet/Career-Agents pipeline search "backend engineer" --remote
 ```
 
 **In Claude, Cursor, VS Code and other AI apps**, as an MCP server with 36 tools:
 
 ```bash
-claude mcp add career-agents -- npx -y career-agents mcp
+claude mcp add career-agents -- npx -y github:karthikrshet/Career-Agents mcp
 ```
 
 The [MCP guide](./docs/MCP.md) has the setup for other apps.
@@ -57,7 +57,7 @@ The [MCP guide](./docs/MCP.md) has the setup for other apps.
 **One agent in your coding assistant:**
 
 ```bash
-npx career-agents use rag-architect claude-code
+npx github:karthikrshet/Career-Agents use rag-architect claude-code
 ```
 
 **In your own code:**
@@ -111,6 +111,6 @@ It works without any setting. The [deployment guide](./docs/DEPLOYMENT.md) cover
 
 Agents, fixes and bug reports are welcome. Star this repository first, then start with [Contributing](./CONTRIBUTING.md), and see how the project is built in [Architecture](./docs/ARCHITECTURE.md). Please also follow the author, [karthikrshet](https://github.com/karthikrshet), to see new projects and updates. Report security problems [privately](./SECURITY.md).
 
-Made by [Karthik Rajesh Shet](https://karthikshet.com) and [contributors](https://github.com/karthikrshet/Career-Agents/graphs/contributors). [MIT license](./LICENSE). Version 19.0.0: [what is new](./CHANGELOG.md).
+Made by [Karthik Rajesh Shet](https://karthikshet.com) and [contributors](https://github.com/karthikrshet/Career-Agents/graphs/contributors). [MIT license](./LICENSE). Version 19.1.0: [what is new](./CHANGELOG.md).
 
 Career Agents is not connected to the companies its guides describe.

@@ -43,10 +43,13 @@ function pastTense(gerund) {
   return word.charAt(0).toUpperCase() + word.slice(1);
 }
 
-const NUMBER = /(?:[$€£₹]\s?\d|\d[\d,.]*\s*(?:%|x\b|k\b|m\b|bn?\b|cr\b|lakh|crore|ms\b|sec|min|hour|day|week|month|user|customer|client|request|qps|rps|tps|gb|tb|people|engineer|developer|member|team|service|server|report|project|store|countr|cit|student|intern|order|transaction|record|row|page|test|ticket|line|star|download)|\b(?:one|two|three|four|five|six|seven|eight|nine|ten|\d[\d,.]*)\b)/i;
-const YEAR_ONLY = /\b(?:19|20)\d{2}\b/g;
+const UNIT = String.raw`%|x\b|k\b|m\b|bn?\b|cr\b|lakh|crore|ms\b|sec|min|hour|day|week|month|user|customer|client|request|qps|rps|tps|gb|tb|people|engineer|developer|member|team|service|server|report|project|store|countr|cit|student|intern|order|transaction|record|row|page|test|ticket|line|star|download`;
+const NUMBER = new RegExp(String.raw`(?:[$€£₹]\s?\d|\d[\d,.]*\s*(?:${UNIT})|\b(?:one|two|three|four|five|six|seven|eight|nine|ten|\d[\d,.]*)\b)`, 'i');
+/** 2024 is a year, also in "the 2024 project", but "2000 requests", "2000+" and "$2000" are results. */
+const COUNTED = String.raw`%|(?:qps|rps|tps|ms|gb|tb|people)\b|(?:user|customer|client|request|engineer|developer|member|team|service|server|report|project|store|student|intern|order|transaction|record|row|page|test|ticket|line|star|download|second|minute|hour|day|week)s\b`;
+const YEAR = new RegExp(String.raw`([$€£₹]\s?)?\b(?:19|20)\d{2}\b(?!\+|\s*(?:${COUNTED}))`, 'gi');
 
-export const hasNumber = (text) => NUMBER.test(String(text).replace(YEAR_ONLY, ' ').replace(/\b(?:C\+\+\d\d|HTML5|CSS3|ES6|S3|EC2|K8s|OAuth ?2(?:\.0)?|HTTP\/\d|Python ?3|Web3|IPv[46]|B2[BC]|W3C|i18n|a11y|SOC ?2|Next\.js ?\d+|React ?\d+|Vue ?\d+|Java ?\d+|Node(?:\.js)? ?\d+)\b/gi, ' '));
+export const hasNumber = (text) => NUMBER.test(String(text).replace(YEAR, (match, currency) => (currency ? match : ' ')).replace(/\b(?:C\+\+\d\d|HTML5|CSS3|ES6|S3|EC2|K8s|OAuth ?2(?:\.0)?|HTTP\/\d|Python ?3|Web3|IPv[46]|B2[BC]|W3C|i18n|a11y|SOC ?2|Next\.js ?\d+|React ?\d+|Vue ?\d+|Java ?\d+|Node(?:\.js)? ?\d+)\b/gi, ' '));
 
 export function startsWithStrongVerb(bullet) {
   const word = String(bullet).trim().split(/[\s,]+/)[0]?.toLowerCase().replace(/[^a-z-]/g, '') || '';

@@ -1,6 +1,6 @@
 {
   "name": "career-agents",
-  "version": "19.0.0",
+  "version": "19.1.0",
   "description": "Open source job search toolkit: resume checks, live job search, interview practice and 167 specialist agents, as a CLI, an MCP server and a library.",
   "main": "scripts/sdk.js",
   "type": "module",

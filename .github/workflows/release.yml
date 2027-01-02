@@ -3,22 +3,24 @@ name: Release
 on:
   push:
     tags: ["v*"]
+  # By hand, it only publishes to npm.
+  workflow_dispatch:
 
 permissions:
-  contents: write
-  id-token: write
+  contents: read
 
 jobs:
   release:
+    if: github.ref_type == 'tag'
     runs-on: ubuntu-latest
-    env:
-      NPM_TOKEN: ${{ secrets.NPM_TOKEN }}
+    permissions:
+      contents: write
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-python@v7
         with: { python-version: "3.12" }
       - uses: actions/setup-node@v7
-        with: { node-version: 22, registry-url: "https://registry.npmjs.org" }
+        with: { node-version: 22 }
       - name: The tag matches the version
         run: test "v$(node -p "require('./package.json').version")" = "$GITHUB_REF_NAME"
       - run: npm ci
@@ -28,11 +30,6 @@ jobs:
         run: |
           (cd apps/chrome-extension && npm ci && npm test && npm run build && cd dist && zip -qr "../../../career-agents-chrome-${GITHUB_REF_NAME}.zip" .)
           (cd vscode-extension && npm ci && npm run package && mv ./*.vsix ..)
-      - name: Publish to npm
-        if: env.NPM_TOKEN != ''
-        run: npm publish --provenance --access public
-        env:
-          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
       - uses: softprops/action-gh-release@v3
         with:
           generate_release_notes: true
@@ -40,3 +37,22 @@ jobs:
           files: |
             career-agents-chrome-*.zip
             *.vsix
+
+  npm:
+    needs: release
+    if: always() && (needs.release.result == 'success' || github.event_name == 'workflow_dispatch')
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with: { node-version: 24, registry-url: "https://registry.npmjs.org" }
+      - run: npm ci
+      - name: Publish, unless npm has this version
+        continue-on-error: true
+        run: |
+          name_version="$(node -p "const p = require('./package.json'); p.name + '@' + p.version")"
+          if [ -n "$(npm view "$name_version" version 2>/dev/null)" ]; then echo "npm already has $name_version"; exit 0; fi
+          npm publish --access public || { echo "::error::npm did not take $name_version. Is this repository a trusted publisher? See docs/DEVELOPMENT.md."; exit 1; }
