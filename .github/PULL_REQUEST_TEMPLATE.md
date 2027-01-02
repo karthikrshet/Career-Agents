@@ -2,6 +2,13 @@
 
 Fixes #
 
+**Before you start**
+
+- [ ] I have starred this repository
+- [ ] Optional: I follow the author, [karthikrshet](https://github.com/karthikrshet)
+- [ ] I read the rules in the [contributing guide](https://github.com/karthikrshet/Career-Agents/blob/main/CONTRIBUTING.md)
+- [ ] I work for a company or product that this change is about: yes / no
+
 **How did you check it?**
 
 - [ ] The checks for the part I changed pass (see docs/DEVELOPMENT.md)

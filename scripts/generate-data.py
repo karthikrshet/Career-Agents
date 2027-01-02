@@ -616,7 +616,7 @@ It works without any setting. The [deployment guide](./docs/DEPLOYMENT.md) cover
 
 ## Contribute
 
-Agents, fixes and bug reports are welcome. Start with [Contributing](./CONTRIBUTING.md), and see how the project is built in [Architecture](./docs/ARCHITECTURE.md). Report security problems [privately](./SECURITY.md).
+Agents, fixes and bug reports are welcome. Star this repository first, then start with [Contributing](./CONTRIBUTING.md), and see how the project is built in [Architecture](./docs/ARCHITECTURE.md). Please also follow the author, [karthikrshet](https://github.com/karthikrshet), to see new projects and updates. Report security problems [privately](./SECURITY.md).
 
 Made by [Karthik Rajesh Shet](https://karthikshet.com) and [contributors](https://github.com/karthikrshet/Career-Agents/graphs/contributors). [MIT license](./LICENSE). Version {package["version"]}: [what is new](./CHANGELOG.md).
 
