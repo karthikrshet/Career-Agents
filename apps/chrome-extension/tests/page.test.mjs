@@ -58,14 +58,28 @@ test("tells frameworks about the new value", () => {
 test("the sites and the spreadsheet are safe", async () => {
   const { outputFiles } = await build({ entryPoints: [new URL("../src/data.ts", import.meta.url).pathname], bundle: true, write: false, format: "esm" });
   const { siteOrigin, toCsv } = await import(`data:text/javascript;base64,${Buffer.from(outputFiles[0].contents).toString("base64")}`);
-  assert.equal(siteOrigin("https://career-agents.vercel.app/settings"), "https://career-agents.vercel.app");
+  assert.equal(siteOrigin("https://careers.example.com/settings"), "https://careers.example.com");
   assert.equal(siteOrigin("http://localhost:3000/"), "http://localhost:3000");
   for (const bad of ["http://example.com", "javascript:alert(1)", "nothing"]) assert.throws(() => siteOrigin(bad));
   assert.match(toCsv([{ company: "=HYPERLINK(1)", role: 'A "B"', status: "", location: "", salary: "", url: "", notes: "", savedAt: "2026-12-24T00:00:00Z" }]), /"'=HYPERLINK\(1\)","A ""B"""/);
 });
 
+test("moves people away from the site that is closed", async () => {
+  const { outputFiles } = await build({ entryPoints: [new URL("../src/data.ts", import.meta.url).pathname], bundle: true, write: false, format: "esm" });
+  const { loadSettings, DEFAULT_SITE } = await import(`data:text/javascript;base64,${Buffer.from(outputFiles[0].contents).toString("base64")}#settings`);
+  const load = async (settings) => {
+    globalThis.chrome = { storage: { local: { get: async () => ({ settings }) } } };
+    try { return await loadSettings(); } finally { delete globalThis.chrome; }
+  };
+  const moved = await load({ site: "https://career-agents.vercel.app", token: "old", resumeText: "My resume" });
+  assert.deepEqual([moved.site, moved.token, moved.resumeText], [DEFAULT_SITE, "", "My resume"]);
+  const own = await load({ site: "https://careers.example.com", token: "mine" });
+  assert.deepEqual([own.site, own.token], ["https://careers.example.com", "mine"]);
+  assert.equal((await load(undefined)).site, DEFAULT_SITE);
+});
+
 test("asks for no more than it needs", async () => {
   const manifest = JSON.parse(await readFile(new URL("../static/manifest.json", import.meta.url), "utf8"));
-  assert.deepEqual(manifest.host_permissions, ["https://career-agents.vercel.app/*"]);
+  assert.deepEqual(manifest.host_permissions, ["http://localhost/*"]);
   assert.equal(manifest.content_scripts, undefined);
 });

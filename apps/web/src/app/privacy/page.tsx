@@ -25,7 +25,7 @@ export default function PrivacyPage() {
       <h2>Cookies and counting</h2>
       <p>We set cookies only to keep you signed in. There are no ads and no trackers from other companies. If you turn on &quot;Count which features I use&quot; in Settings, we store the feature name and the page.</p>
       <h2>Other copies of this site</h2>
-      <p>Career Agents is open source, and anyone can run a copy. This page describes the site at career-agents.vercel.app. Other sites have their own rules.</p>
+      <p>Career Agents is open source, and anyone can run a copy. This page describes the code as it is published. Someone who runs a copy for others can change it, and is responsible for it.</p>
       <h2>Contact</h2>
       <p>Send <Contact />. You can also <a href={`${REPO}/tree/main/apps/web/src/server`} {...EXTERNAL}>read the server code</a> that does this.</p>
     </Article>

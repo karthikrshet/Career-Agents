@@ -33,6 +33,13 @@ describe('skills', () => {
   });
 });
 
+describe('numbers', () => {
+  test('tells a result from a year', () => {
+    for (const text of ['handled 2000 requests a minute', 'grew to 2000+ sellers', 'saved $2000 a month', 'saved \u20b9 2050 each', 'for 2000 users', 'cut load time by 40%']) assert.ok(hasNumber(text), text);
+    for (const text of ['Built in 2024', 'Won the 2024 project award', 'Worked from 2023 to 2025 on tests', 'Moved a Python 3 app in 2022']) assert.ok(!hasNumber(text), text);
+  });
+});
+
 describe('parser', () => {
   test('reads each section and leaves unknown fields empty', () => {
     const resume = parseResumeText(RESUME);

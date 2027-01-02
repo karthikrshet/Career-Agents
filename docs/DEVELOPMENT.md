@@ -39,4 +39,6 @@ A file in `plugins/` can add commands to the command line program. [plugins/samp
 
 1. Set the new version in `package.json`, `apps/web`, `apps/chrome-extension` and `vscode-extension`. A test checks that they match.
 2. Describe it in [CHANGELOG.md](../CHANGELOG.md), then run `npm run generate`.
-3. Push a tag such as `v19.0.0`. The release workflow tests everything, and creates a GitHub release with both extensions. When the repository has an `NPM_TOKEN` secret, it also publishes to npm.
+3. Push a tag such as `v19.0.0`. The release workflow tests everything, and creates a GitHub release with both extensions. Then it publishes to npm.
+
+npm accepts the release when this repository is a trusted publisher. Set that once on npmjs.com, in the settings of the package: GitHub Actions, `karthikrshet`, `Career-Agents`, and the workflow `release.yml`. After that, no key has to be stored. To publish a version that npm did not get, start the Release workflow by hand.

@@ -21,4 +21,4 @@ body:
     id: version
     attributes:
       label: Version and system
-      placeholder: 19.0.0, Node 22, Windows 11, Chrome
+      placeholder: 19.1.0, Node 22, Windows 11, Chrome

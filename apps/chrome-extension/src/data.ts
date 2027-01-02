@@ -23,7 +23,10 @@ export interface SavedJob {
   savedAt: string;
 }
 
-export const DEFAULT_SITE = "https://career-agents.vercel.app";
+/** The website runs on the person's own computer. */
+export const DEFAULT_SITE = "http://localhost:3000";
+/** The first versions used a site that is no longer online. */
+const CLOSED_SITE = "https://career-agents.vercel.app";
 export const EMPTY: Settings = {
   resumeText: "",
   details: { firstName: "", lastName: "", email: "", phone: "", location: "", linkedin: "", github: "", website: "" },
@@ -35,7 +38,9 @@ export const EMPTY: Settings = {
 
 export async function loadSettings(): Promise<Settings> {
   const { settings } = (await chrome.storage.local.get("settings")) as { settings?: Partial<Settings> };
-  return { ...EMPTY, ...settings, details: { ...EMPTY.details, ...settings?.details } };
+  const loaded = { ...EMPTY, ...settings, details: { ...EMPTY.details, ...settings?.details } };
+  // A token of the closed site works nowhere else.
+  return loaded.site === CLOSED_SITE ? { ...loaded, site: DEFAULT_SITE, token: "" } : loaded;
 }
 export const saveSettings = (settings: Settings) => chrome.storage.local.set({ settings });
 
@@ -66,7 +71,7 @@ export async function callSite<T>(settings: Settings, path: string, body?: unkno
     body: body === undefined ? undefined : JSON.stringify(body),
     signal: AbortSignal.timeout(90_000),
   }).catch((error: Error) => {
-    throw new Error(error.name === "TimeoutError" ? "The site took too long to answer." : "The site could not be reached.");
+    throw new Error(error.name === "TimeoutError" ? "The site took too long to answer." : "The site could not be reached. Start Career Agents on this computer, or change the address in the extension's settings.");
   });
   const data = (await response.json().catch(() => null)) as { error?: string } | null;
   if (response.status === 401) throw new Error("The connection token is not valid any more. Create a new one in the site's Settings.");

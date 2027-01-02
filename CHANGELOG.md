@@ -5,6 +5,20 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [19.1.0] - 2027-01-02
+
+### Fixed
+
+- The browser extension used a website that is no longer online. It now uses the one on your own computer, and you can set another address.
+- The resume check read "2000 requests" as a year, and said that the line has no number.
+- The commands in the README started version 18 from npm, where some of them do not exist. They now start the current version from GitHub.
+- Security reports went to an address that does not exist. They now go to GitHub.
+
+### Changed
+
+- The release page has the browser extension and the VS Code extension ready to install.
+- A release is published to npm by GitHub itself, without a stored key.
+
 ## [19.0.0] - 2026-12-24
 
 A rebuild of the whole project. Results now come from your input or a live source, never from sample data.
