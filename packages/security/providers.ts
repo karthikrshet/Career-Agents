@@ -16,6 +16,7 @@ export const PROVIDER_DOMAINS: Record<string, string[]> = {
   perplexity: ["api.perplexity.ai"],
   xai: ["api.x.ai"],
   ai21: ["api.ai21.com"],
+  aiapi_network: ["api.aiapi.network"],
   github: ["api.github.com", "github.com"],
   leetcode: ["leetcode.com"],
   search: ["html.duckduckgo.com"],

@@ -18,7 +18,8 @@ export type AIProviderId =
   | "grok"
   | "fireworks"
   | "perplexity"
-  | "ai21";
+  | "ai21"
+  | "aiapi_network";
 
 export interface AIMessage {
   role: "system" | "user" | "assistant";

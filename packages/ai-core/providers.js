@@ -136,6 +136,14 @@ export const PROVIDERS = {
     fallback: '',
     listsModels: false
   },
+  aiapi_network: {
+    label: 'AI API (aiapi.network)',
+    baseUrl: 'https://api.aiapi.network/v1',
+    auth: 'bearer',
+    env: ['AIAPI_NETWORK_API_KEY'],
+    prefer: ['gpt-6.1-terra', 'glm-5.3-flash'],
+    fallback: 'gpt-6.1-terra'
+  },
   ollama: {
     label: 'Ollama (local)',
     baseUrl: 'http://localhost:11434/v1',

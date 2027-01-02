@@ -24,6 +24,7 @@ On the website, add a key in Settings. It is saved in your browser. For the comm
 | Perplexity | `PERPLEXITY_API_KEY` |
 | AI21 Labs | `AI21_API_KEY` |
 | Azure OpenAI | `AZURE_OPENAI_API_KEY` and `AZURE_OPENAI_ENDPOINT` |
+| AI API (aiapi.network) | `AIAPI_NETWORK_API_KEY` |
 | Ollama | none, or `OLLAMA_BASE_URL` when it is not on this computer |
 | LM Studio | none, or `LMSTUDIO_BASE_URL` |
 

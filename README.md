@@ -68,7 +68,7 @@ import { matchResumeToJob, searchJobs } from 'career-agents';
 
 There is also a [browser extension](./apps/chrome-extension/README.md) that reads the job posting you are looking at, and a [VS Code extension](./vscode-extension/README.md).
 
-AI is optional. Scores, job search, exports and coding tests work without it. For chat and rewrites, use your own key from [one of 14 providers](./docs/CONFIGURATION.md), or a model on your computer with Ollama or LM Studio.
+AI is optional. Scores, job search, exports and coding tests work without it. For chat and rewrites, use your own key from [one of 15 providers](./docs/CONFIGURATION.md), or a model on your computer with Ollama or LM Studio.
 
 ## Agents
 
